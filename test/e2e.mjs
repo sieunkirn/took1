@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from '../server.js';
 import { allProducts } from '../src/lib/repository.js';
 import { recommendByColor, recommendByTexture } from '../src/lib/recommend.js';
+import { lookHex } from '../src/lib/color.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -175,7 +176,8 @@ await step('팔레트: 원형 다이얼 돌리기 → 칸 톡 누르기 → 질�
   const sp = (x, y) => [box.x + (x * box.width) / 900, box.y + (y * box.height) / 1440];
   const seg = () => page.evaluate(() => Math.round((-window.tookFind.rot() / window.tookFind.SEG) * 1e6) / 1e6); // 손잡이 아래 칸 번호 (부동소수 오차 정리)
   const chosen = () => page.evaluate(() => window.tookFind.chosen());
-  const settle = (to) => page.waitForFunction((s) => Math.abs(-window.tookFind.rot() / window.tookFind.SEG - s) < 1e-6, to, { timeout: 3000 }).catch(() => {});
+  // 칸에 "다 멈췄는지" (2026-11-29 QA): 1e-6 이면 돌기 마지막 직전 장면(9.9999994칸)도 통과해서 다이얼이 아직 도는 중에 다음 확인으로 넘어갔다
+  const settle = (to) => page.waitForFunction((s) => Math.abs(-window.tookFind.rot() / window.tookFind.SEG - s) < 1e-9, to, { timeout: 3000 }).catch(() => {});
   // 다이얼을 오른쪽으로 끌면 색 띠가 손가락을 따라 돌고(손잡이는 제자리) 놓으면 칸에 멈춘다
   const s0 = await seg();
   const c0 = await chosen();
@@ -199,7 +201,8 @@ await step('팔레트: 원형 다이얼 돌리기 → 칸 톡 누르기 → 질�
   await settle(s1 + 2);
   assert.equal(await seg(), s1 + 2, `누른 칸이 손잡이 아래로 온다 (${await seg()})`);
   const picked = await chosen();
-  assert.equal(picked, await page.evaluate(() => window.tookFind.segHex(-window.tookFind.rot() / window.tookFind.SEG)));
+  assert.equal(picked, await page.evaluate(() => window.tookFind.segHex(-window.tookFind.rot() / window.tookFind.SEG)),
+    `고른 색 ${picked} = 손잡이 아래 칸 색 ${await page.evaluate(() => window.tookFind.segHex(-window.tookFind.rot() / window.tookFind.SEG))} (sel ${await page.evaluate(() => JSON.stringify(window.tookFind.sel))}, rot ${await page.evaluate(() => window.tookFind.rot() / window.tookFind.SEG)}, exact ${await page.evaluate(() => window.tookFind.sel.exact)})`);
   await page.waitForFunction((h) => window.tookLipHex === h, picked);
   // 농도 바 (2026-11-20): 링 안쪽 흰 점 줄을 끌면 농도(0~100)가 바뀌고 색 칸은 그대로
   const dose = () => page.textContent('#fc-dose');
@@ -239,10 +242,24 @@ await step('팔레트: 원형 다이얼 돌리기 → 칸 톡 누르기 → 질�
   assert.equal(await page.locator('#find, #intensity:visible').count(), 0, '시트에 농도·제품 찾기 버튼은 없다');
   await page.waitForSelector('#rec-list .card[data-product-id]');
   const ids = await page.$$eval('#rec-list .card', (cs) => cs.map((c) => c.dataset.productId));
-  const expect = recommendByTexture(picked, 'sheer', { limit: 6 }).products.map((p) => p.id); // 지금 질감(sheer) 제품 먼저
-  assert.deepEqual(ids, expect, `고른 색 ${picked}·sheer 의 추천 순서 (화면: ${ids.join(' ')} / 기대: ${expect.join(' ')})`);
+  // 추천은 농도를 반영한 '입술에 보이는 색'으로 찾는다 (2026-11-26, palette.js lookHex). 위에서 농도를 25 로 바꿨다
+  const lookAt = lookHex(picked, Number(await dose()));
+  // 정적 모드(앱과 같은 방식)는 브라우저가 실제 올리브영 데이터로 계산하므로, 기대값도 그 페이지 안의 같은 데이터로 계산한다
+  const recs = STATIC
+    ? await page.evaluate(async (h) => (await import('/lib/recommend.js')).recommendByTexture(h, 'sheer', { limit: 6 }).products.map(({ id, color_hex }) => ({ id, color_hex })), lookAt)
+    : recommendByTexture(lookAt, 'sheer', { limit: 6 }).products;
+  const expect = recs.map((p) => p.id); // 지금 질감(sheer) 제품 먼저
+  assert.deepEqual(ids, expect, `고른 색 ${picked}·농도 ${await dose()}(${lookAt})·sheer 의 추천 순서 (화면: ${ids.join(' ')} / 기대: ${expect.join(' ')})`);
   await shot('03-palette-recommend');
-  await page.click('#rec-list .card >> nth=0 >> text=입술에 발라보기');
+  // 카드를 누르면 그 제품 색을 입술에 바르고 '자세히 보기' 검정 화면이 열린다 ('입술에 발라보기' 버튼은 2026-11-28 뺐다)
+  const firstHex = recs[0].color_hex;
+  await page.click('#rec-list .card >> nth=0');
+  await page.waitForSelector('section.fd:not([hidden])');
+  await page.waitForFunction((h) => (window.tookLipHex || '').toUpperCase() === h.toUpperCase(), firstHex);
+  await page.waitForSelector('section.fd .fd-body'); // 상세 내용 (가상 데이터 제품은 호수 목록이 없을 수 있다)
+  await shot('04-palette-detail');
+  await page.click('section.fd .fd-close');
+  await page.waitForSelector('section.fd', { state: 'hidden' });
   await page.click('#fc-sbtn');
   assert.equal(await page.getAttribute('#stage', 'data-mode'), 'arc');
 });
@@ -297,9 +314,136 @@ await step('그 밖의 화면 크기(가로 태블릿·PC): 가로 스크롤 없
   await page.setViewportSize(KIOSK);
 });
 
+// ---------- 손님 흐름 (2026-11-29 QA 추가) ----------
+// 각 단계는 새 탭(새 sessionStorage = 새 손님)에서 연다
+async function freshTab(label, { lang, idleSeconds } = {}) {
+  const pg = await ctx.newPage();
+  watch(pg, label);
+  await pg.addInitScript(({ lang, idleSeconds }) => {
+    try {
+      if (lang && !sessionStorage.getItem('took.__langSet')) { sessionStorage.setItem('took.lang', lang); sessionStorage.setItem('took.__langSet', '1'); }
+      if (idleSeconds) localStorage.setItem('took.idleSeconds', String(idleSeconds)); else localStorage.removeItem('took.idleSeconds');
+    } catch { /* noop */ }
+  }, { lang, idleSeconds });
+  return pg;
+}
+
+await step('거울 첫 화면: 맨입술로 시작하고, 다이얼을 돌려야 색이 입혀진다 (README 거울 첫 화면)', async () => {
+  const pg = await freshTab('bare');
+  try {
+    await pg.goto(BASE + '/palette.html');
+    await pg.waitForFunction(() => window.tookFind && 'tookLipHex' in window);
+    await pg.waitForTimeout(800);
+    assert.equal(await pg.evaluate(() => window.tookLipHex), null, '처음에는 아무 색도 입히지 않는다');
+    await pg.evaluate(() => window.tookFind.spinTo(window.tookFind.rot() - 2 * window.tookFind.SEG, 0));
+    await pg.waitForFunction(() => /^#[0-9A-F]{6}$/i.test(window.tookLipHex || ''), null, { timeout: 3000 });
+  } finally { await pg.close(); }
+});
+
+// NFC 시험 태그(TEST0001~)는 실제 올리브영 제품에 붙어 있어 실데이터를 쓰는 정적 모드(= 부스 앱과 같은 방식)에서만 돈다
+if (STATIC) {
+  await step('NFC 태그: 시험 태그 → 인식했어요 → 입술에 바로 → 자세히 보기(호수) → 호수 바꾸기 → 닫으면 비슷한 립 목록, 등록 안 된 태그는 지어내지 않음', async () => {
+    const pg = await freshTab('nfc');
+    try {
+      await pg.goto(BASE + '/palette.html');
+      await pg.waitForFunction(() => typeof window.tookNfc === 'function' && 'tookLipHex' in window);
+      await pg.waitForTimeout(500);
+      assert.equal(await pg.evaluate(() => window.tookLipHex), null, '태그 전에는 맨입술');
+      await pg.evaluate(() => window.tookNfc('TEST0001'));
+      await pg.waitForSelector('#nfc-modal[data-state="hit"]:not([hidden])', { timeout: 8000 });
+      await pg.waitForFunction(() => !!window.tookLipHex, null, { timeout: 3000 }); // 인식하는 순간 입술에
+      await pg.waitForSelector('section.fd:not([hidden]) .fd-chip', { timeout: 10000 }); // 2.2초 뒤 자세히 보기 + 실제 호수
+      const before = await pg.evaluate(() => window.tookLipHex);
+      const chips = pg.locator('section.fd .fd-chip');
+      assert.ok((await chips.count()) > 1, '호수가 여러 개');
+      await chips.nth(1).click();
+      await pg.waitForFunction((b) => window.tookLipHex && window.tookLipHex !== b, before, { timeout: 3000 }).catch(async () => {
+        // 첫 호수를 바르고 있었다면 두 번째 호수 색이 같을 수도 있어 다른 칸으로 한 번 더
+        await chips.nth(2).click();
+        await pg.waitForFunction((b) => window.tookLipHex !== b, before, { timeout: 3000 });
+      });
+      await pg.click('section.fd .fd-close');
+      await pg.waitForSelector('section.fd', { state: 'hidden' });
+      assert.equal(await pg.getAttribute('#stage', 'data-mode'), 'recs', '닫으면 이 색과 비슷한 립 목록');
+      await pg.waitForSelector('#rec-list .card[data-product-id]', { timeout: 8000 });
+      // 등록 안 된 태그: 제품을 지어내지 않는다 (입술 색 그대로, 상세 안 열림)
+      const worn = await pg.evaluate(() => window.tookLipHex);
+      await pg.evaluate(() => window.tookNfc('ZZZZ99999999'));
+      await pg.waitForFunction(() => document.querySelector('#nfc-modal[data-state="unknown"]:not([hidden]), #nw[data-state="unknown"]:not([hidden])'), null, { timeout: 8000 });
+      assert.equal(await pg.evaluate(() => window.tookLipHex), worn, '모르는 태그는 입술 색을 바꾸지 않는다');
+      assert.equal(await pg.locator('section.fd:not([hidden])').count(), 0, '모르는 태그로 상세가 열리지 않는다');
+    } finally { await pg.close(); }
+  });
+}
+
+await step('자동꺼짐: 조작이 없으면 See You Soon 안내 → 누르면 계속 / 0초면 고른 색을 지우고 처음 화면', async () => {
+  const pg = await freshTab('idle', { idleSeconds: 10 }); // 10초 = 기기별로 줄일 수 있는 가장 짧은 값
+  try {
+    await pg.goto(BASE + '/palette.html');
+    await pg.waitForFunction(() => window.tookFind);
+    await pg.evaluate(() => window.tookFind.spinTo(window.tookFind.rot() - 2 * window.tookFind.SEG, 0)); // 손님이 색을 골랐다
+    await pg.waitForFunction(() => !!sessionStorage.getItem('took.fcSel'));
+    await pg.waitForSelector('.idle-overlay', { timeout: 14000 });
+    await pg.mouse.click(400, 640); // 아무 곳이나 누르면 계속
+    await pg.waitForSelector('.idle-overlay', { state: 'detached', timeout: 3000 });
+    assert.ok(await pg.evaluate(() => !!sessionStorage.getItem('took.fcSel')), '계속 쓰면 고른 색이 남는다');
+    await pg.waitForSelector('.idle-overlay', { timeout: 14000 }); // 다시 가만히 → 안내 → 10초 뒤 초기화
+    await pg.waitForURL(/\/(index\.html)?(\?.*)?$/, { timeout: 14000 });
+    assert.equal(await pg.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('took.') && k !== 'took.__langSet').join(',')), '', '고른 색·언어를 모두 지운다');
+  } finally { await pg.close(); }
+});
+
+await step('네 언어(한·영·중·일): 거울 화면 문구가 그 언어로 바뀌고 키 이름이 그대로 보이지 않음, 가로 넘침 없음', async () => {
+  const subs = {};
+  for (const lang of ['ko', 'en', 'zh', 'ja']) {
+    const pg = await freshTab('lang-' + lang, { lang });
+    try {
+      await pg.goto(BASE + '/palette.html');
+      await pg.waitForFunction(() => window.tookFind);
+      assert.equal(await pg.evaluate(() => document.documentElement.lang), lang === 'zh' ? 'zh-CN' : lang, `${lang}: <html lang>`);
+      subs[lang] = (await pg.textContent('.fc-sub')).trim();
+      // 시트를 열어 추천 카드 문구까지
+      await pg.click('#fc-sbtn');
+      await pg.waitForSelector('#rec-list .card[data-product-id]', { timeout: 8000 });
+      const text = await pg.evaluate(() => document.body.innerText);
+      const rawKeys = text.match(/\b(?:fc|pal|lip|card|st|tg|nw|idle|nav|texture|lang|bk)\.[a-zA-Z]{2,}\b/g) || [];
+      assert.deepEqual(rawKeys, [], `${lang}: 번역 없이 키 이름이 보인다`);
+      const overX = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(overX <= 0, `${lang}: 가로 넘침 ${overX}px`);
+      if (SHOTS) await pg.screenshot({ path: `${SHOTS}/lang-${lang}-recs.png` });
+    } finally { await pg.close(); }
+  }
+  assert.equal(new Set(Object.values(subs)).size, 4, '네 언어의 부제목이 서로 달라야 한다: ' + JSON.stringify(subs));
+});
+
+await step('관리자: 시작 화면을 5초 길게 누르면 관리자 화면, 짧게 누르면 안 열림', async () => {
+  // 길게 누르기는 진짜 손가락 터치(touchstart)로만 잰다 (touch-calib.js longPress). 그래서 터치 화면 탭에서 CDP 로 손가락을 댄다
+  const tctx = await browser.newContext({ viewport: KIOSK, hasTouch: true });
+  const pg = await tctx.newPage();
+  watch(pg, 'admin');
+  const cdp = await tctx.newCDPSession(pg);
+  const touch = (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 400, y: 300 }] });
+  try {
+    await pg.goto(BASE + '/');
+    await pg.waitForTimeout(600);
+    await touch('touchStart');
+    await pg.waitForTimeout(1500);
+    await touch('touchEnd');
+    await pg.waitForTimeout(800);
+    assert.ok(!/admin/.test(pg.url()), '1.5초는 안 열린다');
+    await pg.goto(BASE + '/');
+    await pg.waitForTimeout(600);
+    await touch('touchStart');
+    await pg.waitForURL(/admin(\.html)?/, { timeout: 8000 });
+    await touch('touchEnd').catch(() => {});
+  } finally { await tctx.close(); }
+});
+
 if (STATIC) {
   await step('정적 모드: 서버 API 요청 없음', async () => {
-    assert.deepEqual(apiRequests, [], '서버 API 요청: ' + apiRequests.join(' '));
+    // 카드 담기 서버(Render) 깨우기 요청(basket.js keepAwake, PING0000)은 원래 있는 요청이라 뺀다. 그 밖의 /api/ 요청은 없어야 한다
+    const own = apiRequests.filter((u) => !u.startsWith('https://took-y6rn.onrender.com/api/basket'));
+    assert.deepEqual(own, [], '서버 API 요청: ' + own.join(' '));
   });
 }
 

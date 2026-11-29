@@ -102,21 +102,6 @@ export async function findTagProduct(raw, api) {
 }
 
 // 리더기 입력 듣기. 키를 칠 때마다 간격을 재서, 빠른 연속 입력 + Enter 만 태그로 본다
-/**
- * 태그를 읽었을 때 안내 줄에 문구를 잠깐 띄웠다가 평소 문구(idleText)로 되돌리는 함수를 만든다.
- * node 가 없는 화면에서는 아무 일도 하지 않는다.
- */
-export function createNfcHint(node, { idleText = '', ms }) {
-  let timer = null;
-  return (text) => {
-    if (!node) return;
-    node.textContent = text;
-    node.classList.add('hit');
-    clearTimeout(timer);
-    timer = setTimeout(() => { node.textContent = idleText; node.classList.remove('hit'); }, ms);
-  };
-}
-
 // 키가 실제로 들어온 시각(ms, 1970년 기준). 처리한 시각(performance.now)으로 재면 팔레트가 카메라·입술 추적으로 잠깐 멈춘 사이
 // 들어온 글자들이 늦게 한꺼번에 처리되면서 간격이 NFC_GAP 을 넘어 번호 앞부분이 잘린다 → 이벤트에 찍힌 시각(timeStamp)으로 잰다 (2026-11-18).
 // 키오스크 틀(kiosk.html)이 넘겨 준 키는 틀이 원래 키의 시각을 tookAt 에 담아 준다 (틀과 화면은 시각 기준점이 달라서 절대 시각으로 맞춘다)

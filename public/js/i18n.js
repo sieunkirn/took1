@@ -46,19 +46,14 @@ const STRINGS = {
     'idle.desc': '{n}초 뒤 처음 화면으로 돌아가요. 지금까지 고른 색은 지워져요. 화면을 누르면 계속 이용할 수 있어요.',
     'card.brand': '브랜드', 'card.name': '제품명', 'card.price': '가격',
     'card.noImage': '이미지 준비 중', 
-    'card.shade': '호수', 'card.shadeCount': '{n}가지 · 호수 정보 준비 중',
-    'card.optPick': '호수를 선택해 주세요', 'card.optCount': '{n}가지', 'card.optList': '호수 {n}가지',
     'finish.glossy': '글로시', 'finish.matte': '매트', 'finish.satin': '새틴', 'finish.velvet': '벨벳', 'finish.sheer': '시어', 'finish.shimmer': '쉬머', 'finish.none': '정보 없음',
     'texture.matte': '매트', 'texture.satin': '새틴', 'texture.glossy': '글로시', 'texture.sheer': '시어', 'texture.shimmer': '쉬머',
     // 색상 기반 제품 추천 (recommend.html)
     // 제품 상세
-    'detail.loading': '불러오는 중...', 
     'detail.none': '정보 없음', 
     'type.립틴트': '립틴트',
     // 팔레트
     'pal.camArea': '가상 립 메이크업 화면', 'pal.camRetry': '카메라 다시 연결',
-    'pal.nfcApplied': '{name} 색을 발랐어요', 
-    'pal.nfcRead': 'NFC 로 읽은 제품',
     'pal.result': '추천 제품', 
     // 립 카메라·톤 측정 (팔레트 화면이 쓴다)
     'lip.productApplied': '추천 제품 컬러를 입술에 발랐어요', 'lip.camUnavailable': '카메라를 사용할 수 없습니다',
@@ -74,7 +69,7 @@ const STRINGS = {
     'lip.camRequesting': '카메라 권한을 요청하고 있습니다...','lip.camWaiting': '웹캠 연결이 끊어졌어요. 웹캠을 다시 꽂으면 자동으로 연결돼요.',
     'lip.faceLoading': '얼굴 인식 준비 중...', 
     'lip.recFail': '추천 제품을 불러오지 못했습니다.', 
-    'lip.tryOn': '입술에 발라보기', 'lip.wearingNow': '지금 바르고 있어요', 'card.seeShades': '호수 보기', 'card.moreShades': '호수 보기', 'fc.shadesBack': '추천 제품으로 돌아가기', 'card.stockHere': '매장 재고', 'card.stockNear': '가까운 매장', 'st.title': '매장 재고', 'st.rowStock': '매장 재고', 'st.count': '{n}개', 'st.canBuy': '지금 살 수 있어요', 'st.nearby': '근처 매장', 'st.hereOut': '{out}이에요', 'st.out': '품절', 'st.nearest': '가장 가까운 구매 가능 매장', 'st.stockWord': '재고', 'st.walk': '도보 {n}분', 'st.none': '근처 매장도 모두 품절이에요', 
+    'lip.tryOn': '입술에 발라보기', 'st.rowStock': '매장 재고', 'st.count': '{n}개', 'st.canBuy': '지금 살 수 있어요', 'st.nearby': '근처 매장', 'st.hereOut': '{out}이에요', 'st.out': '품절', 'st.nearest': '가장 가까운 구매 가능 매장', 'st.stockWord': '재고', 'st.walk': '도보 {n}분', 'st.none': '근처 매장도 모두 품절이에요', 
   },
   en: {
     'nav.reset': 'took (reset)', 'nav.palette': 'Palette',
@@ -85,19 +80,14 @@ const STRINGS = {
     'idle.desc': 'Going back to the start in {n} seconds. Your chosen colors will be cleared. Tap the screen to keep using.',
     'card.brand': 'Brand', 'card.name': 'Product', 'card.price': 'Price',
     'card.noImage': 'Image coming soon', 
-    'card.shade': 'Shade', 'card.shadeCount': '{n} shades · details coming soon',
-    'card.optPick': 'Choose a shade', 'card.optCount': '{n} shades', 'card.optList': '{n} shades',
     'finish.glossy': 'Glossy', 'finish.matte': 'Matte', 'finish.satin': 'Satin', 'finish.velvet': 'Velvet', 'finish.sheer': 'Sheer', 'finish.shimmer': 'Shimmer', 'finish.none': 'N/A',
     'texture.matte': 'Matte', 'texture.satin': 'Satin', 'texture.glossy': 'Glossy', 'texture.sheer': 'Sheer', 'texture.shimmer': 'Shimmer',
     // Product detail
     // Color-based recommendations (recommend.html)
-    'detail.loading': 'Loading...', 
     'detail.none': 'N/A', 
     'type.립틴트': 'Lip tint',
     // Palette
     'pal.camArea': 'Virtual lip makeup', 'pal.camRetry': 'Reconnect camera',
-    'pal.nfcApplied': 'Trying on {name}', 
-    'pal.nfcRead': 'Product from NFC',
     'pal.result': 'Recommended products', 
     // Lip camera & tone
     'lip.productApplied': 'Applied the recommended product color', 'lip.camUnavailable': 'Camera unavailable',
@@ -113,7 +103,7 @@ const STRINGS = {
     'lip.camRequesting': 'Requesting camera access...','lip.camWaiting': 'The webcam was disconnected. It reconnects automatically when you plug it back in.',
     'lip.faceLoading': 'Preparing face tracking...', 
     'lip.recFail': "Couldn't load recommendations.", 
-    'lip.tryOn': 'Try on lips', 'lip.wearingNow': 'On your lips now', 'card.seeShades': 'See shades', 'card.moreShades': 'See shades', 'fc.shadesBack': 'Back to suggestions', 'card.stockHere': 'In store', 'card.stockNear': 'Nearby stores', 'st.title': 'Store stock', 'st.rowStock': 'In store', 'st.count': '{n}', 'st.canBuy': 'Available now', 'st.nearby': 'Nearby stores', 'st.hereOut': '{out}', 'st.out': 'Sold out', 'st.nearest': 'Nearest store with stock', 'st.stockWord': 'In stock', 'st.walk': '{n} min walk', 'st.none': 'Sold out at all nearby stores', 
+    'lip.tryOn': 'Try on lips', 'st.rowStock': 'In store', 'st.count': '{n}', 'st.canBuy': 'Available now', 'st.nearby': 'Nearby stores', 'st.hereOut': '{out}', 'st.out': 'Sold out', 'st.nearest': 'Nearest store with stock', 'st.stockWord': 'In stock', 'st.walk': '{n} min walk', 'st.none': 'Sold out at all nearby stores', 
   },
 };
 
@@ -211,7 +201,7 @@ Object.assign(STRINGS.en, {
 Object.assign(STRINGS.ko, {
   'nw.close': '닫기', 'nw.recent': '방금 태그한 립', 'nw.similar': '이 색과 비슷한 립 보기',
   'nw.pickShade': '들고 계신 호수를 골라 주세요', 'nw.browseShade': '호수를 누르면 입술에 발라 드려요', 'nw.wearing': '지금 바른 호수', 'nw.shadeCount': '{n}가지',
-  'tg.title': '인식한 제품', 'tg.more': '자세히 보기', 'tg.detail': '제품 정보', 'tg.shades': '호수', 'tg.stock': '재고 현황', 'tg.close': '닫기', 'tg.repColor': '대표 색',
+  'tg.more': '자세히 보기', 'tg.detail': '제품 정보', 'tg.shades': '호수', 'tg.stock': '재고 현황', 'tg.close': '닫기', 'tg.repColor': '대표 색',
   'nw.noShades': '호수 정보 준비 중이에요 · 대표 색을 발랐어요',
   'nw.unknown': '등록되지 않은 태그예요', 'nw.unknownSub': '태그를 다시 한 번 리더기 가운데에 대 주세요',
   // NFC 안내·인식 모달 (2026-11-22)
@@ -239,7 +229,7 @@ Object.assign(STRINGS.ko, {
 Object.assign(STRINGS.en, {
   'nw.close': 'Close', 'nw.recent': 'Just tagged', 'nw.similar': 'Similar lips',
   'nw.pickShade': 'Pick the shade you are holding', 'nw.browseShade': 'Tap a shade to try it on', 'nw.wearing': 'On your lips', 'nw.shadeCount': '{n} shades',
-  'tg.title': 'Tagged product', 'tg.more': 'See details', 'tg.detail': 'Product details', 'tg.shades': 'Shades', 'tg.stock': 'Stock', 'tg.close': 'Close', 'tg.repColor': 'Main color',
+  'tg.more': 'See details', 'tg.detail': 'Product details', 'tg.shades': 'Shades', 'tg.stock': 'Stock', 'tg.close': 'Close', 'tg.repColor': 'Main color',
   'nw.noShades': 'Shade info coming soon · showing the main color',
   'nw.unknown': "This tag isn't registered", 'nw.unknownSub': 'Please tap it again on the center of the reader',
   'nm.title': 'Hold the product to the reader', 'nm.sub': 'We will put its color on your lips right away',

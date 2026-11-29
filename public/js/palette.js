@@ -23,7 +23,7 @@ import { realOnly } from './demo.js';
 import { warmApi } from './api.js';
 import { t as tr } from './i18n.js';
 import { createNfcWindow } from './nfc-window.js'; // NFC 태그 시트 (세 번째 창, 2026-11-19)
-import { listenNfc, createNfcHint } from './nfc.js'; // 제품 NFC 태그 → 그 제품 색을 입술에
+import { listenNfc } from './nfc.js'; // 제품 NFC 태그 → 그 제품 색을 입술에
 import { hexToRgb, lookHex } from '../lib/color.js';
 import { state as lip, video } from './lip-state.js';
 import { applyLook } from './lip-look.js';
@@ -153,6 +153,13 @@ const swBox = $('fc-swatches'); // 줄 = y 897.14~1047.14 (css)
 // 오른쪽 줄 위 검정 그라디언트(x 563.25~860, 투명→검정) = 옆 동그라미가 멀수록 어두워진다 (왼쪽도 똑같이)
 const ROW = { cx: 451.08, y: 972.14 - 897.14, big: 131, d: 75.58, first: 149.96, gap: 110.58, fade0: 112.17, fadeW: 296.75 };
 const TEX_W = 130; // 손가락이 이만큼 움직이면 한 개 넘어간다
+// 손을 뗄 때의 속도 (track = [[시각, 위치], ...], 최근 100ms). 다이얼·질감 동그라미가 같이 쓴다.
+// 멈췄다가 떼면 0 (2026-11-29 QA): 마지막 움직임이 이만큼 지났으면 손가락이 멈춘 것인데, 예전엔 멈추기 전 빠른 속도가 남아 칸이 더 넘어갔다
+const FLING_STALE_MS = 80;
+function flingSpeed(t) {
+  if (t.length < 2 || performance.now() - t.at(-1)[0] > FLING_STALE_MS) return 0;
+  return (t.at(-1)[1] - t[0][1]) / Math.max(1, t.at(-1)[0] - t[0][0]);
+}
 const swatches = TEXTURES.map((name) => {
   const b = document.createElement('button');
   b.type = 'button';
@@ -239,8 +246,7 @@ function endTex(e, cancelled) {
     const at = g.btn ? TEXTURES.indexOf(g.btn.dataset.tex) : -1;
     if (at >= 0) i = at;
   } else if (g.track.length > 1 && !cancelled) {
-    const t = g.track;
-    const v = (t.at(-1)[1] - t[0][1]) / Math.max(1, t.at(-1)[0] - t[0][0]); // px/ms
+    const v = flingSpeed(g.track); // px/ms
     i = Math.round(texPos - (v * 140) / TEX_W); // 세게 밀면 조금 더
   }
   i = Math.max(0, Math.min(texMax, i));
@@ -457,6 +463,12 @@ let spin = 0; // 돌아가는 움직임 (requestAnimationFrame id)
 const angleOf = (p) => (Math.atan2(p.y - G.cy, p.x - G.cx) * 180) / Math.PI;
 const relOf = (p) => mod(angleOf(p) - G.ind + 180, 360) - 180; // 위(손잡이) 기준 각도, 시계 방향 +
 function stopSpin() { cancelAnimationFrame(spin); spin = 0; }
+/** 지금 각도에서 가장 가까운 칸으로 (돌다가 멈춘 다이얼을 칸에 맞춘다) */
+// 이미 칸에 서 있으면 아무것도 안 한다 (setRot 이 다시 칸을 고르면 바른 제품 색(sel.exact)이 다이얼 색으로 바뀐다)
+function snapToSeg() {
+  const s = Math.round(-rot / SEG);
+  if (Math.abs(-rot / SEG - s) > 1e-6) spinTo(-s * SEG, 160);
+}
 /** 다이얼을 r 도로 돌려 둔다. live = 손잡이 아래 칸이 바뀌면 그 색을 고른다 (손가락으로 돌릴 때). 아니면 그림만 (이미 고른 칸으로 가는 중) */
 function setRot(r, live = true) {
   rot = r;
@@ -528,12 +540,11 @@ function endDrag(e) {
     if (e?.type === 'pointerup' && r > G.ri - 34 && r < G.ro + 34) {
       const s = Math.round((relOf(g.p0) - rot) / SEG);
       spinTo(-s * SEG, 300);
-    }
+    } else snapToSeg(); // 돌던 다이얼을 눌러 멈췄다가 취소(pointercancel)·빈 곳이면 칸 사이에 서지 않게 (2026-11-29 QA)
     return;
   }
   // 놓기: 손가락 속도만큼 조금 더 돌다가 가장 가까운 칸에 멈춘다
-  const t = g.track;
-  const v = t.length > 1 ? (t.at(-1)[1] - t[0][1]) / Math.max(1, t.at(-1)[0] - t[0][0]) : 0; // 도/ms
+  const v = flingSpeed(g.track); // 도/ms
   const fling = Math.max(-3 * SEG, Math.min(3 * SEG, v * 160));
   const s = Math.round(-(rot + fling) / SEG);
   spinTo(-s * SEG, Math.min(520, 180 + Math.abs(-s * SEG - rot) * 12));
@@ -678,7 +689,6 @@ logo.addEventListener('click', (e) => {
 const recList = $('rec-list');
 const recStatus = $('rec-status');
 const recDots = $('fc-rec-dots');
-const results = $('fc-results');
 // 추천 기준 = 색 + 질감 (2026-11-24 사용자 요청 "같은 색에 질감을 달리해도 제품이 다 똑같이 나온다"): 질감을 바꿔도 목록을 다시 찾는다
 // + 농도 (2026-11-26 사용자 요청 "같은 색·같은 질감이어도 농도가 바뀌면 입술 위 색이 변하니 제품도 바뀌게"):
 //   농도를 반영한 '입술에 보이는 색'(src/lib/color.js lookHex)으로 찾는다. 농도 80(처음 값) = 고른 색 그대로
@@ -705,7 +715,7 @@ function showDots(products) {
     b.style.setProperty('--c', p.color_hex || '#888');
     b.setAttribute('aria-label', tr('lip.tryOn') + ' · ' + shortName(p));
     b.addEventListener('click', () => {
-      tryFromCard(p, recList.children[i]); // 위 색 동그라미로 고르면 그 카드가 바른 카드
+      tryProduct(p);
       for (const d of recDots.children) d.setAttribute('aria-pressed', String(d === b));
       recList.children[i]?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
     });
@@ -745,120 +755,7 @@ async function loadRecs() {
   clearTimeout(snapTimer);
   snapTimer = setTimeout(() => { recList.style.scrollSnapType = ''; }, 900);
   recList.scrollTop = 0;
-  recList.replaceChildren(...body.products.map((product) => tryOnCard(product, tryFromCard, cardOpts())));
-  markWorn();
-}
-// 추천 카드: 지금 호수(색 점 + 이름) + [다른 호수 보기 ›] + [입술에 발라보기] (2026-11-24 사용자 요청, 호수 드롭다운 대신).
-// [다른 호수 보기] = 아래 '호수 보기' 화면. 거기서 고른 호수는 카드에도 반영된다(setShade)
-// '호수 보기' (2026-11-24 사용자 요청 "추천 카드와 비슷한 디자인, 자연스러운 전환"): 같은 흰 시트 안에서 추천 목록이 왼쪽으로 밀려나고
-// 호수 화면이 오른쪽에서 들어온다. 누른 카드의 제품 사진은 호수 화면 사진 자리로 날아간다(FLIP). 뒤로 = 반대로.
-// 위: 뒤로 버튼 + '호수 보기 · N가지' / 연회색 제품 카드(사진·브랜드·이름·가격·지금 입은 호수) / 아래: 호수 동그라미 격자 (누르면 바로 입술에)
-const shadeView = el('div', { class: 'fc-shades', 'aria-hidden': 'true', inert: '' });
-sheet.append(shadeView);
-let shadeSeq = 0;
-function seeShades(p, from, onPick) {
-  const my = ++shadeSeq;
-  let picked = p.shade_no ? p : null;
-  const back = el('button', { type: 'button', class: 'fc-sh-back', 'aria-label': tr('fc.shadesBack'), onclick: () => closeShades() });
-  back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>';
-  const count = el('span', { class: 'fc-sh-count' });
-  const img = p.image_url ? el('img', { class: 'fc-sh-img', src: p.image_url, alt: '', draggable: 'false', referrerpolicy: 'no-referrer' }) : el('div', { class: 'fc-sh-img' });
-  const nowDot = el('i');
-  const nowName = el('strong');
-  // 지금 바른 호수 (2026-11-24 다듬기): 큰 색 점 + [작은 제목 / 호수 이름]. 호수를 바꾸면 점이 톡 튀고 이름이 아래에서 올라온다
-  const now = el('div', { class: 'fc-sh-now' }, nowDot, el('div', { class: 'fc-sh-now-t' }, el('span', { text: tr('nw.wearing') }), nowName));
-  let nowShown = null;
-  const grid = el('div', { class: 'fc-sh-grid', role: 'listbox', 'aria-label': tr('card.seeShades') },
-    ...Array.from({ length: 8 }, () => el('span', { class: 'fc-sh-chip wait', 'aria-hidden': 'true' }, el('i'))));
-  const renderNow = () => {
-    now.hidden = !picked;
-    if (picked) {
-      nowDot.style.background = picked.color_hex;
-      nowName.textContent = shadeLabelOf(picked) || picked.shade_no || '';
-      if (nowShown && nowShown !== picked.id && !reduce) {
-        nowDot.animate([{ transform: 'scale(.82)' }, { transform: 'scale(1.08)', offset: .6 }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.3, 1.4, .5, 1)' });
-        nowName.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
-      }
-      nowShown = picked.id;
-    }
-    for (const c of grid.children) if (c.dataset.id) c.setAttribute('aria-selected', String(!!picked && c.dataset.id === picked.id));
-  };
-  shadeView.replaceChildren(
-    el('div', { class: 'fc-sh-top' }, back, el('strong', { class: 'fc-sh-title', text: tr('card.seeShades') }), count),
-    el('div', { class: 'fc-sh-card' }, img,
-      el('div', { class: 'fc-sh-info' }, el('span', { class: 'fc-sh-brand', text: brandOf(p) }), el('strong', { class: 'fc-sh-name', text: nameOf(p) }),
-        el('span', { class: 'fc-sh-price', text: p.price != null ? won(p.price) : '' })),
-      now),
-    el('p', { class: 'fc-sh-hint', text: tr('nw.browseShade') }),
-    grid);
-  renderNow();
-  slideIn(img, from, grid);
-  back.focus({ preventScroll: true });
-  api('api/shades?id=' + encodeURIComponent(p.line || p.id)).then((r) => {
-    if (my !== shadeSeq) return;
-    const shades = (r?.ok && r.body?.shades || []).filter((s) => s.color_hex);
-    count.textContent = shades.length ? tr('nw.shadeCount', { n: shades.length }) : '';
-    if (!shades.length) { grid.replaceChildren(el('p', { class: 'fc-sh-empty', text: tr('nw.noShades') })); return; }
-    grid.replaceChildren(...shades.map((s, i) => {
-      const dot = el('i', { 'aria-hidden': 'true' });
-      dot.style.background = s.color_hex; // 호수 색은 실제 색 (CLAUDE.md 예외)
-      return el('button', { type: 'button', class: 'fc-sh-chip', role: 'option', 'data-id': s.id, 'aria-label': shadeLabelOf(s), style: `--i: ${Math.min(i, 20)}`,
-        onclick: () => { picked = s; const worn = { ...s, finish: s.finish || p.finish, image_url: s.image_url || p.image_url }; onPick?.(worn); if (from) wornCard = from; tryProduct(worn, { quiet: true }); renderNow(); } },
-      dot, el('span', { text: shadeLabelOf(s) || s.shade_no })); // S1 (2026-11-24): 번호만이 아니라 호수 이름까지 다 (길면 두 줄)
-    }));
-    renderNow();
-  });
-}
-// 매장 재고 (2026-11-27 사용자 요청: 추천 카드의 '호수 보기' 대신). 호수 보기와 같은 자리·같은 전환(shadeView 를 같이 쓴다, 뒤로 = closeShades).
-// 위: 뒤로 + '매장 재고' / 제품 카드(사진·브랜드·이름·가격·지금 호수) / 아래: 이 매장 재고 + 근처 매장 (품절이면 가장 가까운 구매 가능 매장).
-// 재고·매장은 시연용 가짜 값이다 (js/store-stock.js). 카드에서 고른 호수(p.id) 기준
-function seeStock(p, from) {
-  shadeSeq++; // 늦게 도착한 호수 목록이 이 화면을 덮지 않게
-  const back = el('button', { type: 'button', class: 'fc-sh-back', 'aria-label': tr('fc.shadesBack'), onclick: () => closeShades() });
-  back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>';
-  const img = p.image_url ? el('img', { class: 'fc-sh-img', src: p.image_url, alt: '', draggable: 'false', referrerpolicy: 'no-referrer' }) : el('div', { class: 'fc-sh-img' });
-  const label = shadeLabelOf(p);
-  const nowDot = el('i');
-  nowDot.style.background = p.color_hex; // 호수 색은 실제 색 (CLAUDE.md 예외)
-  const now = label ? el('div', { class: 'fc-sh-now' }, nowDot, el('div', { class: 'fc-sh-now-t' }, el('span', { text: tr('card.shade') }), el('strong', { text: label }))) : null;
-  const storeName = (s) => s[lang()] || s.en; // 매장 이름: 언어마다 (store-stock.js STORES)
-  const row = (k, v) => el('div', { class: 'fc-st-r' }, el('span', { text: k }), el('b', { text: v }));
-  // 2026-11-27 사용자 결정 '재고만': 매장 안 위치(평면도·진열대·칸)는 뺐다(실제 진열 데이터가 없어 지어낸 값이었다).
-  // 재고는 추천 카드에 바로 보이고(product-view.js 재고 줄), 이 화면은 품절 카드의 '가까운 매장 ›'과 NFC 인식 뒤에 열린다.
-  // 이 매장에 재고가 있으면: 왼쪽 이 매장 재고(크게) + 오른쪽 근처 매장 줄 / 품절이면: 가장 가까운 구매 가능 매장(떠오르는 카드) + 다른 매장 줄
-  const here = hereStock(p);
-  const near = nearbyStock(p.id).filter((s) => s.stock); // 살 수 있는 매장만, 가까운 순 (품절 매장은 안내할 이유가 없다)
-  const nearRow = (s) => row(`${storeName(s)} · ${tr('st.walk', { n: s.walk })}`, tr('st.count', { n: s.stock }));
-  let stat = null;
-  let body;
-  if (here.stock) {
-    body = el('div', { class: 'fc-st-a' },
-      el('div', { class: 'fc-st-here' }, el('span', { class: 'fc-st-l', text: tr('st.rowStock') }), el('strong', { text: tr('st.count', { n: here.stock }) }), el('span', { class: 'fc-st-meta', text: tr('st.canBuy') })),
-      near.length ? el('div', { class: 'fc-st-rows' }, el('div', { class: 'fc-st-h', text: tr('st.nearby') }), ...near.slice(0, 3).map(nearRow)) : null);
-  } else {
-    stat = el('span', { class: 'fc-st-stat' }, el('i', { 'aria-hidden': 'true' }), tr('st.hereOut', { out: tr('st.out') }));
-    const [best, ...others] = near;
-    body = el('div', { class: 'fc-st-a' },
-      best
-        ? el('div', { class: 'fc-st-best' },
-          el('span', { class: 'fc-st-l', text: tr('st.nearest') }),
-          el('strong', { text: storeName(best) }),
-          el('span', { class: 'fc-st-meta', text: `${tr('st.walk', { n: best.walk })} · ${distText(best.m)} · ${best.hours}` }),
-          el('span', { class: 'fc-st-q' }, tr('st.stockWord') + ' ', el('b', { text: tr('st.count', { n: best.stock }) })))
-        : el('div', { class: 'fc-st-best none', text: tr('st.none') }),
-      others.length
-        ? el('div', { class: 'fc-st-rows' }, ...others.slice(0, 3).map(nearRow))
-        : null);
-  }
-  shadeView.replaceChildren(
-    el('div', { class: 'fc-sh-top' }, back, el('strong', { class: 'fc-sh-title', text: tr('st.title') }), stat), // '시연용' 배지는 2026-11-27 사용자 요청으로 뺌
-    el('div', { class: 'fc-sh-card' }, img,
-      el('div', { class: 'fc-sh-info' }, el('span', { class: 'fc-sh-brand', text: brandOf(p) }), el('strong', { class: 'fc-sh-name', text: nameOf(p) }),
-        el('span', { class: 'fc-sh-price', text: p.price != null ? won(p.price) : '' })),
-      now),
-    body); // 맨 아래 '시연용으로 만든 값이에요' 안내 문구도 2026-11-27 사용자 요청으로 뺌
-  slideIn(img, from, body);
-  back.focus({ preventScroll: true });
+  recList.replaceChildren(...body.products.map((product) => tryOnCard(product, cardOpts())));
 }
 // ---------- 자세히 보기 = 검정 전체 화면 (2026-11-28 사용자 요청) ----------
 // 추천 카드를 누르거나 NFC 태그를 하면 열린다: 위 제품 정보, 호수 시트(누르면 바로 입술에), 재고 현황(고른 호수 기준, 품절이면 가까운 매장).
@@ -981,116 +878,17 @@ function closeDetail(instant = false) {
 window.addEventListener('took:shades-close', () => closeDetail(true));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !detail.hidden) closeDetail(); });
 
-// 전환 (호수 보기·매장 재고 공통): 목록 ← 밀려나고 새 화면이 → 에서 들어온다 (CSS .fc-shading). 사진은 누른 카드 자리에서 새 화면 사진 자리로 날아간다:
-// 화면이 움직이는 중이라 진짜 사진은 잠깐 숨기고, 시트 위에 띄운 복사본을 옮긴 뒤 바꿔 낀다. body = 아래에서 떠오를 본문(호수 격자·매장 목록)
-function slideIn(img, from, body) {
-  let flyFrom = null;
-  const fromImg = from?.querySelector('.card-img');
-  if (!reduce && fromImg?.tagName === 'IMG' && img.tagName === 'IMG') flyFrom = fromImg.getBoundingClientRect();
-  shadeView.style.transition = 'none';
-  shadeView.style.transform = 'none';
-  const flyTo = img.getBoundingClientRect(); // 도착 자리 (호수 화면이 다 들어온 뒤)
-  shadeView.style.transform = '';
-  void shadeView.offsetWidth;
-  shadeView.style.transition = '';
-  stage.classList.add('fc-shading');
-  shadeView.removeAttribute('inert');
-  shadeView.setAttribute('aria-hidden', 'false');
-  results.inert = true;
-  if (!reduce) {
-    if (flyFrom?.width && flyTo.width) {
-      const sr = sheet.getBoundingClientRect();
-      const k = sr.width / sheet.offsetWidth; // 화면 px → 무대 px
-      const fly = el('img', { class: 'fc-sh-fly', src: img.src, alt: '', referrerpolicy: 'no-referrer' });
-      Object.assign(fly.style, { left: (flyTo.left - sr.left) / k + 'px', top: (flyTo.top - sr.top) / k + 'px', width: flyTo.width / k + 'px', height: flyTo.height / k + 'px' });
-      sheet.append(fly);
-      img.style.visibility = 'hidden';
-      const dx = (flyFrom.left - flyTo.left) / k;
-      const dy = (flyFrom.top - flyTo.top) / k;
-      fly.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${flyFrom.width / flyTo.width})` }, { transform: 'none' }],
-        { duration: 560, easing: 'cubic-bezier(.2, .8, .2, 1)' }).finished.finally(() => { img.style.visibility = ''; fly.remove(); });
-    }
-    body.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 180, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards' });
-  }
-}
-// 추천 카드 아래 줄: 이 매장 재고를 바로 표시, 품절이면 '가까운 매장 ›' (2026-11-27). 실데이터만 보기(?real=1)에서는 가짜 재고를 숨기므로 예전 '호수 보기'로
 // 2026-11-28 사용자 요청: 카드의 재고 줄 대신 [자세히 보기] → 검정 전체 화면(호수 시트 + 재고 현황, 품절이면 가까운 매장). NFC 카드와 같은 화면(openDetail).
 // 상세에서 고른 호수는 카드에도 반영된다(setShade: 지금 호수 표시·발라보기 대상). 실데이터만 보기(?real=1)에서는 상세에 재고 칸이 없다
 const cardOpts = () => ({
   onDetail: (p, card, setShade) => {
     // 카드를 누르면 그 제품(지금 호수) 색을 입술에 바르고 상세를 연다 ('입술에 발라보기' 버튼은 2026-11-28 뺐다)
-    wornCard = card;
     tryProduct(p, { quiet: true });
     const t = { p, picked: p.shade_no ? p : null, shades: null, card };
     t.renderShade = () => { if (t.picked) setShade(t.picked); };
     openDetail(t);
   },
 });
-// 품절 카드의 '가까운 매장 ›' (2026-11-27 사용자 선택 'b 검정 알약'): 새 화면 대신 누른 줄 바로 위에 작은 검정 알약 '중앙로점 · 도보 10분 · 14개'.
-// 가장 가까운 구매 가능 매장 하나만 (지점 이름 + 도보 시간 + 재고). 다시 누르거나 다른 곳을 누르면 닫히고, 4초 뒤 저절로 닫힌다
-let stockTip = null;
-let stockTipTimer = 0;
-function closeStockTip() {
-  clearTimeout(stockTipTimer);
-  stockTip?.remove();
-  stockTip = null;
-}
-function showStockTip(p, card) {
-  const again = stockTip?.parentNode === card;
-  closeStockTip();
-  const row = card?.querySelector('.stock-out');
-  if (again || !row) return;
-  const best = nearbyStock(p.id).find((s) => s.stock);
-  const name = best && (best[lang()] || best.en).replace(/^(올리브영|Olive Young) /, '');
-  const sep = () => el('span', { class: 'stock-tip-d', 'aria-hidden': 'true', text: '·' });
-  const tip = el('div', { class: 'stock-tip', role: 'status' },
-    ...(best ? [el('b', { text: name }), sep(), tr('st.walk', { n: best.walk }), sep(), el('b', { text: tr('st.count', { n: best.stock }) })] : [tr('st.none')]));
-  card.append(tip);
-  // 누른 줄의 오른쪽 끝·바로 위에 맞춘다 (무대가 줄어 있어도 맞게 화면 px → 무대 px)
-  const c = card.getBoundingClientRect();
-  const r = row.getBoundingClientRect();
-  const k = c.width / card.offsetWidth || 1;
-  tip.style.right = Math.max(8, (c.right - r.right) / k - 6) + 'px';
-  tip.style.bottom = (c.bottom - r.top) / k + 4 + 'px';
-  stockTip = tip;
-  stockTipTimer = setTimeout(closeStockTip, 4000);
-}
-document.addEventListener('pointerdown', (e) => { if (stockTip && !e.target.closest?.('.stock-out')) closeStockTip(); }, true);
-function closeShades(instant = false) {
-  if (!stage.classList.contains('fc-shading')) return;
-  shadeSeq++;
-  if (instant) stage.classList.add('fc-instant');
-  stage.classList.remove('fc-shading');
-  shadeView.setAttribute('inert', '');
-  shadeView.setAttribute('aria-hidden', 'true');
-  results.inert = false;
-  if (instant) requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('fc-instant')));
-}
-window.addEventListener('took:shades-close', () => closeShades(true));
-// '입술에 발라보기': 그 제품 색·제형을 그대로 입힌다
-// 지금 입술에 바른 제품 카드의 발라보기 버튼 = 입술 아이콘이 색으로 채워진다 (product-view.js tryOnCard)
-// 바른 카드 = 검정 그림자로 떠오름 + 버튼 '지금 바르고 있어요' (2026-11-24 사용자 선택, took-ui.css .card.is-worn)
-// 늘 한 장만 (2026-11-24 오류 수정): 색이 같은 카드(같은 호수가 목록에 여러 번)가 함께 켜지지 않게, 누른 카드(wornCard)를 기억해 그 카드만 켠다.
-// 누른 카드가 목록에 없으면(NFC·새 목록) 바른 색과 같은 첫 카드 하나만. 다이얼 등으로 색이 바뀌면 모두 끈다
-let wornCard = null;
-function tryFromCard(p, card) {
-  wornCard = card || null;
-  tryProduct(p);
-}
-function markWorn() {
-  const now = (sel.exact || '').toUpperCase();
-  const btns = [...document.querySelectorAll('#rec-list .try-btn')];
-  const same = (b) => !!now && (b.dataset.hex || '').toUpperCase() === now;
-  const mine = wornCard && btns.find((b) => b.closest('.card') === wornCard && same(b));
-  const pick = mine || btns.find(same) || null;
-  for (const b of btns) {
-    const on = b === pick;
-    b.setAttribute('aria-pressed', String(on));
-    b.closest('.card')?.classList.toggle('is-worn', on);
-    const label = b.querySelector('.try-label');
-    if (label) label.textContent = tr(on ? 'lip.wearingNow' : 'lip.tryOn');
-  }
-}
 function tryProduct(p, { quiet = false } = {}) { // quiet: 아래 알림 없이 (NFC 시트는 입술 색이 바뀌는 것으로 충분하고, 알림이 시트 버튼을 가린다)
   isBare = false; // 제품을 바르면 맨입술 끝
   sel.exact = p.color_hex;
@@ -1098,28 +896,9 @@ function tryProduct(p, { quiet = false } = {}) { // quiet: 아래 알림 없이 
   save();
   placeSwatches();
   window.dispatchEvent(new CustomEvent('took:apply', { detail: { hex: p.color_hex, finish: p.finish, quiet, source: shortName(p) } }));
-  markWorn();
 }
 
 // ---------- NFC 태그: 립 제품을 리더기에 올리면 그 제품 색을 바로 입술에 바르고 시트에 제품 카드 ----------
-const nfcFlash = createNfcHint($('nfc-hint'), { ms: 3000 });
-// 제품 하나를 거울에서 바로 바르고(다이얼도 가장 가까운 칸으로) 시트에 그 제품 카드 (태그·NFC 창의 '거울에 발라보기' 공통)
-function wearProduct(p) {
-  const near = nearestPick(p.color_hex);
-  sel.fam = near.fam;
-  sel.k = near.k;
-  spinTo(-nearestSeg(segOf(near.fam, near.k)) * SEG, 0, false);
-  tryProduct(p);
-  nfcFlash(tr('pal.nfcApplied', { name: shortName(p) }));
-  clearTimeout(recTimer);
-  recSeq++; // 찾는 중이던 추천은 버리고 이 제품 카드를 보여 준다
-  want = shown = recKey();
-  setMode('recs');
-  status(tr('pal.nfcRead'));
-  showDots([p]);
-  recList.replaceChildren(tryOnCard(p, tryFromCard, cardOpts()));
-  markWorn();
-}
 // NFC 태그 시트 (세 번째 창, js/nfc-window.js, 2026-11-19): 메뉴 버튼 없이 리더기가 태그를 읽으면 그 제품 색을 바로 입술에 바르고,
 // 아래(다이얼 자리)에 시트를 올려 실제 호수 줄을 보여 준다(누를 때마다 입술 색이 바뀜). 얼굴은 가리지 않는다.
 // [이 색과 비슷한 립 보기] = 거울의 추천 제품(지금 색)
@@ -1141,7 +920,6 @@ const nfcWin = createNfcWindow({
   // 2026-11-28 다시: 카드를 거치지 않고 바로 검정 상세 화면(추천 카드의 자세히 보기와 같은 화면). 닫으면 뒤에 이 색과 비슷한 추천 립 목록
   onProduct: (p) => {
     closeDetail(true);
-    closeShades(true);
     colorChanged();
     setMode('recs');
     openDetail({ p, picked: p.shade_no ? p : null, shades: null, card: null });
