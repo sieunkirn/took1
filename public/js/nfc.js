@@ -12,6 +12,9 @@
 //     (목록 등록 없이 바로 되고 호수까지 찾음, 가장 권장). 바코드 스캐너는 쓰지 않는다(없는 기능).
 // 등록되지 않은 태그는 제품을 지어내지 않고 '등록되지 않은 태그'로 알린다.
 
+export const BOOTH_NFC_LINE_ID = 'OY-A000000128184';
+export const BOOTH_NFC_SHADE_ID = `${BOOTH_NFC_LINE_ID}-08`;
+
 // 태그 번호 → 제품 ID. 실제 태그를 붙이면 리더기에 대 보고 나온 번호를 여기에 적는다.
 // TEST 로 시작하는 6개는 실제 태그가 아닌 시험용 번호다 (리더기 없이 시험할 때 window.tookNfc('TEST0001') 로 흉내 낸다)
 export const NFC_TAGS = {
@@ -71,10 +74,10 @@ export function resolveTag(raw) {
   const code = normalizeTag(raw);
   if (!code) return null;
   const key = matchTag(code);
-  if (key) return NFC_TAGS[key];
-  if (/^OY-A\d{9,}$/.test(code)) return code;
-  if (/^A\d{9,}$/.test(code)) return 'OY-' + code;
-  return null;
+  const id = key ? NFC_TAGS[key] : code.startsWith('OY-') ? code : `OY-${code}`;
+  // 부스 페리페라 태그가 제품군 번호만 보내면 시연 제품에 붙은 08호를 연다.
+  if (id === BOOTH_NFC_LINE_ID || id === BOOTH_NFC_SHADE_ID) return BOOTH_NFC_SHADE_ID;
+  return key || /^OY-A\d{9,}$/.test(id) ? id : null;
 }
 
 // 태그에 써 둔 바코드 번호 (8~14자리 숫자가 아니면 null)

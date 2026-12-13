@@ -1,4 +1,4 @@
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+@import url("./took-fonts.css");
 /* took(툭) 스타일: 무채색(검정·흰색·회색)만 쓰는 토스풍 화면.
    옅은 회색 바탕 위 흰 카드, 둥근 모서리, 큰 글자, 부드러운 움직임(js/motion.js)으로 위계를 만든다.
    색은 쓰지 않는다 (예외: CLAUDE.md 에 적은 립 컬러 매핑 영상·색 견본·제품 사진). */
@@ -14,6 +14,9 @@
   --bg: #f2f2f2;       /* 화면 바탕 */
   --paper: #ffffff;    /* 카드 */
   --nav-h: 60px;
+  --took-stage-inline: 40px;
+  --took-stage-block: 64px;
+  --took-stage-gutter: 20px;
   --r: 20px;           /* 카드 모서리 */
   --r-s: 12px;         /* 버튼·입력창 모서리 */
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 28px rgba(0, 0, 0, 0.05);
@@ -224,41 +227,42 @@ header.nav.nav-min .nav-fullscreen { margin-left: auto; }
    화면 전체를 검정으로 덮는다. 속(.idle-screen)은 900×1440 기준 좌표로 그리고 --k 배율로 창에 맞춘다.
    버튼(뒤로·계속 이용하기)을 포함해 화면 아무 곳이나 누르면 계속 쓰고, 0초면 처음 화면으로 */
 .idle-overlay { position: fixed; inset: 0; z-index: 1000; background: #000; color: #fff; cursor: pointer; outline: none; overflow: hidden;
-  font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  font-family: "Noto Sans KR", "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  letter-spacing: normal; font-synthesis: none;
   animation: took-idle-in .35s ease backwards; transition: opacity .3s ease; } /* backwards: 다 뜬 뒤에는 애니메이션이 opacity 를 붙잡지 않아 닫힘 전환이 먹는다 */
 @keyframes took-idle-in { from { opacity: 0; } }
 .idle-screen { position: absolute; left: 50%; top: 50%; width: 900px; height: 1440px; transform: translate(-50%, -50%) scale(var(--k, 1)); }
 .idle-screen > * { position: absolute; margin: 0; }
 .idle-screen > p, .idle-screen > h2 { left: 0; right: 0; text-align: center; }
-.idle-back { left: 51px; top: 58px; width: 64px; height: 64px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center;
+.idle-back { left: var(--took-stage-inline); top: var(--took-stage-block); width: 64px; height: 64px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center;
   background: #161616; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: none; color: #fff; cursor: pointer; }
-.idle-back svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.idle-logo { left: 354.33px; top: 66.31px; width: 190.6px; height: 44.85px; color: #fff; }
-.idle-logo svg { display: block; width: 100%; height: 100%; }
-.idle-title { top: 170px; font-size: 35px; line-height: 46px; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+.idle-back:hover:not(.idle-pressed):not(:disabled) { background: #161616; }
+.idle-logo { left: 346.5px; top: 66.89px; }
+.idle-title, .idle-label, .idle-num { font-family: Inter, system-ui, sans-serif; }
+.idle-title { top: 170px; font-size: 35px; line-height: 46px; font-weight: 700; letter-spacing: -0.35px; color: #fff; }
 .idle-sub { top: 228px; font-size: 22px; line-height: 28px; font-weight: 400; color: rgba(255, 255, 255, 0.6); }
-.idle-label { top: 308px; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.72); }
+.idle-label { top: 308px; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: 0.76px; color: rgba(255, 255, 255, 0.72); }
 /* 남은 시간: 흰 원이 줄어들고 흰 점이 그 앞머리를 따라 시계 방향으로 돈다. 지나간 자리는 회색 선 */
 .idle-ring { left: 170px; top: 369px; width: 560px; height: 560px; }
+.idle-ring-outer { position: absolute; left: 20px; top: 20px; }
+.idle-ring-track { position: absolute; left: 60px; top: 60px; }
 .idle-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
 .idle-ring circle { fill: none; }
-.idle-ring .outer { stroke: rgba(255, 255, 255, 0.07); stroke-width: 1.5; }
-.idle-ring .track { stroke: rgba(255, 255, 255, 0.34); stroke-width: 3; }
 .idle-ring .bar { stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100 100; stroke-dashoffset: 0;
   filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.75)) drop-shadow(0 0 16px rgba(255, 255, 255, 0.3));
   animation: took-idle-drain var(--idle-s, 10s) linear forwards; }
 @keyframes took-idle-drain { to { stroke-dashoffset: -100; } }
 .idle-ring .dot-rot { transform-box: view-box; transform-origin: 280px 280px; animation: took-idle-dot var(--idle-s, 10s) linear forwards; }
 @keyframes took-idle-dot { to { transform: rotate(360deg); } }
-.idle-ring .dot { fill: #fff; }
 .idle-count { position: absolute; inset: 0; }
-.idle-num { position: absolute; left: 0; right: 0; top: 160px; text-align: center; font-size: 160px; line-height: 170px; font-weight: 200; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #fff; }
+.idle-num { position: absolute; left: 0; right: 0; top: 160px; text-align: center; font-size: 160px; line-height: 170px; font-weight: 200; letter-spacing: -3.2px; font-variant-numeric: tabular-nums; color: #fff; }
 .idle-unit { position: absolute; left: 0; right: 0; top: 376px; text-align: center; font-size: 24px; line-height: 30px; font-weight: 400; color: rgba(255, 255, 255, 0.72); }
 .idle-ask { top: 979px; font-size: 33px; line-height: 42px; font-weight: 500; color: #fff; }
 .idle-help { top: 1041px; font-size: 22px; line-height: 41px; font-weight: 400; color: rgba(255, 255, 255, 0.6); white-space: pre-line; }
 .idle-keep { left: 220px; top: 1176px; width: 460px; height: 92px; min-height: 0; padding: 0; border-radius: 999px; cursor: pointer;
-  font: inherit; font-size: 26px; font-weight: 600; color: #fff; border: 0;
+  font: inherit; font-size: 26px; font-weight: 700; line-height: normal; border: 0;
   background: #fff; color: #000; box-shadow: none; } /* 2026-11-28 사용자 요청: 핑크 없이 흰 단색 + 검정 글자 */
+.idle-keep:hover:not(.idle-pressed):not(:disabled) { background: #fff; color: #000; }
 /* 계속 이용하기를 누르면 (idle-reset.js dismiss, 0.76초 뒤 제거): 사라지는 동안에도 터치를 받아 아래 버튼이 눌리지 않게 덮고 있는다.
    ① 누른 버튼이 살짝 눌렸다가 분홍 빛이 번지고 ② 원은 커지며, 위 글자는 위로·아래 글자는 아래로 흩어지며 흐려지고
    ③ 마지막에 검정 막이 걷혀 원래 화면이 드러난다 */

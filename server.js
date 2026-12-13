@@ -36,6 +36,8 @@ const MIME = {
   '.task': 'application/octet-stream',
   '.svg': 'image/svg+xml', // 아바타 테스트 그림 (samples/)
   '.png': 'image/png',
+  '.woff2': 'font/woff2',
+  '.mp4': 'video/mp4',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
@@ -172,7 +174,7 @@ async function serveStatic(res, pathname, range) {
     const s = await stat(file);
     if (!s.isFile()) return notFound(res);
     const type = MIME[extname(file)] || 'application/octet-stream';
-    // 부분 요청(Range): 영상 구간 이동(currentTime)이 되려면 필요하다 (홈 배경 영상의 입술 장면 반복, 2026-11-18)
+    // 영상 재생과 탐색을 위한 바이트 범위 요청.
     const m = /^bytes=(\d*)-(\d*)$/.exec(range || '');
     if (m && (m[1] || m[2])) {
       const start = m[1] ? Number(m[1]) : Math.max(0, s.size - Number(m[2]));

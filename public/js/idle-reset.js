@@ -2,7 +2,6 @@
 import { t } from './i18n.js';
 import { el } from './dom.js';
 import { store } from './store.js';
-import { logoFull } from './brand.js';
 
 // ---------- 키오스크 자동 초기화 ----------
 // 손님이 떠난 뒤 다음 손님에게 앞 손님의 대화·측정한 톤·고른 색이 보이지 않게, 한동안 조작이 없으면 안내 후 지우고 홈으로 간다.
@@ -88,17 +87,15 @@ export function setupIdleReset(custom = {}) {
     };
     update();
     const ring = el('div', { class: 'idle-ring', style: `--idle-s: ${IDLE_WARN_S}s` });
-    ring.innerHTML = '<svg viewBox="0 0 560 560" aria-hidden="true">'
-      + '<defs><radialGradient id="idle-disc" cx=".5" cy=".5" r=".5"><stop offset=".78" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></radialGradient></defs>'
-      + '<circle class="outer" cx="280" cy="280" r="260" fill="url(#idle-disc)"/>'
-      + '<circle class="track" cx="280" cy="280" r="220"/>'
+    ring.innerHTML = '<img class="idle-ring-outer" src="images/figma-sleep/ring-outer.svg" alt="">'
+      + '<img class="idle-ring-track" src="images/figma-sleep/ring-track.svg" alt="">'
+      + '<svg viewBox="0 0 560 560" aria-hidden="true">'
       + '<circle class="bar" cx="280" cy="280" r="220" pathLength="100"/>'
-      + '<g class="dot-rot"><circle class="dot" cx="500" cy="280" r="9"/></g></svg>';
+      + '<g class="dot-rot"><image href="images/figma-sleep/ring-dot.svg" x="491" y="271" width="18" height="18"/></g></svg>';
     ring.append(el('div', { class: 'idle-count' }, num, el('span', { class: 'idle-unit', 'aria-hidden': 'true', text: t('idle.unit') })));
-    const back = el('button', { type: 'button', class: 'idle-back', 'aria-label': t('idle.back') });
-    back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>';
-    const logo = el('div', { class: 'idle-logo', 'aria-hidden': 'true' });
-    logo.innerHTML = logoFull();
+    const back = el('button', { type: 'button', class: 'idle-back', 'aria-label': t('idle.back') },
+      el('img', { src: 'images/figma-sleep/back.svg', alt: '' }));
+    const logo = el('img', { class: 'idle-logo', src: 'images/figma-mirror/took-logo.svg', alt: '' });
     const screen = el('div', { class: 'idle-screen' },
       back, logo,
       el('h2', { class: 'idle-title', text: t('idle.title') }),

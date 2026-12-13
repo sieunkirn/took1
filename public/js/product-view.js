@@ -9,6 +9,14 @@ export const shortName = (p) => (isEn() ? `${brandOf(p)} ${nameOf(p)}` : koShort
 
 export const won = priceText; // 한국어 '13,000원', 영어 '₩13,000'
 
+// Figma 추천 목록의 사진은 동일한 카탈로그 제품에만 연결한다.
+const FIGMA_CARD_LINES = new Set([
+  'A000000128184', 'A000000158896', 'A000000216562', 'A000000212152', 'A000000207244',
+  'A000000230581', 'A000000185265', 'A000000225046', 'A000000232145', 'A000001001712',
+  'A000000181619', 'A000000249454', 'A000000185183', 'A000000164124', 'A000000178944',
+  'A000000207056', 'A000000197104', 'A000000209309', 'A000000208254', 'A000000242874',
+]);
+
 // 거울 추천 카드 (2026-11-28 사용자 요청: 카드 아무 곳이나 누르면 자세히 보기).
 // 사진 · 브랜드 · 제품명 · 가격 / 지금 호수(색 점 + 이름) · '자세히 보기 ›' 안내 글자.
 // 누르면 onDetail(지금 호수, 카드, 호수 바꾸기) — palette.js openDetail = 검정 전체 화면(호수 시트 + 재고 현황).
@@ -19,8 +27,9 @@ export function tryOnCard(product, { onDetail }) {
   const nowDot = el('i', { 'aria-hidden': 'true' });
   const nowName = el('span', { class: 'cur-shade-name' });
   const nowLine = el('div', { class: 'cur-shade-now' }, nowDot, nowName);
-  const more = el('div', { class: 'more-shades more-detail' }, el('span', { text: t('tg.more') }));
-  more.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>');
+  const more = el('div', { class: 'more-shades more-detail' },
+    el('span', { text: t('tg.more') }),
+    el('img', { src: 'images/product-flow/card-chevron.svg', alt: '', draggable: 'false' }));
   function renderNow() {
     const label = shadeLabelOf(current);
     nowLine.hidden = !label;
@@ -56,9 +65,11 @@ function productCard(product) {
   // 대표 이미지 자리: 모든 카드에 같은 크기로 두어 줄이 맞게 한다.
   // 이미지 주소가 없거나 불러오지 못하면(외부 사이트 이미지 차단 등) '이미지 준비 중' 자리로 바꾼다
   const noImage = () => el('div', { class: 'card-img card-img-empty', text: t('card.noImage') });
-  const image = product.image_url
+  const lineId = String(product.line || product.id).replace(/^OY-/, '');
+  const src = FIGMA_CARD_LINES.has(lineId) ? `images/product-flow/card-${lineId}.png` : product.image_url;
+  const image = src
     ? el('img', {
-      class: 'card-img', src: product.image_url, alt: displayName(product), loading: 'lazy', referrerpolicy: 'no-referrer',
+      class: 'card-img', src, alt: displayName(product), loading: 'lazy', referrerpolicy: 'no-referrer',
       onerror: (e) => e.target.replaceWith(noImage()),
     })
     : noImage();

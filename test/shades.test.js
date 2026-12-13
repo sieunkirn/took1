@@ -141,6 +141,11 @@ test('NFC 태그: 태그에 써 둔 바코드 번호로 호수까지 찾는다 (
   assert.equal(await findTagProduct('04A1B2C3D4E5F6', api), null); // 표에 없는 태그 번호
   assert.equal((await findTagProduct('A000000241210', api)).id, 'OY-A000000241210'); // 제품 ID 는 그대로
   assert.equal((await findTagProduct('TEST0001', api)).id, 'OY-A000000241210'); // 표가 먼저
+  for (const tag of ['8809644495102', 'A000000128184', 'OY-A000000128184', 'OY-A000000128184-08']) {
+    const booth = await findTagProduct(tag, api);
+    assert.equal(booth?.id, 'OY-A000000128184-08', tag);
+    assert.equal(booth?.color_hex, '#DF0A38', tag);
+  }
 });
 
 test('NFC 테스트 카드: 리더기 번호(띄어쓰기 포함)로 찾고, 블루투스 입력에서 글자가 몇 개 빠져도 같은 카드로 본다', async () => {

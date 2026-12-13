@@ -19,16 +19,15 @@
   body.tab-lock { max-width: none; width: 100%; }
   #kiosk-frame { position: fixed; display: block; border: 0; transform-origin: 50% 50%; background: #000; }
   /* 홈 → 팔레트 깜빡임 막기 (2026-11-17): iframe 안에서 페이지를 옮기면 홈이 사라진 뒤 팔레트가 처음 그려지기 전까지
-     iframe 이 비어(검정) 날아온 로고까지 한 번 꺼진다. 그동안 이 틀이 같은 로고를 같은 자리(팔레트 로고 x 354.33 y 66.31, 위 가운데)에 대신 그려 둔다 */
+     iframe 이 비어(검정) 날아온 로고까지 한 번 꺼진다. 그동안 이 틀이 거울의 로고를 같은 자리에 그려 둔다 */
   #kiosk-hold { position: fixed; pointer-events: none; transform-origin: 50% 50%; z-index: 1; }
   #kiosk-hold[hidden] { display: none; }
-  #kiosk-hold .hold-logo { position: absolute; left: 354.33px; top: 66.31px; width: 190px; height: 44.7px; color: #fff; }
-  #kiosk-hold svg { display: block; width: 100%; height: 100%; }
+  #kiosk-hold .hold-logo { position: absolute; left: 345.83px; top: var(--took-stage-block, 64px); display: block; }
 </style>
 </head>
 <body data-idle-reset="off" class="tab-lock">
 <iframe id="kiosk-frame" title="키오스크 화면" allow="camera; microphone; autoplay; fullscreen"></iframe>
-<div id="kiosk-hold" aria-hidden="true" hidden></div>
+<div id="kiosk-hold" aria-hidden="true" hidden><img class="hold-logo" src="images/figma-mirror/took-logo.svg" alt=""></div>
 <script>
   const frame = document.getElementById('kiosk-frame');
   const hold = document.getElementById('kiosk-hold');
@@ -50,11 +49,10 @@
   };
   // 홈 → 팔레트로 넘어가는 동안 로고 붙잡기: 홈(home.js)이 떠나기 직전에 켜고, 팔레트(palette.html)가 첫 화면에 로고를 그린 뒤 끈다.
   // 팔레트가 끄지 못해도(오류·다른 화면) 4초 뒤와 iframe 이 다 불러온 뒤에는 꺼진다
-  import('./js/brand.js').then(({ logoFull }) => { hold.innerHTML = '<div class="hold-logo">' + logoFull() + '</div>'; }).catch(() => {});
   let holdTimer = 0;
   window.tookHold = (on) => {
     clearTimeout(holdTimer);
-    hold.hidden = !on || !hold.firstChild;
+    hold.hidden = !on || !hold.firstElementChild.naturalWidth;
     if (!hold.hidden) holdTimer = setTimeout(() => { hold.hidden = true; }, 4000);
   };
   frame.addEventListener('load', () => {

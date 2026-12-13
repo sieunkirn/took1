@@ -25,25 +25,68 @@ body.tui { max-width: none; width: 100%; color: #fff; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ================= 홈 1~4번 ================= */
-/* 2026-11-18 시안: 1 제품 배경+로고 · 2 입술 배경+로고 · 3 입술 배경+로고+"Tap The Screen"(누르면 팔레트) · 4 알약 버튼(?step=4 로만)
-   쌓는 순서: 배경 영상(제품→입술 장면) → 어두운 덮개 → 로고 → 문구. 좌표는 900×1440 무대 기준, 창 크기에는 무대가 통째로 비례 조정된다 (ui-stage.js) */
+/* Figma GP 시작 화면. 제품 영상과 두 입술 클로즈업 위에 로고와 시작 안내를 얹는다. */
 .tui-home .tui-stage { cursor: pointer; }
-.hs-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: 0; }
-.hs-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45); pointer-events: none; z-index: 0; transition: background .6s ease; }
+.hs-product, .hs-lips, .hs-lips-shot, .hs-dim { position: absolute; inset: 0; pointer-events: none; }
+.hs-product { left: 5.7px; right: -5.7px; filter: blur(3px); }
+.hs-product-still, .hs-video, .hs-lips-shot img { position: absolute; left: 0; width: 100%; max-width: none; }
+.hs-product-still { top: -5.53%; height: 111.05%; }
+.hs-video { top: 0; height: 100%; object-fit: cover; opacity: 0; }
+.hs-video.is-playing { opacity: 1; }
+.hs-lips { background: #000; opacity: 0; transition: opacity .46s ease-in-out; }
+.hs-lips-shot { top: -6.21px; bottom: 6.21px; overflow: hidden; }
+.hs-lips-red { top: -5.53%; height: 111.05%; }
+.hs-lips-dark { top: 0; height: 100%; object-fit: cover; opacity: 0; transition: opacity .85s ease-in-out; }
+.hs-lips-shot::after {
+  content: ""; position: absolute; inset: 0; backdrop-filter: blur(25px);
+  mask-image: linear-gradient(#000 7%, rgba(0, 0, 0, .83) 29%, transparent 57%);
+}
+.tui-stage:is([data-step="2"], [data-step="3"]) .hs-lips { opacity: 1; }
+.tui-stage[data-step="3"] .hs-lips-shot { left: -1.94px; right: -1.944px; bottom: 0; }
+.tui-stage[data-step="3"] .hs-lips-dark { opacity: 1; object-fit: fill; object-position: bottom; }
+.hs-lips-video { transition: filter .85s ease-in-out; filter: brightness(1) saturate(1); }
+.tui-stage[data-step="3"] .hs-lips-video { filter: brightness(.86) saturate(.76); }
+.hs-dim { background: rgba(0, 0, 0, .58); transition: background .46s ease-in-out; }
+.tui-stage[data-step="1"] .hs-dim { background: rgba(0, 0, 0, .63); }
+.tui-stage[data-step="3"] .hs-dim { background: transparent; }
 .tui-stage[data-step="4"] .hs-dim { background: #000; } /* 4번 버튼 화면은 Figma GP 처럼 검정 바탕 (영상을 덮는다) */
-.hs-logo, .hs-tap, .hs-menu, .hs-lang { z-index: 1; }
-/* 로고: 원본 로고 그대로 612×144, 가로 가운데(left 144), 세로 중심 = 화면 높이 50% (top 648 → 중심 720). 1~3번은 자리 고정 */
-.hs-logo { position: absolute; left: 144px; top: 648px; width: 612px; height: 144px; color: #fff; overflow: visible;
-  transform-origin: 0 0; filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.55));
-  transition: transform .8s cubic-bezier(.65, 0, .35, 1), filter .8s ease; }
-/* 안내 문구: Inter Regular 32 흰색 가운데, 위치 890 (로고 아래 98px). 로고와 따로 배치해 문구가 있든 없든 로고는 움직이지 않는다 */
-.hs-tap { position: absolute; left: 0; right: 0; top: 890px; margin: 0; height: 39px; line-height: 39px; text-align: center; color: #fff;
-  font-family: Inter, "Pretendard Variable", Pretendard, system-ui, sans-serif; font-size: 32px; font-weight: 400; letter-spacing: normal;
+.hs-logo, .hs-tap, .hs-touch-art, .hs-menu, .hs-lang { z-index: 1; }
+.hs-logo { position: absolute; left: 144px; top: 634.8px; width: 612px; height: 130px; pointer-events: none;
+  transform-origin: 0 0; transition: transform .8s cubic-bezier(.65, 0, .35, 1); }
+.hs-logo img { position: absolute; left: 0; top: 0; display: block; max-width: none; }
+.hs-logo .hs-logo-glow { left: -23px; top: -23px; transition: opacity .65s ease; }
+.tui-stage.hs-leaving .hs-logo-glow { opacity: 0; }
+/* 시작 문구의 글꼴과 아래 터치 표시의 위치는 Figma GP(2254:50)를 따른다. */
+.hs-tap { position: absolute; left: 0; right: 0; top: 811.14px; margin: 0; line-height: normal; text-align: center; color: #fff;
+  font-family: Inter, "Pretendard Variable", Pretendard, system-ui, sans-serif; font-size: 32px; font-weight: 500; letter-spacing: normal; text-shadow: 0 0 2px #fff;
   white-space: nowrap; pointer-events: none; visibility: hidden; }
-.tui-stage[data-step="3"] .hs-tap { visibility: visible; }
-.tui-stage.hs-leaving .hs-tap { opacity: 0; transition: opacity .35s ease; } /* 3번에서 누르면 문구가 사라지고 로고만 팔레트 자리로 날아간다 */
-/* 4번: 로고가 Figma GP 자리(y 380.77)로 267.23px 올라간다 */
-.tui-stage[data-step="4"] .hs-logo { transform: translateY(-267.23px); filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.88)); }
+.hs-touch-art { position: absolute; left: 391.41px; top: 1085.69px; width: 117.181px; height: 117.181px; pointer-events: none; visibility: hidden; }
+.hs-touch-art img { position: absolute; display: block; max-width: none; }
+.hs-touch-ring { left: 0; top: 0; }
+.hs-touch-dot { left: 26.4px; top: 26.4px; }
+.hs-touch-ring-glow { left: -9px; top: -9px; }
+.hs-touch-dot-glow { left: 4.4px; top: 4.4px; }
+.hs-touch-art::after {
+  content: ""; position: absolute; inset: 0; opacity: 0;
+  background: url("../images/figma-home/touch-ring.svg") center no-repeat;
+}
+.tui-stage[data-step="3"] :is(.hs-tap, .hs-touch-art) { visibility: visible; }
+.tui-stage.hs-leaving :is(.hs-tap, .hs-touch-art) { opacity: 0; transition: opacity .35s ease; }
+@media (prefers-reduced-motion: no-preference) {
+  .tui-stage[data-step="3"]:not(.hs-leaving) .hs-touch-art { animation: hs-touch-press 3s ease-in-out infinite; }
+  .tui-stage[data-step="3"]:not(.hs-leaving) .hs-touch-art::after { animation: hs-touch-ripple 3s cubic-bezier(.2, .7, .35, 1) infinite; }
+}
+@keyframes hs-touch-press {
+  0%, 9%, 100% { scale: 1; }
+  4% { scale: .96; }
+}
+@keyframes hs-touch-ripple {
+  0%, 7% { opacity: 0; scale: 1; }
+  9% { opacity: .58; scale: 1; }
+  29%, 100% { opacity: 0; scale: 1.25; }
+}
+/* 4번 메뉴의 로고는 y 380.77에 들어간다. */
+.tui-stage[data-step="4"] .hs-logo { transform: translateY(-254.03px); }
 .hs-instant, .hs-instant * { transition: none !important; }
 
 /* 4번 (2026-11-21 Figma GP 1667:704): 3번에서 누르면 로고가 위(y 380.77)로 올라가고 알약 버튼 3개가 세로로 나온다.
@@ -88,16 +131,14 @@ body.tui { max-width: none; width: 100%; color: #fff; }
 /* 상태: #stage[data-mode] arc 4 · recs 추천 결과 (5~9번·10/11번 시트는 2026-11-16 뺐다), [data-dim] 괄호 빛 번짐이 있는 상태 */
 .fc { --move: .42s cubic-bezier(.65, 0, .35, 1); }
 .fc-instant, .fc-instant * { transition: none !important; }
-/* 위 가운데 로고 (GP-홈화면 Figma 2026-11-18: x 354.33~544.33, y 66.31~110.85) — 누르면 처음으로 */
-.fc-logo { position: absolute; left: 354.33px; top: 66.31px; width: 190px; height: 44.7px; color: #fff; z-index: 6; }
-/* 로고는 홈(index.html)으로 가는 링크라 홈을 한 번 연 뒤에는 wireframe.css 의 a:visited(검정)가 덮어 검게 보였다 (2026-11-17) */
-.fc-logo:visited, .fc-logo:link { color: #fff; }
-.fc-logo svg { width: 100%; height: 100%; }
+/* 위 가운데 로고(3545:585). 누르면 시작 화면으로 돌아간다. */
+.fc-logo { position: absolute; left: 345.83px; top: var(--took-stage-block, 64px); z-index: 6; }
+.fc-logo img { display: block; max-width: none; }
 /* 제목 (GP-홈화면: Inter Semi Bold 28 가운데 y 180 / 부제 Pretendard Light 20 가운데 y 218.7, 자간 0) */
 .fc-title { position: absolute; left: 0; right: 0; top: 160px; margin: 0; text-align: center; color: #fff;
   font-family: Inter, "Pretendard Variable", Pretendard, system-ui, sans-serif; font-size: 28px; line-height: 40px; font-weight: 600; letter-spacing: 0; }
 .fc-sub { position: absolute; left: 0; right: 0; top: 205.7px; margin: 0; text-align: center; color: #fff;
-  font-size: 20px; line-height: 26px; font-weight: 300; letter-spacing: 0; }
+  font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif; font-size: 20px; line-height: 26px; font-weight: 300; letter-spacing: 0; }
 
 /* 얼굴 자리: 카메라 칸 + 얼굴 가이드 그림 (2026-11-19 GP-홈화면 Figma: 흐린 괄호 + 타원 격자를 다시 넣었다. 예전 11-16 에는 괄호 네 개만).
    카메라 칸 = 괄호 네 개가 이루는 네모(x 248~654, y 356~841). 가장자리는 검정으로 부드럽게 사라져 모양(테두리)이 보이지 않는다 */
@@ -118,12 +159,16 @@ body.tui { max-width: none; width: 100%; color: #fff; }
 .tui-stage .fc-cam .placeholder { flex-direction: column; justify-content: flex-start; gap: 12px; padding: 470px 290px 0; border: 0; border-radius: 0; background: transparent;
   color: #fff; font-size: 16px; line-height: 1.5; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); }
 .fc-cam .placeholder.loading .spinner { border-color: rgba(255, 255, 255, 0.3); border-top-color: #fff; }
-/* 얼굴 가이드 (GP-홈화면 Figma 26:24, 2026-11-19 사용자 요청): 흐린 회색 모서리 괄호 + 타원 격자 그림 한 장 (images/gp-home/face-guide.svg 432×521.693).
-   Figma 자리 = left 235.08, top 333.01. transform-origin = 그림 속 괄호 네모 왼쪽 위(16, 26.306) → js/palette.js 가 얼굴 둘레로 옮기고 늘린다 */
-.fc-guide-img { position: absolute; left: 235.08px; top: 333.01px; width: 432px; height: 521.693px; max-width: none; transform-origin: 16px 26.306px; will-change: transform; pointer-events: none; }
-/* 얼굴 트래킹: 찾는 중에는 제자리에서 숨 쉬듯, 찾으면 또렷하게 */
+/* 얼굴을 찾는 동안 타원 격자와 괄호의 원본 두 레이어를 겹친다 (2113:487, 2113:493). */
+.fc-guide-img { position: absolute; left: 235.08px; top: 333.01px; width: 432px; height: 521.693px; transform-origin: 16px 26.306px;
+  will-change: transform; pointer-events: none; transition: opacity .3s ease; }
+.fc-guide-img img { position: absolute; display: block; max-width: none; }
+.fc-guide-glow { left: 0; top: 0; }
+/* 원본 PNG의 명도를 투명도로 써 실시간 카메라 위에 격자와 빛을 얹는다. */
+.fc-guide-front { position: absolute; left: 9px; top: 13px; width: 414px; height: 504px;
+  background: #fff; mask: url('../images/figma-mirror/face-frame.png') no-repeat; mask-mode: luminance; }
 .fc-face:not(.fc-tracking) .fc-guide-img { animation: fc-seek 2.4s ease-in-out infinite; }
-@keyframes fc-seek { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+@keyframes fc-seek { 0%, 100% { opacity: 1; } 50% { opacity: .8; } }
 @media (prefers-reduced-motion: reduce) { .fc-face .fc-guide-img { animation: none !important; } }
 /* 얼굴 트래킹 괄호 (2026-11-20 되살림, js/palette.js placeBrackets): 얼굴을 찾으면 흐린 가이드 그림은 사라지고 또렷한 흰 괄호 네 개가 얼굴을 따라간다.
    빛 번짐 없이 단색 흰 선. 옅은 그림자는 밝은 영상(흰 벽·얼굴) 위에서도 선이 보이게 하는 테두리 역할 */
@@ -133,33 +178,22 @@ body.tui { max-width: none; width: 100%; color: #fff; }
 .fc-br-tr { border-top-width: 6px; border-right-width: 6px; border-top-right-radius: 30px; }
 .fc-br-bl { border-bottom-width: 6px; border-left-width: 6px; border-bottom-left-radius: 30px; }
 .fc-br-br { border-bottom-width: 6px; border-right-width: 6px; border-bottom-right-radius: 30px; }
-.fc-guide-img { transition: opacity .3s ease; }
 .fc-face.fc-tracking .fc-br { opacity: 1; }
 .fc-face.fc-tracking .fc-guide-img { opacity: 0; }
-/* 2026-11-20: 가이드 그림(타원 격자)을 빼서, 얼굴을 찾기 전에도 괄호 네 개가 제자리에서 숨 쉬듯 보인다 */
-.fc-face:not(.fc-tracking) .fc-br { opacity: 0.7; animation: fc-seek 2.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .fc-face .fc-br { animation: none !important; } }
 /* 카메라를 쓸 수 없을 때 안내 (카메라 칸 가운데) */
 .fc-camerr { position: absolute; left: 274px; top: 560px; width: 352px; text-align: center; pointer-events: auto; z-index: 2; }
 .fc-camerr .msg { border: 0; background: none; padding: 0; margin: 0 0 12px; color: rgba(255, 255, 255, 0.8); font-size: 15px; line-height: 1.45; }
 .fc-camerr #cam-retry { display: inline-block; padding: 10px 20px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.8); color: #fff; font-size: 16px; }
 .fc-camerr #cam-retry.hidden, .fc-camerr .msg.hidden { display: none; }
 
-/* 컬러 다이얼 canvas (y 820~1440) + 유리 손잡이 (원본 4번: 손잡이 아래 띠 색을 렌즈처럼 늘려 채움) */
+/* 컬러 다이얼 canvas (y 820~1440). */
 .fc-wheel { position: absolute; left: 0; top: 820px; width: 900px; height: 620px; z-index: 1; touch-action: none; outline: none; cursor: grab; }
 .fc.fc-dragging, .fc.fc-dragging .fc-wheel { cursor: grabbing; }
 /* 농도 숫자 (흰 점 바 가운데 점 아래, 2026-11-20). 추천 결과로 바뀌면 다이얼과 같이 숨는다 */
-.fc-dose { position: absolute; left: 400px; width: 100px; top: 1232px; z-index: 2; pointer-events: none; text-align: center;
-  color: #fff; font-size: 30px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; transition: opacity .25s ease; }
+.fc-dose { position: absolute; left: 400px; width: 100px; top: 1229.83px; z-index: 2; pointer-events: none; text-align: center;
+  color: #fff; font-family: Inter, system-ui, sans-serif; font-size: 24px; font-weight: 400; line-height: normal; transition: opacity .25s ease; }
 .fc[data-mode="recs"] .fc-dose { opacity: 0; }
 .fc.fc-dosing, .fc.fc-dosing .fc-wheel { cursor: ew-resize; }
-.fc-handle { position: absolute; z-index: 2; pointer-events: none; box-sizing: border-box; transition: opacity .25s ease;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.32) 13%, rgba(0, 0, 0, 0) 32%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.12) 100%),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04)),
-    linear-gradient(90deg, var(--h1) 0%, var(--h2) 24%, var(--h2) 76%, var(--h3) 100%); } /* 가운데 = 고른 칸, 양 끝 = 이웃 칸이 살짝 (렌즈) */
-.fc-handle-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.fc-handle-edge path { fill: none; stroke: rgba(255, 255, 255, 0.85); stroke-width: 2.4; }
-.fc-handle.off { opacity: 0; }
 
 /* 질감 동그라미 줄 (2026-11-17): 지금 색(--c)을 질감별로 그린 동그라미 5개. 원본 4번처럼 고른 질감이 가운데(450) 크게(131·흰 테 3.5·빛 번짐),
    나머지는 75, 옆으로 갈수록 흐리게. 줄(y 930~1080)을 옆으로 밀면 넘어간다 — 위치·크기·흐림은 js/palette.js 가 매 프레임 */
@@ -202,6 +236,18 @@ html[data-theme="dark"] .fc-sheet { background: #474747; box-shadow: inset 0 0 0
 .fc-sbtn-grid svg { width: 48px; height: 48px; }
 .fc-sbtn .fc-sbtn-logo, .fc-sbtn.logo .fc-sbtn-grid { opacity: 0; }
 .fc-sbtn.logo .fc-sbtn-logo { opacity: 1; }
+.fc-sbtn > .fc-sbtn-art { display: none; }
+.tui .fc[data-mode="arc"]:not(.fc-closing) button.fc-sbtn { border-color: transparent; background: transparent; box-shadow: none; }
+.tui .fc[data-mode="arc"]:not(.fc-closing) .fc-sbtn > .fc-sbtn-art {
+  display: block; inset: -16.22px auto auto -17.3px; width: 153px; height: 153px; pointer-events: none;
+  background: url('../images/figma-mirror/button-glow.svg') 0 0 no-repeat,
+    url('../images/figma-mirror/button-center.svg') 12.81px 16.22px no-repeat,
+    url('../images/figma-mirror/button-front.svg') 5.18px 8.1px no-repeat;
+}
+.fc[data-mode="arc"]:not(.fc-closing) .fc-sbtn .fc-sbtn-logo {
+  background: url('../images/figma-mirror/button-mark.svg') 18.41px 19.41px no-repeat;
+}
+.fc[data-mode="arc"]:not(.fc-closing) .fc-sbtn-logo svg { visibility: hidden; }
 /* '눌러 주세요' 애니메이션 (2026-11-29, js/palette.js nudge — 색을 만든 뒤 2초): 로고가 톡 눌렸다 돌아오고 흰 물결 두 겹이 퍼진다. 로고 버튼을 누를 때까지 계속. 단색 흰 선, 빛 번짐 없음.
    버튼 자체의 animation(enter-fx)·transition 과 안 부딪히게 안쪽 로고와 ::before/::after 에만 건다 */
 .fc-sbtn::before, .fc-sbtn::after { content: ""; position: absolute; inset: -8.12px; border-radius: 50%; border: 3px solid #fff;
@@ -262,9 +308,9 @@ html.enter-fx .fc .fc-sheet, html.enter-fx .fc .fc-sbtn { animation-delay: .24s;
 .hs-langs .lang-thumb { position: absolute; left: 0; top: 5px; height: 46px; width: 0; border-radius: 999px; background: #fff; transition: transform .32s cubic-bezier(.3, .7, .2, 1), width .32s cubic-bezier(.3, .7, .2, 1); }
 @media (prefers-reduced-motion: reduce) { .hs-langs .lang-thumb { transition: none; } }
 .tui .tui-stage .hs-langs button:not([aria-pressed="true"]):active { background: rgba(255, 255, 255, 0.18); }
-/* 텍스처 알약: 질감 동그라미와 다이얼 사이 (원본 7번 matte 버튼 모양) — 가운데 질감 동그라미의 이름.
-   세로 간격 같게 (2026-11-22 사용자 요청): 가운데 큰 동그라미 아래 1037.6 ~ 다이얼 링 위 1147.39(cy 1577.47 − ro 430.08) 사이 가운데 → 위아래 36.6씩 */
-.fc-tex { left: 386px; top: 1074.25px; width: 128px; height: 36.5px; z-index: 3; font-size: 25.5px; line-height: 28px; font-weight: 400; letter-spacing: -0.025em; }
+/* 질감 선택은 Figma의 알약과 Inter Regular 24px로 표시한다. */
+.fc-tex { left: 390px; top: 1042.49px; width: 120px; height: 36px; z-index: 3; display: grid; place-items: center;
+  font-family: Inter, "Pretendard Variable", Pretendard, system-ui, sans-serif; font-size: 24px; line-height: normal; font-weight: 400; letter-spacing: normal; }
 .fc .fc-tex:active { box-shadow: 0 -1px 4px rgba(255, 255, 255, 0.3), 0 0 0 8px #353535; }
 .fc[data-mode="recs"] .fc-tex { opacity: 0; pointer-events: none; }
 /* 왼쪽 세로 메뉴(.fc-menu 알약)는 2026-11-26 사용자 요청으로 뺐다 */
@@ -311,7 +357,7 @@ html.enter-fx main.tui-stage, html main.tui-stage { animation: none; }
    그대로 두는 것: 다이얼(색 칸 canvas·유리 손잡이 .fc-handle), 질감 동그라미(.fc-sw, 실제 립 색의 질감 표현), 카메라 위·아래 어둡게(글자 읽히게) */
 /* 거울의 matte 알약 버튼 */
 .fc-tex, .tui .tui-stage button.fc-tex:hover:not(:disabled) {
-  background: #1e1e21; border: 1px solid #2e2e33; box-shadow: none; }
+  background: #36363633; border: 1px solid #fff; box-shadow: 0 0 3px rgba(255, 255, 255, .85), 0 4px 4px #0004; }
 .fc .fc-tex:active { box-shadow: none; background: #2a2a2e; }
 
 /* ---------- 추천 결과 시트 = GP-홈화면 Figma (2026-11-20 사용자 요청) ----------
@@ -352,15 +398,15 @@ html:not([data-theme="dark"]) .fc-sheet { background: #fff; } /* 2026-11-22 사�
   font-size: 13px; font-weight: 600; color: #6b6b70; }
 .cur-shade-now[hidden] + .more-shades { margin-top: 0 !important; border-top: 0 !important; }
 .tui .tui-stage .fc-rec-list .card .more-shades:active { color: #111; }
-.tui .tui-stage .fc-rec-list .card .more-shades > span:first-child { color: #111; font-weight: 700; }
+.tui .tui-stage .fc-rec-list .card .more-shades > span:first-child { color: #111; font: 500 13px/16px "Noto Sans KR", sans-serif; letter-spacing: 0; }
 .more-shades svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 /* 글씨 세 단계: 브랜드(작은 회색) · 제품명(굵게 두 줄) · 가격(가장 크게) */
 .fc:is([data-mode="recs"], .fc-closing) .fc-rec-list .card:has(.cur-shade) dl { padding-top: 4px; }
-.fc:is([data-mode="recs"], .fc-closing) .fc-rec-list .card:has(.cur-shade) dd:nth-of-type(1) { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #8a8a8e; opacity: 1; }
+.fc:is([data-mode="recs"], .fc-closing) .fc-rec-list .card:has(.cur-shade) dd:nth-of-type(1) { display: flex; align-items: center; gap: 6px;
+  font: 500 13px/16px "Noto Sans KR", sans-serif; letter-spacing: 0; color: #8a8a8e; opacity: 1; }
 .fc:is([data-mode="recs"], .fc-closing) .fc-rec-list .card:has(.cur-shade) dd:nth-of-type(2) { font-size: 17px; line-height: 1.32; letter-spacing: -0.02em; -webkit-line-clamp: 2; }
 .fc:is([data-mode="recs"], .fc-closing) .fc-rec-list .card:has(.cur-shade) dd:nth-of-type(3) { margin-top: 4px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 html[data-theme="dark"] .tui .tui-stage .fc-rec-list .card .more-shades { color: rgba(255, 255, 255, 0.7); border-top-color: rgba(255, 255, 255, 0.15); }
-html[data-theme="dark"] .fc:is([data-mode="recs"], .fc-closing) .fc-rec-list .card:has(.cur-shade) dd:nth-of-type(1) { color: rgba(255, 255, 255, 0.65); border-color: rgba(255, 255, 255, 0.25); }
 
 /* 카드 그림자 바뀜을 부드럽게 (예전 '바른 카드' 표시는 2026-11-28 입술에 발라보기 버튼과 함께 빠졌다) */
 .fc:is([data-mode="recs"], .fc-closing) .fc-rec-list .card { transition: box-shadow .35s ease; }

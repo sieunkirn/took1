@@ -1,8 +1,8 @@
 // 팔레트 = Find Your Color (TOOK_prototype 4번 화면)
 // 900×1440 무대(ui-stage.js)에 원본 PNG 좌표 그대로 그린다. 상태(#stage data-mode):
 //   arc   4번  질감 동그라미 줄 + matte 알약 + 아래 굵은 원형 컬러 다이얼 + 유리 손잡이, 흰 하단 시트 가운데 로고 버튼
-//   recs  추천 결과: 로고 버튼을 누르면 시트가 화면 아래 절반(y 720~)까지 바로 올라와 지금 색과 비슷한 제품
-//         (위에 추천 제품 색 동그라미 줄, 아래 제품 카드 2열 — 사용자 레퍼런스). 색이 바뀌면 목록도 바로 다시 찾는다
+//   recs  추천 결과: 로고 버튼을 누르면 하단 시트(y 932~)에서 지금 색과 비슷한 제품을 2열로 보여 준다.
+//         색이 바뀌면 목록도 다시 찾는다.
 // (5~9번 링·접힌 다이얼, 10·11번 '농도·이 컬러로 제품 찾기' 시트는 2026-11-16 사용자 요청으로 뺐다)
 // 색 고르기: 색 계열 4개(빨강·핑크·오렌지·누드, 보라는 뺐다) × 연함~진함 7칸 (2026-11-16 디자이너 의견).
 //       색은 모두 립 DB(올리브영 립 제품)에 실제로 있는 예쁜 색이고, 다이얼은 놓으면 칸에 딱 멈춘다 → 입술에 입히는 색·제품을 찾는 색이 늘 DB 에 있는 색.
@@ -23,7 +23,7 @@ import { realOnly } from './demo.js';
 import { warmApi } from './api.js';
 import { t as tr } from './i18n.js';
 import { createNfcWindow } from './nfc-window.js'; // NFC 태그 시트 (세 번째 창, 2026-11-19)
-import { listenNfc } from './nfc.js'; // 제품 NFC 태그 → 그 제품 색을 입술에
+import { BOOTH_NFC_SHADE_ID, findTagProduct, listenNfc } from './nfc.js';
 import { hexToRgb, lookHex } from '../lib/color.js';
 import { state as lip, video } from './lip-state.js';
 import { applyLook } from './lip-look.js';
@@ -35,7 +35,7 @@ import { fitStage, toStage } from './ui-stage.js';
 import { setupDragScroll } from './drag-scroll.js';
 setupDragScroll(); // 시트 목록을 손가락으로 직접 밀기 (2026-11-28 갤탭 앱)
 
-const RECOMMEND_COUNT = 6; // 고른 색과 비슷한 제품을 몇 개 보여 줄지
+const RECOMMEND_COUNT = 20;
 const stage = $('stage');
 fitStage(stage);
 
@@ -75,15 +75,11 @@ function nearestPick(hex) {
   return best;
 }
 
-// ---------- 위치 (GP-홈화면 Figma 좌표, 2026-11-18) ----------
-// 다이얼 링 = 지름 860.15 원(가운데 450, 1577.47)의 안쪽 33 띠. 흰 점 = (450, 1585.92)에서 반지름 373, 지름 13.56.
-// 링 안 검정 반원(dome) = 가운데 (451.08, 1574.79) 반지름 380.65, 위 y 1194.14 투명 → 15.6%(y 1312.83)부터 검정 — 흰 점이 아래로 갈수록 사라진다
-const G = { cx: 450, cy: 1577.47, ro: 430.08, ri: 397.08, ind: -90, gap: 0.6, dot: { cx: 450, cy: 1585.92, r: 373, d: 13.56, step: 9.27, n: 5 } };
-const DOME = { cx: 451.08, cy: 1574.79, r: 380.65, y0: 1194.14, y1: 1312.83 };
-const HANDLE = { cx: 450, cy: 1446.39, r1: 254.5, r2: 310.5, half: 9, rc: 10 }; // 유리 손잡이 = 다이얼보다 작은 원의 부채꼴 (위 가운데 링 위에 고정)
+// Figma 거울의 컬러 띠(2113:499)와 농도 점(2113:501)은 서로 다른 중심을 쓴다.
+const G = { cx: 451.08, cy: 1538.88, ro: 430.08, ri: 397.08, ind: -90, dot: { cx: 450, cy: 1585.92, r: 373, d: 13.56, step: 9.27, n: 5 } };
 // 하단 시트 윗변 · 가운데 버튼 중심. 추천 결과 = GP-홈화면 Figma 회색 네모(y 932.24, 900×508) + 오른쪽 동그라미(중심 y 937.2) (2026-11-20)
 // 2026-11-20 사용자 요청 "로고 동그라미 버튼 열기 전에는 회색 박스 안 보이게": 닫힌 상태(arc)에서는 시트를 화면 아래(1440 밖)에 두고, 누르면 아래에서 올라온다
-const SHEET_AT = { arc: [1460, 1348.385], recs: [932.24, 937.22] };
+const SHEET_AT = { arc: [1460, 1348.385], recs: [932, 937.5] };
 const WHEEL_TOP = 820; // 다이얼 canvas 가 덮는 범위 (y 820~1440)
 const DRAG_ZONE = [1045, 1340]; // 이 높이 사이(색 동그라미 아래 ~ 시트 위) 어디서든 끌면 다이얼이 돈다 (버튼·텍스처 줄 위는 제외)
 const TEXTURES = ['matte', 'glossy', 'satin', 'sheer', 'shimmer']; // lip-engine.js TEXTURES 와 같은 이름
@@ -149,9 +145,9 @@ $('fc-tex').addEventListener('click', () => setTexture(TEXTURES[(TEXTURES.indexO
 // (색 계열 동그라미는 뺐다: 계열 4개 × 7칸 색이 모두 다이얼에 있다)
 // 터치 보정(touch-calib.js)의 가짜 포인터에서도 되도록 스크롤 대신 포인터 이벤트로 직접 움직인다
 const swBox = $('fc-swatches'); // 줄 = y 897.14~1047.14 (css)
-// GP-홈화면: 큰 동그라미 131 가운데 (451.08, 972.14), 이웃 75.58 가운데 601.04 → 711.62 → 822.2 (사이 35).
+// Figma 거울: 큰 동그라미 131 가운데 (451.08, 949.21), 이웃 75.58 가운데 601.04 → 711.62 → 822.2.
 // 오른쪽 줄 위 검정 그라디언트(x 563.25~860, 투명→검정) = 옆 동그라미가 멀수록 어두워진다 (왼쪽도 똑같이)
-const ROW = { cx: 451.08, y: 972.14 - 897.14, big: 131, d: 75.58, first: 149.96, gap: 110.58, fade0: 112.17, fadeW: 296.75 };
+const ROW = { cx: 451.08, y: 949.21 - 897.14, big: 131, d: 75.58, first: 149.96, gap: 110.58, fade0: 112.17, fadeW: 296.75 };
 const TEX_W = 130; // 손가락이 이만큼 움직이면 한 개 넘어간다
 // 손을 뗄 때의 속도 (track = [[시각, 위치], ...], 최근 100ms). 다이얼·질감 동그라미가 같이 쓴다.
 // 멈췄다가 떼면 0 (2026-11-29 QA): 마지막 움직임이 이만큼 지났으면 손가락이 멈춘 것인데, 예전엔 멈추기 전 빠른 속도가 남아 칸이 더 넘어갔다
@@ -305,49 +301,21 @@ function frame(now) {
     ctx.arc(G.cx, cy, G.ro, 0, Math.PI * 2);
     ctx.arc(G.cx, cy, G.ri, Math.PI * 2, 0, true);
     ctx.fill('evenodd');
-    // 흰 점 = 농도 바 (2026-11-20 사용자: "컬러 바는 컬러 조절, 밑에 점 바는 농도 조절"). 링과 달리 돌지 않는다.
-    // 왼쪽 끝 0% → 오른쪽 끝 100%, 지금 농도까지의 점은 흰색, 그 너머는 흐리게. (예전엔 링 안 검정 반원이 덮어 아래로 갈수록 사라졌다 — 11-29 뺌)
+    // 농도 점은 가장자리로 갈수록 흐려진다. 현재 농도 이하의 점은 조금 더 밝게 표시한다.
     for (let k = -G.dot.n; k <= G.dot.n; k++) {
       const t = rad(G.ind + k * G.dot.step);
-      ctx.fillStyle = (k + G.dot.n) / (2 * G.dot.n) <= lip.intensity / 100 + 1e-6 ? '#fff' : 'rgba(255,255,255,0.28)';
+      const selected = (k + G.dot.n) / (2 * G.dot.n) <= lip.intensity / 100 + 1e-6;
+      const fade = 1 - Math.abs(k) / G.dot.n;
+      ctx.fillStyle = `rgba(255,255,255,${fade * (selected ? .72 : .57)})`;
       ctx.beginPath();
       ctx.arc(G.dot.cx + G.dot.r * Math.cos(t), G.dot.cy - WHEEL_TOP + G.dot.r * Math.sin(t), G.dot.d / 2, 0, Math.PI * 2);
       ctx.fill();
     }
-    // (링 안 검정 반원 DOME 은 2026-11-29 사용자 요청으로 뺐다: 링 안쪽도 카메라가 보이게. 되살리려면 git 기록에서)
     ctx.globalAlpha = 1;
   }
   if (alphaAnim) rafId = requestAnimationFrame(frame);
 }
 function redraw() { if (!rafId) rafId = requestAnimationFrame(frame); }
-
-// ---------- 유리 손잡이 ----------
-const handle = $('fc-handle');
-(function placeHandle() {
-  const h = HANDLE;
-  const P = (r, a, ox, oy) => `${(h.cx + r * Math.cos(a) - ox).toFixed(2)} ${(h.cy + r * Math.sin(a) - oy).toFixed(2)}`;
-  const pts = [];
-  for (const r of [h.r1, h.r2]) for (const a of [G.ind - h.half, G.ind, G.ind + h.half]) pts.push([h.cx + r * Math.cos(rad(a)), h.cy + r * Math.sin(rad(a))]);
-  const x0 = Math.min(...pts.map((p) => p[0])) - 2;
-  const y0 = Math.min(...pts.map((p) => p[1])) - 2;
-  const x1 = Math.max(...pts.map((p) => p[0])) + 2;
-  const y1 = Math.max(...pts.map((p) => p[1])) + 2;
-  const a1 = rad(G.ind - h.half);
-  const a2 = rad(G.ind + h.half);
-  const { r1, r2, rc } = h;
-  const Q = (r, a) => P(r, a, x0, y0);
-  const d = `M${Q(r2, a1 + rc / r2)} A${r2} ${r2} 0 0 1 ${Q(r2, a2 - rc / r2)} Q${Q(r2, a2)} ${Q(r2 - rc, a2)} L${Q(r1 + rc, a2)} Q${Q(r1, a2)} ${Q(r1, a2 - rc / r1)}`
-    + ` A${r1} ${r1} 0 0 0 ${Q(r1, a1 + rc / r1)} Q${Q(r1, a1)} ${Q(r1 + rc, a1)} L${Q(r2 - rc, a1)} Q${Q(r2, a1)} ${Q(r2, a1 + rc / r2)} Z`;
-  Object.assign(handle.style, { left: x0 + 'px', top: y0 + 'px', width: x1 - x0 + 'px', height: y1 - y0 + 'px', clipPath: `path('${d}')` });
-  handle.querySelector('path').setAttribute('d', d);
-})();
-// 손잡이 안쪽 색: 원본처럼 손잡이 아래 칸 색을 렌즈처럼 늘려 채운다 (가운데 = 고른 칸, 양 끝 = 이웃 칸이 살짝)
-function tintHandle() {
-  const c = Math.round(-rot / SEG);
-  handle.style.setProperty('--h1', segHex(c - 1));
-  handle.style.setProperty('--h2', sel.exact && Math.abs(-rot / SEG - c) < 0.01 ? sel.exact : segHex(c));
-  handle.style.setProperty('--h3', segHex(c + 1));
-}
 
 /** 질감 동그라미 색 = 지금 고른 색 (다이얼·추천 제품) */
 function placeSwatches() {
@@ -362,7 +330,6 @@ function pick(fam, k) {
   sel.exact = null;
   save();
   placeSwatches();
-  tintHandle();
   wheel.setAttribute('aria-valuetext', chosen());
   if (chosen() === before) return;
   toLips();
@@ -372,11 +339,19 @@ function pick(fam, k) {
 // ---------- 시트·다크 모드 버튼 ----------
 const sheet = $('fc-sheet');
 const sbtn = $('fc-sbtn');
+const nfcTest = $('fc-nfc-test');
+const nfcTestStatus = $('fc-nfc-test-status');
+let nfcTestRequest = 0;
+function resetNfcTest() {
+  nfcTestRequest++;
+  nfcTest.disabled = false;
+  nfcTestStatus.textContent = '';
+}
 const GRID_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="currentColor">'
   + [5, 24, 43].flatMap((y) => [5, 24, 43].map((x) => `<circle cx="${x}" cy="${y}" r="4.9"/>`)).join('') + '</g></svg>';
-sbtn.innerHTML = `<span class="fc-sbtn-logo">${markSvg()}</span><span class="fc-sbtn-grid">${GRID_SVG}</span>`;
+sbtn.innerHTML = `<span class="fc-sbtn-art" aria-hidden="true"></span><span class="fc-sbtn-logo">${markSvg()}</span><span class="fc-sbtn-grid">${GRID_SVG}</span>`;
 sbtn.addEventListener('click', () => { nudgeWant = false; clearTimeout(nudgeTimer); nudge(false); setMode(mode === 'arc' ? 'recs' : 'arc'); });
-// ---------- 로고 버튼 '눌러 주세요' 애니메이션 (2026-11-29 사용자 요청, 시안 A: docs/로고버튼-시안/애니메이션) ----------
+// ---------- 로고 버튼 '눌러 주세요' 애니메이션 (2026-11-29 사용자 요청) ----------
 // 색을 만든 뒤(다이얼·질감·농도로 색이 바뀐 뒤) 손을 떼고 NUDGE_WAIT 동안 가만히 있으면, 동그라미가 톡 눌렸다가 흰 물결이 퍼진다 (took-ui.css .fc-sbtn.nudge). 로고 버튼을 누를 때까지 계속 돈다 (2026-11-29 사용자 요청).
 // 화면을 만지는 동안은 세지 않고, 다시 색을 바꾸면 처음부터 다시 센다. 색을 바꿀 때마다 나온다(로고 버튼을 누른 뒤에도, 2026-11-29 사용자 요청). 시트가 열려 있으면 안 나온다.
 // 처음 들어올 때 정해 둔 색은 '만든 색'이 아니라서 세지 않는다 (맨 아래 nudgeReady)
@@ -413,16 +388,16 @@ function setMode(m, { instant = false } = {}) {
   const to = mode === 'arc' ? 1 : 0;
   if (instant || reduce) { alpha = to; alphaAnim = null; } else alphaAnim = { from: alpha, to, start: performance.now(), ms: 380 };
   redraw();
-  handle.classList.toggle('off', mode !== 'arc');
   placeSwatches();
   const [top, btnY] = SHEET_AT[mode];
   sheet.style.top = top + 'px';
-  sbtn.style.top = btnY - (mode === 'arc' ? 67.53 : 59.41) + 'px'; // 반지름: 다이얼 가운데 135.06 / 추천 결과 가운데 118.823 (2026-11-20)
+  sbtn.style.top = btnY - 67.53 + 'px';
   sbtn.classList.add('logo'); // 2026-11-24 사용자 요청: 시트가 열려도 9점(런치박스) 대신 늘 툭 로고 (예전: toggle('logo', mode === 'arc'))
   const open = mode !== 'arc';
   sbtn.setAttribute('aria-expanded', String(open));
   sbtn.setAttribute('aria-label', tr(open ? 'fc.sheetClose' : 'fc.sheet'));
   sheet.inert = !open;
+  if (!open) resetNfcTest();
   if (!open && !sliding) window.dispatchEvent(new Event('took:shades-close')); // 시트를 내리면 호수 화면도 닫힌 채로 (내려가는 중이면 다 내려간 뒤, 위 closeTimer)
   wheel.setAttribute('aria-valuetext', chosen());
   if (open) queueRecs(0); // 로고 버튼을 누르면 바로 지금 색의 추천 제품
@@ -432,7 +407,7 @@ function setMode(m, { instant = false } = {}) {
 // 링 안쪽(흰 점 줄 근처)을 누르거나 끌면 손가락 각도로 농도를 정한다: 왼쪽 끝 점 0% ~ 오른쪽 끝 점 100%.
 // 농도 = 입술에 색을 얼마나 진하게 입히는지 (lip-engine intensity). 숫자는 가운데 점 아래에 보인다
 const DOSE_SPAN = G.dot.n * G.dot.step; // 가운데에서 끝 점까지 각도 (46.35°)
-const DOSE_R = [250, 385]; // 이 반지름 사이를 누르면 농도 (바깥 = 컬러 링: 흰 점 줄 ~373 과 링 안쪽 397 사이 가운데로 나눈다, 안쪽 = 가운데 버튼)
+const DOSE_R = [250, 397]; // 농도 점이 그려진 원의 중심에서부터의 터치 범위
 const doseOut = $('fc-dose');
 const intensityInput = $('intensity'); // lip-look.js 의 숨은 농도 입력 (저장·다른 화면과 같은 값)
 function showDose() {
@@ -447,7 +422,10 @@ function setDose(v) {
   showDose();
   colorChanged(); // 농도가 바뀌면 입술에 보이는 색이 바뀌므로 추천 제품도 다시 찾는다 (2026-11-26)
 }
-const doseAt = (p) => ((relOf(p) + DOSE_SPAN) / (2 * DOSE_SPAN)) * 100;
+const doseAt = (p) => {
+  const angle = Math.atan2(p.x - G.dot.cx, G.dot.cy - p.y) * 180 / Math.PI;
+  return ((angle + DOSE_SPAN) / (2 * DOSE_SPAN)) * 100;
+};
 intensityInput?.addEventListener('input', () => { showDose(); colorChanged(); });
 // lip.js 가 저장된 농도를 늦게 불러와도 숫자·추천 기준을 맞춘다
 // (추천 쪽 want 가 아래에서 선언되므로 화면을 처음 읽는 중에 불려도 되게 한 박자 뒤에)
@@ -473,7 +451,6 @@ function snapToSeg() {
 function setRot(r, live = true) {
   rot = r;
   redraw();
-  tintHandle();
   if (!live) return;
   const p = pickOf(Math.round(-rot / SEG));
   if (p.fam !== sel.fam || p.k !== sel.k || sel.exact) pick(p.fam, p.k);
@@ -496,7 +473,7 @@ stage.addEventListener('pointerdown', (e) => {
   if (e.target.closest('button, a, .fc-swatches, .nt')) return; // .nt = NFC 태그 시트 (위에 떠 있는 동안 다이얼은 안 돈다)
   const p = toStage(stage, e);
   if (p.y < DRAG_ZONE[0] || p.y > DRAG_ZONE[1]) return;
-  const r = Math.hypot(p.x - G.cx, p.y - G.cy);
+  const r = Math.hypot(p.x - G.dot.cx, p.y - G.dot.cy);
   if (r < DOSE_R[1]) { // 링 안쪽 = 농도 점 바
     if (r < DOSE_R[0]) return;
     e.preventDefault();
@@ -569,13 +546,13 @@ const camArea = document.querySelector('.fc-camarea');
 const viewEl = $('view');
 // 얼굴이 없을 때 괄호 네 개가 이루는 네모 (x0, y0, x1, y1). GP-홈화면 Figma 26:24 (2026-11-19): 괄호 선 가운데 기준 x 251.08~651.08, y 359.32~838.32
 const HOME = [251.08, 359.32, 651.08, 838.32];
-// 가이드 그림(face-guide.svg 432×521.693) 안에서 괄호 네모가 있는 자리 (그림 좌표)
+// 가이드 그림(432×521.693) 안에서 괄호 네모가 있는 자리 (그림 좌표)
 const GUIDE_BOX = { x: 16, y: 26.306, w: 400, h: 479 };
 // 괄호가 다닐 수 있는 화면 범위 (카메라가 화면 꽉 차므로 제목 아래 ~ 색 동그라미 위, 2026-11-17). 추천 결과에서는 시트 위 카메라 창 안
 // 2026-11-18 GP-홈화면: 왼쪽 세로 메뉴(x ~90, 2026-11-26 삭제)를 비켜서 잡은 범위 그대로. recs 아래 = 가운데 버튼(y 652~) 위
 const TRACK_AREA = { arc: [104, 304, 876, 900], recs: [104, 304, 876, 860] };
 const MIN_BOX = [200, 236]; // 괄호(66×66)끼리 겹치지 않는 최소 크기
-const guideImg = $('fc-guide-img'); // 괄호+타원 격자 그림 한 장 (괄호 네모가 fb 에 맞게 옮기고 늘린다)
+const guideImg = $('fc-guide-img'); // 타원과 괄호 레이어가 함께 움직이는 가이드
 const brs = ['tl', 'tr', 'bl', 'br'].map((k) => faceSec.querySelector('.fc-br-' + k)); // 얼굴을 찾으면 보이는 또렷한 괄호 (2026-11-20 되살림)
 const BR = 66; // 괄호 한 개 크기 (took-ui.css .fc-br)
 const fb = HOME.slice(); // 지금 괄호 네모
@@ -675,7 +652,7 @@ placeBrackets(); // 처음 자리 (얼굴을 찾자마자 괄호가 왼쪽 위 �
 requestAnimationFrame(trackFace);
 
 // ---------- 로고: 처음으로 (초기화 → 홈 1번 마크 화면부터: 터치 → TOOK 로고 → 시작 버튼) ----------
-const logo = $('nav-reset'); // 로고 그림은 palette.html 에 바로 들어 있다 (첫 화면부터 보이게)
+const logo = $('nav-reset');
 logo.addEventListener('click', (e) => {
   e.preventDefault();
   store.clear();
@@ -785,76 +762,146 @@ function cardInset(t) {
 function openDetail(t) {
   const p = t.p;
   detailOf = t;
-  const close = el('button', { type: 'button', class: 'fd-close', 'aria-label': tr('tg.close'), onclick: () => closeDetail() });
-  close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-  const nowDot = el('i');
-  const nowName = el('strong');
-  const count = el('span', { class: 'fd-count' });
+  const icon = (name) => el('img', { src: `images/product-flow/detail-${name}.svg`, alt: '', draggable: 'false' });
+  const close = el('button', { type: 'button', class: 'fd-close', 'aria-label': tr('tg.close'), onclick: () => closeDetail() }, icon('close'));
+  const shadeRowSize = 7;
   const grid = el('div', { class: 'fd-grid', role: 'listbox', 'aria-label': tr('tg.shades') },
-    ...Array.from({ length: 12 }, () => el('span', { class: 'fd-chip wait', 'aria-hidden': 'true' }, el('i'))));
+    ...Array.from({ length: shadeRowSize }, () => el('span', { class: 'fd-chip wait', 'aria-hidden': 'true' }, el('i'))));
+  const shadeScroll = el('div', { class: 'fd-shade-scroll', id: 'fd-shade-choices' }, grid);
+  const shadePanel = el('div', { class: 'fd-shades' }, shadeScroll);
   const stockBox = el('div', { class: 'fd-stock' });
+  const showStock = !realOnly();
   const storeName = (s) => s[lang()] || s.en;
+  const hero = el('div', { class: 'fd-hero' });
+  const showMissingImage = () => hero.replaceChildren(el('p', { class: 'fd-img-empty', text: tr('card.noImage') }));
+  let heroSrc = null;
+  const renderHero = () => {
+    const shade = t.picked || p;
+    const src = shade.id === BOOTH_NFC_SHADE_ID ? 'images/product-flow/detail-peripera-08.png' : shade.image_url || p.image_url || '';
+    if (heroSrc === src) return;
+    heroSrc = src;
+    if (!src) { showMissingImage(); return; }
+    hero.replaceChildren(el('img', {
+      class: 'fd-img', src, alt: '', draggable: 'false', referrerpolicy: 'no-referrer',
+      onerror: ({ target }) => {
+        if (target.parentElement !== hero) return;
+        if (p.image_url && target.getAttribute('src') !== p.image_url) target.src = p.image_url;
+        else showMissingImage();
+      },
+    }));
+  };
   const renderStock = () => {
     const sp = t.picked || p; // 고른 호수 기준 재고
     const here = hereStock(sp);
     const near = nearbyStock(sp.id).filter((s) => s.stock); // 살 수 있는 매장만, 가까운 순
     const nearRow = (s) => el('div', { class: 'fd-near-r' },
-      el('span', { text: `${storeName(s)} · ${tr('st.walk', { n: s.walk })}` }), el('b', { text: tr('st.count', { n: s.stock }) }));
+      el('div', { class: 'fd-near-name' },
+        el('strong', { text: storeName(s) }),
+        el('span', { text: tr('st.walk', { n: s.walk }) })),
+      el('b', { text: tr('st.count', { n: s.stock }) }));
     if (here.stock) { // 이 매장에 있다: 왼쪽 이 매장 재고(크게) + 오른쪽 근처 매장
       stockBox.replaceChildren(
-        el('div', { class: 'fd-here' }, el('span', { text: tr('st.rowStock') }), el('strong', { text: tr('st.count', { n: here.stock }) }), el('em', { text: tr('st.canBuy') })),
-        near.length ? el('div', { class: 'fd-near' }, el('span', { class: 'fd-near-h', text: tr('st.nearby') }), ...near.slice(0, 3).map(nearRow)) : null);
+        el('div', { class: 'fd-here', 'data-wide': here.stock >= 10 && lang() !== 'en' ? '' : null },
+          el('strong', { text: tr('st.count', { n: here.stock }) }),
+          el('span', { class: 'fd-available' }, icon('selected'), tr('tg.stockAvailable'))),
+        near.length ? el('div', { class: 'fd-near', 'aria-label': tr('st.nearby') }, ...near.slice(0, 3).map(nearRow)) : null);
       return;
     }
     // 품절 (2026-11-28 사용자 요청 "재고가 없다면 가까운 매장 정보"): 품절 표시 + 가장 가까운 구매 가능 매장(큰 카드) + 다른 매장 줄
     const [best, ...others] = near;
     stockBox.replaceChildren(
-      el('div', { class: 'fd-col' },
-        el('p', { class: 'fd-out' }, el('i', { 'aria-hidden': 'true' }), tr('st.hereOut', { out: tr('st.out') })),
+      el('div', { class: 'fd-sold-out' },
+        el('p', { class: 'fd-out' },
+          el('strong', { text: tr('st.count', { n: here.stock }) }),
+          tr('st.hereOut', { out: tr('st.out') })),
         best
           ? el('div', { class: 'fd-best' },
             el('span', { class: 'fd-best-l', text: tr('st.nearest') }),
             el('strong', { text: storeName(best) }),
-            el('span', { class: 'fd-best-m', text: `${tr('st.walk', { n: best.walk })} · ${distText(best.m)} · ${best.hours}` }),
+            el('div', { class: 'fd-best-m' },
+              el('span', { text: `${tr('st.walk', { n: best.walk })} · ${distText(best.m)}` }),
+              el('span', { text: best.hours })),
             el('span', { class: 'fd-best-q' }, tr('st.stockWord') + ' ', el('b', { text: tr('st.count', { n: best.stock }) })))
-          : el('div', { class: 'fd-best none', text: tr('st.none') }),
-        others.length ? el('div', { class: 'fd-near' }, el('span', { class: 'fd-near-h', text: tr('st.nearby') }), ...others.slice(0, 3).map(nearRow)) : null));
+          : el('div', { class: 'fd-best none', text: tr('st.none') })),
+      others.length ? el('div', { class: 'fd-near', 'aria-label': tr('st.nearby') }, ...others.slice(0, 3).map(nearRow)) : null);
   };
   const renderNow = () => {
     const s = t.picked;
-    nowDot.style.background = (s || p).color_hex; // 호수 색은 실제 색
-    nowName.textContent = s ? (shadeLabelOf(s) || s.shade_no || '') : tr('tg.repColor');
     for (const c of grid.children) if (c.dataset.id) c.setAttribute('aria-selected', String(!!s && c.dataset.id === s.id));
-    if (!realOnly()) renderStock();
+    renderHero();
+    if (showStock) renderStock();
     t.renderShade?.();
   };
+  const shadeChip = (s) => {
+    const shadeNo = s.shade_no;
+    const label = shadeLabelOf(s) || shadeNo || '';
+    const name = shadeNo && (label === shadeNo || label.startsWith(`${shadeNo} `)) ? label.slice(shadeNo.length).trimStart() : label;
+    const dot = el('i', { 'aria-hidden': 'true' });
+    dot.style.backgroundColor = s.color_hex;
+    return el('button', { type: 'button', class: 'fd-chip', role: 'option', 'data-id': s.id, 'aria-label': label,
+      'aria-selected': String(t.picked?.id === s.id),
+      onclick: () => { t.picked = s; tryProduct(wornOf(s, p), { quiet: true }); renderNow(); } },
+    dot, el('span', { class: 'fd-shade-label' },
+      shadeNo ? el('strong', { text: shadeNo }) : null,
+      name ? el('span', { text: name, title: name }) : null));
+  };
   const fillGrid = (shades) => {
-    count.textContent = shades.length ? tr('nw.shadeCount', { n: shades.length }) : '';
     if (!shades.length) { grid.replaceChildren(el('p', { class: 'fd-empty', text: tr('nw.noShades') })); return; }
-    grid.replaceChildren(...shades.map((s) => {
-      const d = el('i', { 'aria-hidden': 'true' });
-      d.style.background = s.color_hex; // 호수 색은 실제 색 (CLAUDE.md 예외)
-      return el('button', { type: 'button', class: 'fd-chip', role: 'option', 'data-id': s.id, 'aria-label': shadeLabelOf(s),
-        onclick: () => { t.picked = s; tryProduct(wornOf(s, p), { quiet: true }); renderNow(); } },
-      d, el('span', { text: shadeLabelOf(s) || s.shade_no }));
-    }));
+    if (shades.length <= shadeRowSize) {
+      grid.replaceChildren(...shades.map(shadeChip));
+    } else {
+      const toggle = el('button', { type: 'button', class: 'fd-shade-toggle',
+        'aria-label': tr('tg.shadesAll'), 'aria-controls': shadeScroll.id, 'aria-expanded': 'false',
+        onclick: () => showShades(toggle.getAttribute('aria-expanded') !== 'true') },
+      el('img', { src: 'images/figma-sleep/back.svg', alt: '', draggable: 'false' }));
+      const thumb = el('span', { class: 'fd-shade-thumb' });
+      const track = el('span', { class: 'fd-shade-track', 'aria-hidden': 'true', hidden: '' }, thumb);
+      function updateTrack() {
+        const scrollRange = shadeScroll.scrollHeight - shadeScroll.clientHeight;
+        track.hidden = toggle.getAttribute('aria-expanded') !== 'true' || scrollRange <= 1;
+        if (track.hidden) return;
+        const size = Math.max(10, 100 * shadeScroll.clientHeight / shadeScroll.scrollHeight);
+        thumb.style.height = `${size}%`;
+        thumb.style.top = `${(100 - size) * shadeScroll.scrollTop / scrollRange}%`;
+      }
+      function showShades(expanded) {
+        toggle.setAttribute('aria-expanded', String(expanded));
+        shadePanel.classList.toggle('fd-shades-expanded', expanded);
+        const selectedIndex = Math.max(0, shades.findIndex((s) => s.id === t.picked?.id));
+        const rowStart = Math.floor(selectedIndex / shadeRowSize) * shadeRowSize;
+        const start = Math.min(rowStart, shades.length - shadeRowSize);
+        const visible = expanded ? shades : shades.slice(start, start + shadeRowSize);
+        grid.replaceChildren(...visible.map(shadeChip));
+        shadeScroll.scrollTop = 0;
+        const selected = grid.querySelector('[aria-selected="true"]');
+        if (expanded && selected && selected.offsetTop + selected.offsetHeight > shadeScroll.clientHeight) {
+          shadeScroll.scrollTop = selected.offsetTop;
+        }
+        updateTrack();
+      }
+      shadePanel.classList.add('fd-shades-accordion');
+      shadePanel.prepend(toggle);
+      shadePanel.append(track);
+      shadeScroll.addEventListener('scroll', updateTrack);
+      showShades(false);
+    }
     renderNow();
   };
-  const img = p.image_url ? el('img', { class: 'fd-img', src: p.image_url, alt: '', draggable: 'false', referrerpolicy: 'no-referrer' }) : el('div', { class: 'fd-img' });
   detail.replaceChildren(
     el('div', { class: 'fd-top' }, el('strong', { text: tr('tg.detail') }), close),
     el('div', { class: 'fd-body' },
-      el('div', { class: 'fd-head' }, img,
-        el('div', { class: 'fd-info' },
+      hero,
+      el('div', { class: 'fd-info' },
+        el('div', { class: 'fd-name-group' },
           el('span', { class: 'fd-brand', text: brandOf(p) }),
-          el('strong', { class: 'fd-name', text: nameOf(p) }),
-          el('span', { class: 'fd-price', text: p.price != null ? won(p.price) : '' }),
-          el('div', { class: 'fd-now' }, nowDot, el('div', {}, el('span', { text: tr('nw.wearing') }), nowName)))),
-      el('h3', { class: 'fd-h' }, el('span', { text: tr('tg.shades') }), count),
-      el('p', { class: 'fd-hint', text: tr('nw.browseShade') }),
-      grid,
-      realOnly() ? null : el('h3', { class: 'fd-h' }, el('span', { text: tr('tg.stock') })),
-      realOnly() ? null : stockBox));
+          el('strong', { class: 'fd-name', text: nameOf(p) })),
+        el('span', { class: 'fd-price', text: p.price != null ? won(p.price) : '' })),
+      shadePanel,
+      showStock ? el('section', { class: 'fd-stock-panel', 'aria-labelledby': 'fd-stock-title' },
+        el('div', { class: 'fd-stock-header' },
+          el('h3', { id: 'fd-stock-title' }, icon('stock'), el('span', { text: tr('tg.stockGuide') })),
+          el('span', { class: 'fd-stock-update' }, icon('refresh'), tr('tg.stockUpdated'))),
+        stockBox) : null));
   renderNow();
   if (t.shades) fillGrid(t.shades);
   else loadShades(p).then((shades) => { if (detailOf === t) { t.shades = shades; fillGrid(shades); } });
@@ -902,31 +949,47 @@ function tryProduct(p, { quiet = false } = {}) { // quiet: 아래 알림 없이 
 // NFC 태그 시트 (세 번째 창, js/nfc-window.js, 2026-11-19): 메뉴 버튼 없이 리더기가 태그를 읽으면 그 제품 색을 바로 입술에 바르고,
 // 아래(다이얼 자리)에 시트를 올려 실제 호수 줄을 보여 준다(누를 때마다 입술 색이 바뀜). 얼굴은 가리지 않는다.
 // [이 색과 비슷한 립 보기] = 거울의 추천 제품(지금 색)
+function wearTaggedProduct(p) {
+  const near = nearestPick(p.color_hex);
+  sel.fam = near.fam;
+  sel.k = near.k;
+  spinTo(-nearestSeg(segOf(near.fam, near.k)) * SEG, 0, false);
+  tryProduct(p, { quiet: true });
+}
+function openTaggedDetail(p, source = null) {
+  closeDetail(true);
+  colorChanged();
+  setMode('recs');
+  openDetail({ p, picked: p.shade_no ? p : null, shades: null, card: source });
+}
+
 const nfcWin = createNfcWindow({
   stage,
   onOpen: () => { if (mode !== 'arc') setMode('arc'); },
-  onWear: (p) => {
-    const near = nearestPick(p.color_hex);
-    sel.fam = near.fam;
-    sel.k = near.k;
-    spinTo(-nearestSeg(segOf(near.fam, near.k)) * SEG, 0, false);
-    tryProduct(p, { quiet: true });
-  },
+  onWear: wearTaggedProduct,
   onSimilar: () => { colorChanged(); setMode('recs'); },
   // NFC 인식 후 (2026-11-24 사용자 요청): 검정 제품 시트 대신 흰 추천 시트 안 화면으로.
   // 2026-11-27 사용자 요청: 추천 카드와 같이 '호수 보기' 대신 '매장 재고·위치' 화면. 실데이터만 보기(?real=1)에서는 가짜 재고를 숨기므로 예전 호수 보기.
   // 뒤로 가면 이 색과 비슷한 추천 립 목록. 입술에는 '인식했어요' 때 이미 발랐다
   // 2026-11-28 사용자 요청: 매장 재고 화면 대신 제품 카드(브랜드·틴트 이름·가격·호수) + [자세히 보기] → 전체 화면(호수 시트 + 재고 현황)
   // 2026-11-28 다시: 카드를 거치지 않고 바로 검정 상세 화면(추천 카드의 자세히 보기와 같은 화면). 닫으면 뒤에 이 색과 비슷한 추천 립 목록
-  onProduct: (p) => {
-    closeDetail(true);
-    colorChanged();
-    setMode('recs');
-    openDetail({ p, picked: p.shade_no ? p : null, shades: null, card: null });
-  },
+  onProduct: openTaggedDetail,
 });
-const tagToWindow = (code) => nfcWin.show(code);
+const tagToWindow = (code) => { resetNfcTest(); return nfcWin.show(code); };
 listenNfc(tagToWindow);
+nfcTest.addEventListener('click', async () => {
+  if (mode !== 'recs' || nfcTest.disabled || !detail.hidden) return;
+  const request = ++nfcTestRequest;
+  nfcTest.disabled = true;
+  nfcTestStatus.textContent = '';
+  const p = await findTagProduct(BOOTH_NFC_SHADE_ID, api).catch(() => null);
+  if (request !== nfcTestRequest) return;
+  nfcTest.disabled = false;
+  if (!detail.hidden) return;
+  if (!p?.color_hex) { nfcTestStatus.textContent = tr('fc.nfcTestFail'); return; }
+  wearTaggedProduct(p);
+  openTaggedDetail(p, nfcTest);
+});
 // 홈에서 태그하고 넘어온 경우 (home.js 가 took.pendingTag 에 남긴 번호): 들어오자마자 NFC 창에서 그 제품을 보여 준다
 {
   let pending = null;
@@ -942,7 +1005,6 @@ listenNfc(tagToWindow);
 lip.texture = sel.texture;
 setTexture(sel.texture, { move: false });
 drawTex();
-tintHandle();
 setMode(new URLSearchParams(location.search).get('mode'), { instant: true }); // 화면 확인용 ?mode=recs
 if (bareStart) { lip.hex = null; applyLook(); } // 맨입술로 시작 (위 bareStart)
 else toLips();

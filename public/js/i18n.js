@@ -173,6 +173,8 @@ Object.assign(STRINGS.ko, {
  'home.tapToStart': '화면을 눌러 시작하세요', 'home.tap': 'Tap The Screen',
   'fc.pageTitle': 'took(툭) - Find Your Color', 'fc.title': 'Find Your Color', 'fc.sub': '나만의 컬러를 찾아보세요',
   'fc.sheet': '추천 제품 보기', 'fc.sheetClose': '추천 제품 닫기', 'fc.dial': '컬러 다이얼 (돌려서 색 고르기, 손잡이 아래 칸이 고른 색)',
+  'fc.nfcTest': 'NFC 테스트',
+  'fc.nfcTestFail': '시연 제품을 불러오지 못했어요.',
   'fc.texture': '텍스처: {name} (누르면 바뀌어요)', 'fc.textures': '질감 (옆으로 밀어 바꾸기)',
   'fc.searching': '비슷한 제품을 찾고 있어요', 'fc.none': '비슷한 제품이 없어요', 
 });
@@ -180,6 +182,8 @@ Object.assign(STRINGS.en, {
  'home.tapToStart': 'Tap the screen to start', 'home.tap': 'Tap The Screen',
   'fc.pageTitle': 'took - Find Your Color', 'fc.title': 'Find Your Color', 'fc.sub': 'Find your own color',
   'fc.sheet': 'Show matching products', 'fc.sheetClose': 'Close matching products', 'fc.dial': 'Color dial (turn it; the segment under the handle is your color)',
+  'fc.nfcTest': 'NFC Test',
+  'fc.nfcTestFail': 'Could not load the demo product.',
   'fc.texture': 'Texture: {name} (tap to change)', 'fc.textures': 'Textures (swipe to change)',
   'fc.searching': 'Looking for similar products', 'fc.none': 'No similar products', 
 });
@@ -202,6 +206,8 @@ Object.assign(STRINGS.ko, {
   'nw.close': '닫기', 'nw.recent': '방금 태그한 립', 'nw.similar': '이 색과 비슷한 립 보기',
   'nw.pickShade': '들고 계신 호수를 골라 주세요', 'nw.browseShade': '호수를 누르면 입술에 발라 드려요', 'nw.wearing': '지금 바른 호수', 'nw.shadeCount': '{n}가지',
   'tg.more': '자세히 보기', 'tg.detail': '제품 정보', 'tg.shades': '호수', 'tg.stock': '재고 현황', 'tg.close': '닫기', 'tg.repColor': '대표 색',
+  'tg.stockGuide': '매장 재고 안내', 'tg.stockUpdated': '방금 업데이트', 'tg.stockAvailable': '구매 가능',
+  'tg.shadesAll': '전체 호수',
   'nw.noShades': '호수 정보 준비 중이에요 · 대표 색을 발랐어요',
   'nw.unknown': '등록되지 않은 태그예요', 'nw.unknownSub': '태그를 다시 한 번 리더기 가운데에 대 주세요',
   // NFC 안내·인식 모달 (2026-11-22)
@@ -230,6 +236,8 @@ Object.assign(STRINGS.en, {
   'nw.close': 'Close', 'nw.recent': 'Just tagged', 'nw.similar': 'Similar lips',
   'nw.pickShade': 'Pick the shade you are holding', 'nw.browseShade': 'Tap a shade to try it on', 'nw.wearing': 'On your lips', 'nw.shadeCount': '{n} shades',
   'tg.more': 'See details', 'tg.detail': 'Product details', 'tg.shades': 'Shades', 'tg.stock': 'Stock', 'tg.close': 'Close', 'tg.repColor': 'Main color',
+  'tg.stockGuide': 'Store availability', 'tg.stockUpdated': 'Just updated', 'tg.stockAvailable': 'Available',
+  'tg.shadesAll': 'All shades',
   'nw.noShades': 'Shade info coming soon · showing the main color',
   'nw.unknown': "This tag isn't registered", 'nw.unknownSub': 'Please tap it again on the center of the reader',
   'nm.title': 'Hold the product to the reader', 'nm.sub': 'We will put its color on your lips right away',

@@ -3,6 +3,11 @@
 //  - 매장 5곳은 지어낸 일반 이름(역앞점 등)이고 거리·영업시간은 고정값이다
 //  - 재고는 (매장, 제품 id)로 정해지는 가짜 수량이라, 같은 호수는 언제 열어도 같은 숫자가 나온다
 //  - 화면의 '시연용' 배지·안내 문구는 2026-11-27 사용자 요청으로 뺐다. 실데이터만 보기(?real=1, demo.js)에서는 이 화면을 열지 않는다
+import { BOOTH_NFC_LINE_ID, BOOTH_NFC_SHADE_ID } from './nfc.js';
+
+// 페리페라 08호 부스 시연 화면의 Figma 재고 예시
+const BOOTH_STOCK = { here: 4, nearby: { S1: 10, S2: 2, S3: 13 } };
+
 export const STORES = [
   { id: 'S1', ko: '올리브영 역앞점', en: 'Olive Young Station', zh: 'Olive Young 站前店', ja: 'Olive Young 駅前店', m: 350, walk: 5, hours: '10:00-22:00' },
   { id: 'S2', ko: '올리브영 중앙로점', en: 'Olive Young Jungang-ro', zh: 'Olive Young 中央路店', ja: 'Olive Young 中央路店', m: 720, walk: 10, hours: '10:00-22:00' },
@@ -21,6 +26,7 @@ function hash01(s) {
 /** 제품(호수) 하나의 매장별 가짜 재고, 가까운 순. 약 30%는 품절, 나머지는 1~14개. best = 재고가 있는 가장 가까운 매장 */
 export function nearbyStock(productId) {
   const list = STORES.map((s) => {
+    if (productId === BOOTH_NFC_SHADE_ID) return { ...s, stock: BOOTH_STOCK.nearby[s.id] ?? 0 };
     const r = hash01(`${s.id}:${productId}`);
     return { ...s, stock: r < 0.3 ? 0 : 1 + Math.floor(((r - 0.3) / 0.7) * 14) };
   });
@@ -31,8 +37,12 @@ export function nearbyStock(productId) {
 /** 이 매장(키오스크가 놓인 매장)의 가짜 재고. 약 25%는 품절, 나머지는 1~12개.
  *  매장 안 위치(통로·진열대·칸)는 2026-11-27 뺐다: 실제 진열 데이터가 없어 지어낸 값이었다 */
 export function hereStock(p) {
+  if (p.id === BOOTH_NFC_SHADE_ID) return { stock: BOOTH_STOCK.here };
   const r = hash01(`HERE:${p.id}`);
-  return { stock: r < 0.25 ? 0 : 1 + Math.floor(((r - 0.25) / 0.75) * 12) };
+  const stock = r < 0.25 ? 0 : 1 + Math.floor(((r - 0.25) / 0.75) * 12);
+  // 부스에서 페리페라 호수를 바꿔도 현장 구매 가능 상태를 유지한다.
+  const boothProduct = p.line === BOOTH_NFC_LINE_ID || p.id === BOOTH_NFC_LINE_ID;
+  return { stock: boothProduct ? Math.max(1, stock) : stock };
 }
 
 export const distText = (m) => (m < 1000 ? `${m}m` : `${(m / 1000).toFixed(1)}km`);

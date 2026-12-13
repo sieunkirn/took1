@@ -6,16 +6,18 @@
 //  - 손을 빨리 떼면 관성으로 조금 더 미끄러진다
 //  - 끄는 동안은 scroll-snap 을 꺼 둔다 (scrollTop 을 바꿀 때마다 칸에 달라붙어 덜컥거리지 않게), 끝나면 원래대로
 // 브라우저 기본 밀기와 겹치지 않게 이 목록들은 CSS 에서 touch-action: none (took-tagged.css)
+const DETAIL_SHADE_SCROLL = '.fd-shade-scroll';
 const LISTS = [
   ['.fc-rec-list', 'y'], // 추천 제품 시트
   ['.fc-sh-grid', 'y'],  // 호수 시트
+  [DETAIL_SHADE_SCROLL, 'y'], // 상세의 펼친 호수 목록
   ['.fd-body', 'y'],     // 자세히 보기
   ['.nt-chips', 'x'],    // NFC 창 호수 줄
   ['.nt-recent', 'x'],   // NFC 창 최근 태그
 ];
 const SLOP = 8; // 이만큼(화면 px) 움직이면 끌기
 const flings = new Map(); // 요소 → 관성 애니메이션 id
-let g = null; // 끄는 중 { el, axis, id, x0, y0, start, k, moved, track }
+let g = null; // 끄는 중 { el, outer, axis, id, x0, y0, start, k, moved, track }
 let noClickUntil = 0;
 
 const pos = (el, axis) => (axis === 'y' ? el.scrollTop : el.scrollLeft);
@@ -24,12 +26,28 @@ const maxPos = (el, axis) => (axis === 'y' ? el.scrollHeight - el.clientHeight :
 
 function stopFling(el) {
   const id = flings.get(el);
-  if (id) cancelAnimationFrame(id);
+  if (id === undefined) return false;
+  cancelAnimationFrame(id);
   flings.delete(el);
+  release(el);
+  return true;
 }
 function release(el) {
   el.style.scrollSnapType = '';
   el.classList.remove('drag-scrolling');
+}
+
+function dragTarget(el, axis) {
+  // 화면 px → 요소 px (900×1440 무대·키오스크 틀이 CSS 로 줄어 있다)
+  const rect = el.getBoundingClientRect();
+  const size = axis === 'y' ? el.offsetHeight : el.offsetWidth;
+  const screenSize = axis === 'y' ? rect.height : rect.width;
+  return { el, start: pos(el, axis), k: (size && screenSize / size) || 1 };
+}
+
+function canMove(el, axis, delta) {
+  const start = pos(el, axis);
+  return delta > 0 ? start < maxPos(el, axis) - 1 : start > 1;
 }
 
 function onDown(e) {
@@ -37,15 +55,16 @@ function onDown(e) {
   for (const [sel, axis] of LISTS) {
     const el = e.target.closest?.(sel);
     if (!el) continue;
-    const wasFlinging = flings.has(el);
-    stopFling(el);
-    if (wasFlinging) release(el);
-    if (maxPos(el, axis) <= 1) return; // 밀 것이 없다
-    // 화면 px → 요소 px (900×1440 무대·키오스크 틀이 CSS 로 줄어 있다)
-    const r = el.getBoundingClientRect();
-    const k = axis === 'y' ? (el.offsetHeight ? r.height / el.offsetHeight : 1) : (el.offsetWidth ? r.width / el.offsetWidth : 1);
-    g = { el, axis, id: e.pointerId, x0: e.clientX, y0: e.clientY, start: pos(el, axis), k: k || 1, moved: false, track: [[e.timeStamp, pos(el, axis)]] };
-    if (wasFlinging) noClickUntil = performance.now() + 250; // 미끄러지는 목록을 잡아 멈춘 톡은 누르기가 아니다
+    const wasFlinging = stopFling(el);
+    if (maxPos(el, axis) <= 1) {
+      if (sel === DETAIL_SHADE_SCROLL) continue; // 접힌 호수 목록에서는 상세 본문을 민다
+      return;
+    }
+    const outer = sel === DETAIL_SHADE_SCROLL ? el.closest('.fd-body') : null;
+    const outerWasFlinging = outer && stopFling(outer);
+    const target = dragTarget(el, axis);
+    g = { ...target, outer, axis, id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, track: [[e.timeStamp, target.start]] };
+    if (wasFlinging || outerWasFlinging) noClickUntil = performance.now() + 250; // 미끄러지는 목록을 잡아 멈춘 톡은 누르기가 아니다
     return;
   }
 }
@@ -55,6 +74,11 @@ function onMove(e) {
   const d = g.axis === 'y' ? g.y0 - e.clientY : g.x0 - e.clientX; // 화면 px (위로 밀면 +)
   if (!g.moved) {
     if (Math.abs(d) < SLOP) return;
+    // 호수 목록의 끝에서 바깥쪽으로 밀기 시작하면 상세 본문을 민다.
+    if (g.outer && !canMove(g.el, g.axis, d) && canMove(g.outer, g.axis, d)) {
+      Object.assign(g, dragTarget(g.outer, g.axis));
+      g.track[0][1] = g.start;
+    }
     g.moved = true;
     g.el.style.scrollSnapType = 'none';
     g.el.classList.add('drag-scrolling');
