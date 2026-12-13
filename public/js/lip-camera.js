@@ -15,8 +15,8 @@ import { video, view, viewCtx, STALL_MS, MAX_AUTO_RESTARTS, MAX_TRACK_ERRORS, RA
 export function sourceFrame() {
   const cam = getCamSettings();
   const c = state.cur?.full;
-  if (c) return { src: c, w: c.width, h: c.height, mirror: cam.mirror, rotate: cam.rotate };
-  return { src: video, w: video.videoWidth, h: video.videoHeight, mirror: cam.mirror, rotate: cam.rotate };
+  if (c) return { src: c, w: c.width, h: c.height, mirror: cam.mirror };
+  return { src: video, w: video.videoWidth, h: video.videoHeight, mirror: cam.mirror };
 }
 // 툭 앱 USB 웹캠 바로 받기 (2026-11-28, uvc-bridge.js stream.tookFrames): 디코딩한 장(ImageBitmap)을 그대로 가져와
 // 입술 찾기(워커)에는 작은 장을, 화면에는 원본 장을 그린다. 예전에는 JPEG → 캔버스 → captureStream → video → 거울 캔버스로
@@ -424,7 +424,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) stat
 
 $('cam-retry').addEventListener('click', () => startCamera());
 // 카메라 화면의 ⚙ 카메라 설정 버튼은 2026-11-17 사용자 요청으로 뺐다. 설정은 관리자 → '웹캠 연결 설정'(camera-setup.html)에서 한다.
-// 저장한 설정(웹캠 고르기·해상도·프레임·좌우 반전·회전, camera-settings.js localStorage)이 여기 그대로 적용된다 (getCamSettings·videoConstraints)
+// 저장한 설정(웹캠 고르기·해상도·프레임·좌우 반전)이 여기 그대로 적용된다.
 window.addEventListener('pagehide', stopCamera);
 
 // 카메라는 화면에 들어오면 자동으로 켜지고, 못 쓰면 '카메라 다시 연결'

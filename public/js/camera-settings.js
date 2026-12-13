@@ -1,4 +1,4 @@
-// 웹캠 설정값 (카메라 고르기·해상도·프레임·좌우 반전·회전)
+// 웹캠 설정값 (카메라 고르기·해상도·프레임·좌우 반전)
 //  - 설정 창: 관리자 화면 → '웹캠 연결 설정' (camera-setup.html, 2026-11-22 갤탭에서 웹캠이 잘 안 잡혀 다시 만듦)
 //    (카메라 화면의 ⚙ 설정 버튼은 2026-11-17 사용자 요청으로 뺐고 git 기록에 있음)
 //  - 쓰는 곳: lip-camera.js(거울) · color-calib.html(카메라 색 보정)
@@ -10,20 +10,24 @@ import './uvc-bridge.js';
 const KEY = 'took.camSettings';
 // deviceId '' = 자동(외장 USB 웹캠이 보이면 그쪽, 없으면 전면 카메라). label 은 고른 카메라 이름(화면 표시·기록용)
 // fps 0 = 웹캠 기본값
-// rotate = 웹캠을 돌려 달았을 때 화면을 돌리는 각도 (0·90·180·270, 기본 0)
-// (광각·얼굴 따라가기·전체 담기·기본 270° 회전은 2026-11-23 사용자 요청으로 뺐다. 지금은 그냥 꽉 채운 웹캠 화면)
-export const CAM_DEFAULTS = { deviceId: '', label: '', res: '960', fps: 0, mirror: true, rotate: 0 };
+export const CAM_DEFAULTS = { deviceId: '', label: '', res: '960', fps: 0, mirror: true };
 export const CAM_RES = { 480: [640, 480], 720: [1280, 720], 960: [1280, 960], 1080: [1920, 1080] };
 
 export function getCamSettings() {
-  try { return { ...CAM_DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...CAM_DEFAULTS }; }
+  try { return currentSettings(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return { ...CAM_DEFAULTS }; }
+}
+
+function currentSettings(settings) {
+  const result = { ...CAM_DEFAULTS };
+  for (const key of Object.keys(result)) {
+    if (settings && Object.hasOwn(settings, key)) result[key] = settings[key];
+  }
+  return result;
 }
 
 /** 저장 (관리자 웹캠 연결 설정 화면). 저장할 수 없는 환경이면 false */
 export function saveCamSettings(s) {
-  const v = {};
-  for (const k of Object.keys(CAM_DEFAULTS)) v[k] = k in s ? s[k] : CAM_DEFAULTS[k]; // 지금 쓰는 값만 (뺀 기능의 예전 값은 저장할 때 버린다)
-  try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; }
+  try { localStorage.setItem(KEY, JSON.stringify(currentSettings(s))); return true; } catch { return false; }
 }
 
 export function clearCamSettings() {

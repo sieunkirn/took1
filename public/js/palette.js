@@ -29,7 +29,6 @@ import { hexToRgb, lookHex } from '../lib/color.js';
 import { state as lip, video } from './lip-state.js';
 import { applyLook } from './lip-look.js';
 import { sourceFrame } from './lip-camera.js';
-import { mapPoint } from './lip-view.js';
 import { REDUCE_MOTION as reduce } from './motion.js';
 import { markSvg } from './brand.js';
 import { fitStage, toStage } from './ui-stage.js';
@@ -577,15 +576,13 @@ function toView(points) {
   if (viewEl.classList.contains('hidden') || !viewEl.width) return null;
   const f = sourceFrame();
   if (!f?.w) return null;
-  const turn = ((Number(f.rotate) || 0) % 360 + 360) % 360;
   const W = camArea.offsetWidth;
   const H = camArea.offsetHeight;
   const cw = viewEl.width;
   const ch = viewEl.height;
   const s = Math.max(W / cw, H / ch);
-  return points.map((q) => {
-    const p = mapPoint(q, !!f.mirror, turn);
-    const x = (W - cw * s) / 2 + p.x * cw * s, y = (H - ch * s) / 2 + p.y * ch * s;
+  return points.map((p) => {
+    const x = (W - cw * s) / 2 + (f.mirror ? 1 - p.x : p.x) * cw * s, y = (H - ch * s) / 2 + p.y * ch * s;
     return { x: camArea.offsetLeft + x, y: camArea.offsetTop + y };
   });
 }

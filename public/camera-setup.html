@@ -16,7 +16,7 @@
      - 연결 상태(https·카메라 권한·찾은 카메라 수·지금 연결된 카메라 이름/해상도/프레임)를 한눈에
      - 카메라를 직접 골라 바로 미리보기 (자동 = 외장 USB 웹캠 우선)
      - 해상도·프레임 낮추기 (USB 허브·OTG 대역폭이나 전원이 모자라면 큰 해상도에서 안 켜진다)
-     - 좌우 반전·회전, '모든 카메라 시험'(카메라마다 켜지는지·실제 해상도), 진단 기록 복사
+     - 좌우 반전, '모든 카메라 시험'(카메라마다 켜지는지·실제 해상도), 진단 기록 복사
      저장한 값은 거울(lip-camera.js)과 카메라 색 보정(color-calib.html)이 쓴다 (js/camera-settings.js, localStorage).
      무채색 화면. 예외: 카메라 영상은 실제 색 */
   html, body { background: var(--bg); }
@@ -84,9 +84,8 @@
   </section>
 
   <section class="cs-box">
-    <h2>화면 방향</h2>
+    <h2>좌우 반전</h2>
     <div class="cs-opts" id="cs-mirror"></div>
-    <div class="cs-opts" id="cs-rotate"></div>
   </section>
 
   <div class="cs-actions">
@@ -167,7 +166,7 @@
     toastTimer = setTimeout(() => t.remove(), 2600);
   }
   const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
-  const same = (a, b) => ['deviceId', 'res', 'fps', 'mirror', 'rotate'].every((k) => String(a[k]) === String(b[k]));
+  const same = (a, b) => ['deviceId', 'res', 'fps', 'mirror'].every((k) => String(a[k]) === String(b[k]));
 
   const ERR = {
     NotAllowedError: '카메라 권한이 거부됐어요 (아래 \'갤탭에서 안 잡힐 때\' 4번)',
@@ -197,7 +196,7 @@
       ['찾은 카메라', cams.length ? `${cams.length}대 (외장으로 보이는 것 ${ext}대)` : '없음', !cams.length],
       ['지금 연결', tr ? `${tr.label || '?'} · ${st.width || '?'}×${st.height || '?'} · 화면 ${fpsSeen}fps` : (lastError || '연결 안 됨'), !tr],
       ['화각(줌)', tr ? (zoomInfo || '확인 중') : '-', false],
-      ['저장된 값', `${saved.deviceId ? (saved.label || '고른 카메라') : '자동(외장 우선)'} · ${CAM_RES[saved.res]?.join('×') || saved.res} · ${Number(saved.fps) || '기본'}fps · 반전 ${saved.mirror ? '켬' : '끔'} · 회전 ${saved.rotate}°`
+      ['저장된 값', `${saved.deviceId ? (saved.label || '고른 카메라') : '자동(외장 우선)'} · ${CAM_RES[saved.res]?.join('×') || saved.res} · ${Number(saved.fps) || '기본'}fps · 반전 ${saved.mirror ? '켬' : '끔'}`
         + (same(saved, cur) ? '' : '  ← 바꾼 값 저장 안 됨'), !same(saved, cur)],
     ];
     renderUvc();
@@ -269,8 +268,6 @@
       (it) => Number(cur.fps) === it.v, (it) => { cur.fps = it.v; changed(true); });
     optButtons('cs-mirror', [{ v: true, title: '좌우 반전 켬', sub: '거울처럼' }, { v: false, title: '좌우 반전 끔', sub: '찍힌 그대로' }],
       (it) => !!cur.mirror === it.v, (it) => { cur.mirror = it.v; changed(false); });
-    optButtons('cs-rotate', [0, 90, 180, 270].map((d) => ({ v: d, title: `회전 ${d}°`, sub: d ? '웹캠을 돌려 달았을 때' : '기본값' })),
-      (it) => Number(cur.rotate) === it.v, (it) => { cur.rotate = it.v; changed(false); });
   }
   function changed(reopen) {
     renderOpts();
@@ -376,20 +373,15 @@
     renderState();
   }
 
-  // 미리보기 그리기: 거울 화면과 같은 반전·회전
+  // 미리보기 그리기: 거울 화면과 같은 좌우 반전
   function draw() {
     requestAnimationFrame(draw);
     if (!stream || video.readyState < 2 || !video.videoWidth) return;
     const w = video.videoWidth, h = video.videoHeight;
-    const rot = ((Number(cur.rotate) || 0) % 360 + 360) % 360;
-    const swap = rot === 90 || rot === 270;
-    const cw = swap ? h : w, ch = swap ? w : h;
-    if (view.width !== cw || view.height !== ch) { view.width = cw; view.height = ch; }
+    if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
     vctx.save();
-    vctx.translate(cw / 2, ch / 2);
-    vctx.rotate((rot * Math.PI) / 180);
-    if (cur.mirror) vctx.scale(-1, 1);
-    vctx.drawImage(video, -w / 2, -h / 2, w, h);
+    if (cur.mirror) vctx.transform(-1, 0, 0, 1, w, 0);
+    vctx.drawImage(video, 0, 0, w, h);
     vctx.restore();
     // 거울 화면(세로 5:8, 꽉 채움)에 보이는 부분 = 흰 테두리
     let vw = cw, vh = cw * 8 / 5;
