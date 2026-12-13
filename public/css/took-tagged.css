@@ -14,6 +14,7 @@
 .fd-hero { position: relative; left: 2px; height: calc(710px - var(--fd-content-top)); box-sizing: border-box;
   padding-top: calc(110.89px - var(--fd-content-top)); display: grid; justify-items: center; align-items: start; }
 .fd-img { display: block; width: 338.59px; height: 592.88px; object-fit: contain; filter: drop-shadow(0 4px 4px #00000040); }
+.fd-img-cutout { width: min(520px, 100%); }
 .fd-img-empty { display: grid; place-items: center; width: 338.59px; height: 592.88px; margin: 0; color: #ffffff99; font-size: 18px; }
 .fd-info { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--took-stage-gutter, 20px); margin-left: 4px;
   font-family: "Pretendard Variable", Pretendard, sans-serif; }
@@ -60,11 +61,9 @@
 .fd-stock-header h3 { display: flex; align-items: center; gap: 16px; margin: 0; color: #fff; font-weight: 700; font-size: 24px; line-height: 29px; }
 .fd-stock-update { display: flex; align-items: center; gap: 15px; color: #d9d9d9; font-weight: 500; font-size: 18px; line-height: 21px; white-space: nowrap; }
 .fd-stock { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 34.5px; margin-top: 18px; }
-.fd-stock:has(.fd-here[data-wide]) { grid-template-columns: 268px minmax(0, 1fr); gap: 24px; }
-.fd-stock:has(.fd-sold-out) { grid-template-columns: 288px minmax(0, 1fr); gap: 24px; }
 .fd-here { padding-top: 21px; }
 .fd-here > strong { display: block; font-size: 128px; line-height: 153px; font-weight: 700; white-space: nowrap; text-shadow: 0 0 8px #fff; }
-.fd-available { display: flex; align-items: center; gap: 18px; margin-top: 43px; padding-left: 3px;
+.fd-available, .fd-unavailable { display: flex; align-items: center; gap: 18px; margin-top: 43px; padding-left: 3px;
   color: #d9d9d9; font-size: 18px; line-height: 21px; font-weight: 500; }
 .fd-near { min-width: 0; }
 .fd-near-r { display: flex; align-items: center; justify-content: space-between; gap: 16px; box-sizing: border-box; min-height: 74px; padding: 16px 0;
@@ -73,17 +72,7 @@
 .fd-near-name > strong { font-size: 18px; line-height: 22px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fd-near-name > span { color: #ffffff8c; font-size: 14px; line-height: 17px; font-weight: 500; }
 .fd-near-r b { flex: none; font-size: 24px; line-height: 29px; font-weight: 700; }
-.fd-sold-out { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.fd-out { margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 18px; font-weight: 700; color: #ffffffbf; }
-.fd-out > strong { color: #fff; font-size: 40px; line-height: 48px; white-space: nowrap; }
-.fd-best { display: flex; flex-direction: column; gap: 6px; }
-.fd-best.none { font-size: 18px; font-weight: 500; color: #ffffffb3; }
-.fd-best-l { font-size: 18px; font-weight: 500; color: #ffffff99; }
-.fd-best > strong { font-size: 32px; line-height: 38px; font-weight: 700; overflow-wrap: anywhere; word-break: keep-all; }
-.fd-best-m { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 18px; font-weight: 500; color: #ffffffbf; }
-.fd-best-m > span { white-space: nowrap; }
-.fd-best-q { margin-top: 6px; font-size: 18px; font-weight: 500; color: #ffffffbf; }
-.fd-best-q b { font-size: 28px; font-weight: 700; color: #fff; }
+.fd-near-empty { margin: 0; padding-top: 16px; border-top: 1px solid #ffffff2e; color: #d9d9d9; font-size: 18px; font-weight: 500; }
 
 /* Figma의 추천 시트와 385×228 제품 카드 */
 html .fc:is([data-mode="recs"], .fc-closing) .fc-sheet { background: #ffffff7d; box-shadow: none; }

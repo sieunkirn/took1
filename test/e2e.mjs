@@ -387,6 +387,54 @@ await step('거울 첫 화면: 맨입술로 시작하고, 다이얼을 돌려야
 
 // NFC 시험 태그(TEST0001~)는 실제 올리브영 제품에 붙어 있어 실데이터를 쓰는 정적 모드(= 부스 앱과 같은 방식)에서만 돈다
 if (STATIC) {
+  await step('제품 상세: 클리오 누끼 사진을 상세에만 표시하고 호수를 바꿔도 유지', async () => {
+    const pg = await freshTab('detail-cutout', { lang: 'ko' });
+    try {
+      await pg.addInitScript(() => sessionStorage.setItem('took.fcSel', JSON.stringify({ exact: '#E38269', texture: 'matte' })));
+      await pg.goto(BASE + '/palette.html?mode=recs');
+      const card = pg.locator('#rec-list [data-product-id="OY-A000000224939-100"]');
+      const thumbnail = card.locator('img.card-img');
+      const originalPhoto = 'images/lip-tints/A000000224939.jpg';
+      assert.equal(await thumbnail.getAttribute('src'), originalPhoto);
+      await card.click();
+
+      const detail = pg.locator('section.fd:not([hidden])');
+      const photo = detail.locator('.fd-img');
+      const cutout = 'images/product-detail/A000000224939.png';
+      assert.equal(await photo.getAttribute('src'), cutout);
+      assert.equal(await photo.evaluate(async (img) => {
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        const context = canvas.getContext('2d');
+        context.drawImage(img, 0, 0);
+        return context.getImageData(0, 0, 1, 1).data[3];
+      }), 0, '제품 사진 바깥쪽은 투명하다');
+
+      const nextShade = detail.locator('[data-id="OY-A000000224939-101"]');
+      await nextShade.click();
+      assert.equal(await nextShade.getAttribute('aria-selected'), 'true');
+      assert.equal(await photo.getAttribute('src'), cutout);
+      await detail.locator('.fd-close').click();
+      await detail.waitFor({ state: 'hidden' });
+      assert.equal(await thumbnail.getAttribute('src'), originalPhoto);
+    } finally { await pg.close(); }
+  });
+
+  await step('제품 상세: 중국어·일본어에서 매장 품절 안내가 번역되어 표시', async () => {
+    for (const [lang, message] of [['zh', '本店已售罄'], ['ja', 'この店舗では品切れです']]) {
+      const pg = await freshTab(`detail-sold-out-${lang}`, { lang });
+      try {
+        await pg.addInitScript(() => sessionStorage.setItem('took.fcSel', JSON.stringify({ exact: '#D17082', texture: 'glossy' })));
+        await pg.goto(BASE + '/palette.html?mode=recs');
+        await pg.locator('#rec-list [data-product-id="OY-A000000232483-313"]').click();
+        const soldOut = pg.locator('section.fd .fd-unavailable');
+        await soldOut.waitFor({ state: 'visible' });
+        assert.equal(await soldOut.textContent(), message, lang);
+      } finally { await pg.close(); }
+    }
+  });
+
   await step('제품 상세: 라카 호수 20개를 아코디언에서 고르고 접은 뒤에도 선택을 유지', async () => {
     const pg = await freshTab('detail-many', { lang: 'ko' });
     try {
@@ -399,8 +447,16 @@ if (STATIC) {
       const lastShade = detail.locator('[data-id="OY-A000000232483-320"]');
       await card.click();
       await detail.locator('[data-id="OY-A000000232483-313"][aria-selected="true"]').waitFor();
-      assert.equal(await detail.locator('.fd-out strong').textContent(), '0개');
-      assert.equal(await detail.locator('.fd-best > strong').textContent(), '올리브영 중앙로점');
+      assert.equal(await detail.locator('.fd-here[data-sold-out] > strong').textContent(), '0개');
+      assert.equal(await detail.locator('.fd-unavailable').textContent(), '이 매장은 품절이에요');
+      assert.match(await detail.locator('.fd-unavailable img').getAttribute('src'), /detail-sold-out\.svg$/);
+      assert.deepEqual(await detail.locator('.fd-near-r').evaluateAll((rows) => rows.map((row) => [
+        row.querySelector('strong').textContent, row.querySelector('.fd-near-name span').textContent, row.querySelector('b').textContent,
+      ])), [
+        ['올리브영 중앙로점', '도보 10분', '3개'],
+        ['올리브영 터미널점', '도보 25분', '5개'],
+        ['올리브영 대학로점', '도보 34분', '8개'],
+      ]);
       await detail.evaluate(async (node) => {
         const animations = node.getAnimations({ subtree: true }).filter((item) => item.effect.getTiming().iterations === 1);
         await Promise.allSettled(animations.map((item) => item.finished));
@@ -430,12 +486,27 @@ if (STATIC) {
       });
       assert.ok(viewport.height === 306 && viewport.total > viewport.height && viewport.selectedVisible);
       assert.equal(viewport.scroll, 0, '선택된 호수가 두 번째 줄이면 첫 줄의 원도 온전히 보인다');
+      await pg.evaluate(() => document.fonts.ready);
+      const stockLayout = () => detail.locator('.fd-stock-panel').evaluate(async (panel) => {
+        await panel.querySelector('.fd-here > span img').decode();
+        const bounds = panel.getBoundingClientRect();
+        const elements = panel.querySelectorAll('.fd-stock-header, .fd-here > strong, .fd-here > span, .fd-here > span img, .fd-near-r:first-child');
+        return { height: bounds.height, font: getComputedStyle(panel).fontFamily, positions: Array.from(elements, (element) => {
+          const { left, top } = element.getBoundingClientRect();
+          return [left - bounds.left, top - bounds.top];
+        }) };
+      });
+      const soldOutLayout = await stockLayout();
       const nextShade = detail.locator('[data-id="OY-A000000232483-314"]');
       await nextShade.click();
       assert.equal(await nextShade.getAttribute('aria-selected'), 'true');
-      assert.match(await detail.locator('.fd-here strong').textContent(), /10/);
+      assert.equal(await detail.locator('.fd-here > strong').textContent(), '8개');
+      assert.equal(await detail.locator('.fd-available').textContent(), '구매 가능');
+      assert.match(await detail.locator('.fd-available img').getAttribute('src'), /detail-selected\.svg$/);
+      assert.deepEqual(await stockLayout(), soldOutLayout);
       await lastShade.click();
       assert.equal(await lastShade.getAttribute('aria-selected'), 'true');
+      assert.equal(await detail.locator('.fd-here[data-sold-out] > strong').textContent(), '0개');
       await toggle.click();
       assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
       assert.equal(await detail.locator('.fd-shade-track').isVisible(), false);
@@ -476,9 +547,9 @@ if (STATIC) {
         assert.equal(await detail.locator('.fd-available').textContent(), '구매 가능');
         assert.deepEqual(await detail.locator('.fd-near-r').evaluateAll((rows) => rows.map((row) =>
           [row.querySelector('strong').textContent, row.querySelector('b').textContent])), [
-          ['올리브영 역앞점', '10개'],
+          ['올리브영 역앞점', '7개'],
           ['올리브영 중앙로점', '2개'],
-          ['올리브영 시청점', '13개'],
+          ['올리브영 시청점', '9개'],
         ]);
         await pg.waitForFunction(() => window.tookLipHex === '#DF0A38');
       };

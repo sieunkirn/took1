@@ -18,12 +18,13 @@
 // 카메라·입술 추적·색 입히기는 lip.js 그대로 (took:apply 이벤트로 색을 보낸다)
 import { $, el, store, api, skeletonCards, tryOnCard, shortName, won, shadeLabelOf } from './common.js';
 import { brandOf, nameOf, lang } from './i18n.js';
-import { nearbyStock, hereStock, distText } from './store-stock.js'; // 매장 재고 (시연용 가짜 값)
+import { nearbyStock, hereStock } from './store-stock.js'; // 매장 재고 (시연용 가짜 값)
 import { realOnly } from './demo.js';
 import { warmApi } from './api.js';
 import { t as tr } from './i18n.js';
 import { createNfcWindow } from './nfc-window.js'; // NFC 태그 시트 (세 번째 창, 2026-11-19)
 import { BOOTH_NFC_SHADE_ID, findTagProduct, listenNfc } from './nfc.js';
+import { PRODUCT_DETAIL_LINES } from './product-detail-images.js';
 import { hexToRgb, lookHex } from '../lib/color.js';
 import { state as lip, video } from './lip-state.js';
 import { applyLook } from './lip-look.js';
@@ -36,6 +37,7 @@ import { setupDragScroll } from './drag-scroll.js';
 setupDragScroll(); // 시트 목록을 손가락으로 직접 밀기 (2026-11-28 갤탭 앱)
 
 const RECOMMEND_COUNT = 20;
+const DETAIL_IMAGE_LINES = new Set(PRODUCT_DETAIL_LINES);
 const stage = $('stage');
 fitStage(stage);
 
@@ -748,18 +750,15 @@ function loadShades(p) {
   return shadeCache.get(key);
 }
 const wornOf = (s, p) => ({ ...s, finish: s.finish || p.finish, image_url: s.image_url || p.image_url });
-// 상세 화면: 무대(900×1440) 전체를 덮는다. 카드 자리에서 clip-path 로 퍼지고, 닫으면 다시 카드 자리로 줄어든다
+// 상세 화면은 무대 전체에서 페이드된다. 추천 시트는 뒤에서 스크롤 위치를 유지한다.
 const detail = el('section', { class: 'fd', role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('tg.detail'), hidden: '' });
 stage.append(detail);
 let detailOf = null;
-function cardInset(t) {
-  const c = t?.card?.isConnected && t.card.getBoundingClientRect();
-  const s = stage.getBoundingClientRect();
-  if (!c?.width || !s.width) return 'inset(40% 5% 20% 5% round 24px)';
-  const k = s.width / stage.offsetWidth; // 화면 px → 무대 px
-  return `inset(${(c.top - s.top) / k}px ${(s.right - c.right) / k}px ${(s.bottom - c.bottom) / k}px ${(c.left - s.left) / k}px round 24px)`;
-}
+let detailFade = null;
 function openDetail(t) {
+  const opacity = detail.hidden ? 0 : Number(getComputedStyle(detail).opacity);
+  detailFade?.cancel();
+  detailFade = null;
   const p = t.p;
   detailOf = t;
   const icon = (name) => el('img', { src: `images/product-flow/detail-${name}.svg`, alt: '', draggable: 'false' });
@@ -774,56 +773,47 @@ function openDetail(t) {
   const storeName = (s) => s[lang()] || s.en;
   const hero = el('div', { class: 'fd-hero' });
   const showMissingImage = () => hero.replaceChildren(el('p', { class: 'fd-img-empty', text: tr('card.noImage') }));
+  const line = p.line || p.id;
+  const linePhoto = DETAIL_IMAGE_LINES.has(line) ? `images/product-detail/${line.replace(/^OY-/, '')}.png` : null;
+  const failedHeroSources = new Set();
   let heroSrc = null;
   const renderHero = () => {
     const shade = t.picked || p;
-    const src = shade.id === BOOTH_NFC_SHADE_ID ? 'images/product-flow/detail-peripera-08.png' : shade.image_url || p.image_url || '';
+    const shadePhoto = shade.id === BOOTH_NFC_SHADE_ID ? 'images/product-flow/detail-peripera-08.png' : null;
+    const src = [shadePhoto, linePhoto, shade.image_url, p.image_url].find((url) => url && !failedHeroSources.has(url));
     if (heroSrc === src) return;
     heroSrc = src;
     if (!src) { showMissingImage(); return; }
     hero.replaceChildren(el('img', {
-      class: 'fd-img', src, alt: '', draggable: 'false', referrerpolicy: 'no-referrer',
+      class: src === linePhoto ? 'fd-img fd-img-cutout' : 'fd-img',
+      src, alt: '', draggable: 'false', referrerpolicy: 'no-referrer',
       onerror: ({ target }) => {
-        if (target.parentElement !== hero) return;
-        if (p.image_url && target.getAttribute('src') !== p.image_url) target.src = p.image_url;
-        else showMissingImage();
+        if (detailOf !== t || target.parentElement !== hero) return;
+        failedHeroSources.add(src);
+        renderHero();
       },
     }));
   };
   const renderStock = () => {
     const sp = t.picked || p; // 고른 호수 기준 재고
-    const here = hereStock(sp);
-    const near = nearbyStock(sp.id).filter((s) => s.stock); // 살 수 있는 매장만, 가까운 순
-    const nearRow = (s) => el('div', { class: 'fd-near-r' },
+    const { stock } = hereStock(sp);
+    const soldOut = stock === 0;
+    const near = nearbyStock(sp.id).filter((s) => s.stock).slice(0, 3); // 살 수 있는 매장만, 가까운 순
+    const nearRow = (s) => el('div', { class: 'fd-near-r', role: 'listitem' },
       el('div', { class: 'fd-near-name' },
         el('strong', { text: storeName(s) }),
         el('span', { text: tr('st.walk', { n: s.walk }) })),
       el('b', { text: tr('st.count', { n: s.stock }) }));
-    if (here.stock) { // 이 매장에 있다: 왼쪽 이 매장 재고(크게) + 오른쪽 근처 매장
-      stockBox.replaceChildren(
-        el('div', { class: 'fd-here', 'data-wide': here.stock >= 10 && lang() !== 'en' ? '' : null },
-          el('strong', { text: tr('st.count', { n: here.stock }) }),
-          el('span', { class: 'fd-available' }, icon('selected'), tr('tg.stockAvailable'))),
-        near.length ? el('div', { class: 'fd-near', 'aria-label': tr('st.nearby') }, ...near.slice(0, 3).map(nearRow)) : null);
-      return;
-    }
-    // 품절 (2026-11-28 사용자 요청 "재고가 없다면 가까운 매장 정보"): 품절 표시 + 가장 가까운 구매 가능 매장(큰 카드) + 다른 매장 줄
-    const [best, ...others] = near;
     stockBox.replaceChildren(
-      el('div', { class: 'fd-sold-out' },
-        el('p', { class: 'fd-out' },
-          el('strong', { text: tr('st.count', { n: here.stock }) }),
-          tr('st.hereOut', { out: tr('st.out') })),
-        best
-          ? el('div', { class: 'fd-best' },
-            el('span', { class: 'fd-best-l', text: tr('st.nearest') }),
-            el('strong', { text: storeName(best) }),
-            el('div', { class: 'fd-best-m' },
-              el('span', { text: `${tr('st.walk', { n: best.walk })} · ${distText(best.m)}` }),
-              el('span', { text: best.hours })),
-            el('span', { class: 'fd-best-q' }, tr('st.stockWord') + ' ', el('b', { text: tr('st.count', { n: best.stock }) })))
-          : el('div', { class: 'fd-best none', text: tr('st.none') })),
-      others.length ? el('div', { class: 'fd-near', 'aria-label': tr('st.nearby') }, ...others.slice(0, 3).map(nearRow)) : null);
+      el('div', { class: 'fd-here', 'data-sold-out': soldOut ? '' : null },
+        el('strong', { text: tr('st.count', { n: stock }) }),
+        el('span', { class: soldOut ? 'fd-unavailable' : 'fd-available' },
+          icon(soldOut ? 'sold-out' : 'selected'), tr(soldOut ? 'tg.stockSoldOut' : 'tg.stockAvailable'))));
+    if (near.length) {
+      stockBox.append(el('div', { class: 'fd-near', role: 'list', 'aria-label': tr('st.nearby') }, ...near.map(nearRow)));
+    } else if (soldOut) {
+      stockBox.append(el('p', { class: 'fd-near-empty', text: tr('st.none') }));
+    }
   };
   const renderNow = () => {
     const s = t.picked;
@@ -887,40 +877,66 @@ function openDetail(t) {
     }
     renderNow();
   };
-  detail.replaceChildren(
-    el('div', { class: 'fd-top' }, el('strong', { text: tr('tg.detail') }), close),
-    el('div', { class: 'fd-body' },
-      hero,
-      el('div', { class: 'fd-info' },
-        el('div', { class: 'fd-name-group' },
-          el('span', { class: 'fd-brand', text: brandOf(p) }),
-          el('strong', { class: 'fd-name', text: nameOf(p) })),
-        el('span', { class: 'fd-price', text: p.price != null ? won(p.price) : '' })),
-      shadePanel,
-      showStock ? el('section', { class: 'fd-stock-panel', 'aria-labelledby': 'fd-stock-title' },
-        el('div', { class: 'fd-stock-header' },
-          el('h3', { id: 'fd-stock-title' }, icon('stock'), el('span', { text: tr('tg.stockGuide') })),
-          el('span', { class: 'fd-stock-update' }, icon('refresh'), tr('tg.stockUpdated'))),
-        stockBox) : null));
+  const body = el('div', { class: 'fd-body' },
+    hero,
+    el('div', { class: 'fd-info' },
+      el('div', { class: 'fd-name-group' },
+        el('span', { class: 'fd-brand', text: brandOf(p) }),
+        el('strong', { class: 'fd-name', text: nameOf(p) })),
+      el('span', { class: 'fd-price', text: p.price != null ? won(p.price) : '' })),
+    shadePanel,
+    showStock ? el('section', { class: 'fd-stock-panel', 'aria-labelledby': 'fd-stock-title' },
+      el('div', { class: 'fd-stock-header' },
+        el('h3', { id: 'fd-stock-title' }, icon('stock'), el('span', { text: tr('tg.stockGuide') })),
+        el('span', { class: 'fd-stock-update' }, icon('refresh'), tr('tg.stockUpdated'))),
+      stockBox) : null);
+  detail.replaceChildren(el('div', { class: 'fd-top' }, el('strong', { text: tr('tg.detail') }), close), body);
   renderNow();
   if (t.shades) fillGrid(t.shades);
   else loadShades(p).then((shades) => { if (detailOf === t) { t.shades = shades; fillGrid(shades); } });
   detail.hidden = false;
   stage.classList.add('fd-open');
-  if (!reduce) {
-    detail.animate([{ clipPath: cardInset(t) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 480, easing: 'cubic-bezier(.2, .85, .25, 1)' });
-    detail.querySelector('.fd-body').animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 160, easing: 'ease-out', fill: 'backwards' });
+  if (!reduce && opacity < 1) {
+    const duration = 520;
+    detailFade = detail.animate([{ opacity }, { opacity: 1 }], {
+      duration: duration * (1 - opacity), easing: 'cubic-bezier(.25, .55, .3, 1)',
+    });
+    if (opacity === 0) {
+      // 거울 화면이 어두워지기 시작한 뒤 제품 정보가 가볍게 떠오른다.
+      const delay = 50;
+      body.animate([{ transform: 'translateY(16px)' }, { transform: 'none' }], {
+        delay, duration: duration - delay, fill: 'backwards', easing: 'cubic-bezier(.22, 1, .36, 1)',
+      });
+    }
   }
   close.focus({ preventScroll: true });
 }
 function closeDetail(instant = false) {
-  if (detail.hidden) return;
+  if (detail.hidden || (!detailOf && !instant)) return;
   const t = detailOf;
   detailOf = null;
-  stage.classList.remove('fd-open');
-  const done = () => { if (!detailOf) { detail.hidden = true; detail.replaceChildren(); } };
+  const done = () => {
+    detail.hidden = true;
+    detailFade?.cancel();
+    detailFade = null;
+    detail.replaceChildren();
+    stage.classList.remove('fd-open');
+    if (!instant) {
+      const card = t?.card;
+      const trigger = card?.isConnected && !card.closest('[inert]') ? card : sbtn;
+      trigger.focus({ preventScroll: true });
+    }
+  };
   if (instant || reduce) { done(); return; }
-  detail.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: cardInset(t) }], { duration: 340, easing: 'cubic-bezier(.4, 0, .2, 1)' }).finished.then(done, done);
+  // 열리는 중에 닫아도 현재 보이는 불투명도에서 이어간다.
+  const opacity = Number(getComputedStyle(detail).opacity);
+  detailFade?.cancel();
+  detail.querySelector('.fd-body').inert = true;
+  const fade = detail.animate([{ opacity }, { opacity: 0 }], {
+    duration: 360 * opacity, easing: 'cubic-bezier(.4, 0, .35, 1)', fill: 'forwards',
+  });
+  detailFade = fade;
+  fade.onfinish = () => { if (detailFade === fade) done(); };
 }
 window.addEventListener('took:shades-close', () => closeDetail(true));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !detail.hidden) closeDetail(); });
@@ -957,7 +973,6 @@ function wearTaggedProduct(p) {
   tryProduct(p, { quiet: true });
 }
 function openTaggedDetail(p, source = null) {
-  closeDetail(true);
   colorChanged();
   setMode('recs');
   openDetail({ p, picked: p.shade_no ? p : null, shades: null, card: source });
