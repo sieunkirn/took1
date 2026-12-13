@@ -69,7 +69,7 @@ function productCard(product) {
   const src = FIGMA_CARD_LINES.has(lineId) ? `images/product-flow/card-${lineId}.png` : product.image_url;
   const image = src
     ? el('img', {
-      class: 'card-img', src, alt: displayName(product), loading: 'lazy', referrerpolicy: 'no-referrer',
+      class: 'card-img', src, alt: displayName(product), loading: 'lazy', referrerpolicy: 'no-referrer', draggable: 'false',
       onerror: (e) => e.target.replaceWith(noImage()),
     })
     : noImage();
