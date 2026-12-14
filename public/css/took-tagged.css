@@ -77,14 +77,6 @@
 /* Figma의 추천 시트와 385×228 제품 카드 */
 html .fc:is([data-mode="recs"], .fc-closing) .fc-sheet { background: #ffffff7d; box-shadow: none; }
 .fc[data-mode="recs"] .fc-sheet { touch-action: none; }
-.tui .tui-stage .fc-nfc-test { position: absolute; z-index: 1; top: 20px; right: 44px; min-width: 120px; height: 52px;
-  padding: 0 18px; border: 1px solid #ffffff40; border-radius: 999px; background: #161616; color: #fff;
-  font: 600 17px/22px "Noto Sans KR", sans-serif; white-space: nowrap; }
-.tui .tui-stage .fc-nfc-test:hover:not(:disabled) { background: #2a2a2a; color: #fff; }
-.tui .tui-stage .fc-nfc-test:active:not(:disabled) { background: #000; }
-.tui .tui-stage .fc-nfc-test:disabled { opacity: .55; cursor: default; }
-.fc-nfc-test-status { position: absolute; top: 74px; right: 44px; z-index: 1; max-width: 280px; margin: 0;
-  color: #fff; font: 500 14px/18px "Noto Sans KR", sans-serif; text-align: right; pointer-events: none; }
 .fc[data-mode="recs"] .fc-guide-front { visibility: hidden; }
 .fc[data-mode="recs"] .fc-guide-img::after { position: absolute; content: ""; left: 9px; top: 23.28px; width: 414px; height: 493px;
   background: url("../images/product-flow/rec-guide.svg") no-repeat; }

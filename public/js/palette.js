@@ -23,7 +23,7 @@ import { realOnly } from './demo.js';
 import { warmApi } from './api.js';
 import { t as tr } from './i18n.js';
 import { createNfcWindow } from './nfc-window.js'; // NFC 태그 시트 (세 번째 창, 2026-11-19)
-import { BOOTH_NFC_SHADE_ID, findTagProduct, listenNfc } from './nfc.js';
+import { BOOTH_NFC_SHADE_ID, listenNfc } from './nfc.js';
 import { PRODUCT_DETAIL_LINES } from './product-detail-images.js';
 import { hexToRgb, lookHex } from '../lib/color.js';
 import { state as lip, video } from './lip-state.js';
@@ -340,14 +340,6 @@ function pick(fam, k) {
 // ---------- 시트·다크 모드 버튼 ----------
 const sheet = $('fc-sheet');
 const sbtn = $('fc-sbtn');
-const nfcTest = $('fc-nfc-test');
-const nfcTestStatus = $('fc-nfc-test-status');
-let nfcTestRequest = 0;
-function resetNfcTest() {
-  nfcTestRequest++;
-  nfcTest.disabled = false;
-  nfcTestStatus.textContent = '';
-}
 const GRID_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="currentColor">'
   + [5, 24, 43].flatMap((y) => [5, 24, 43].map((x) => `<circle cx="${x}" cy="${y}" r="4.9"/>`)).join('') + '</g></svg>';
 sbtn.innerHTML = `<span class="fc-sbtn-art" aria-hidden="true"></span><span class="fc-sbtn-logo">${markSvg()}</span><span class="fc-sbtn-grid">${GRID_SVG}</span>`;
@@ -398,7 +390,6 @@ function setMode(m, { instant = false } = {}) {
   sbtn.setAttribute('aria-expanded', String(open));
   sbtn.setAttribute('aria-label', tr(open ? 'fc.sheetClose' : 'fc.sheet'));
   sheet.inert = !open;
-  if (!open) resetNfcTest();
   if (!open && !sliding) window.dispatchEvent(new Event('took:shades-close')); // 시트를 내리면 호수 화면도 닫힌 채로 (내려가는 중이면 다 내려간 뒤, 위 closeTimer)
   wheel.setAttribute('aria-valuetext', chosen());
   if (open) queueRecs(0); // 로고 버튼을 누르면 바로 지금 색의 추천 제품
@@ -969,10 +960,10 @@ function wearTaggedProduct(p) {
   spinTo(-nearestSeg(segOf(near.fam, near.k)) * SEG, 0, false);
   tryProduct(p, { quiet: true });
 }
-function openTaggedDetail(p, source = null) {
+function openTaggedDetail(p) {
   colorChanged();
   setMode('recs');
-  openDetail({ p, picked: p.shade_no ? p : null, shades: null, card: source });
+  openDetail({ p, picked: p.shade_no ? p : null, shades: null, card: null });
 }
 
 const nfcWin = createNfcWindow({
@@ -987,26 +978,12 @@ const nfcWin = createNfcWindow({
   // 2026-11-28 다시: 카드를 거치지 않고 바로 검정 상세 화면(추천 카드의 자세히 보기와 같은 화면). 닫으면 뒤에 이 색과 비슷한 추천 립 목록
   onProduct: openTaggedDetail,
 });
-const tagToWindow = (code) => { resetNfcTest(); return nfcWin.show(code); };
-listenNfc(tagToWindow);
-nfcTest.addEventListener('click', async () => {
-  if (mode !== 'recs' || nfcTest.disabled || !detail.hidden) return;
-  const request = ++nfcTestRequest;
-  nfcTest.disabled = true;
-  nfcTestStatus.textContent = '';
-  const p = await findTagProduct(BOOTH_NFC_SHADE_ID, api).catch(() => null);
-  if (request !== nfcTestRequest) return;
-  nfcTest.disabled = false;
-  if (!detail.hidden) return;
-  if (!p?.color_hex) { nfcTestStatus.textContent = tr('fc.nfcTestFail'); return; }
-  wearTaggedProduct(p);
-  openTaggedDetail(p, nfcTest);
-});
+listenNfc((code) => nfcWin.show(code));
 // 홈에서 태그하고 넘어온 경우 (home.js 가 took.pendingTag 에 남긴 번호): 들어오자마자 NFC 창에서 그 제품을 보여 준다
 {
   let pending = null;
   try { pending = sessionStorage.getItem('took.pendingTag'); sessionStorage.removeItem('took.pendingTag'); } catch { /* 저장 불가 환경 */ }
-  if (pending) tagToWindow(pending);
+  if (pending) nfcWin.show(pending);
   // 홈 4번의 NFC 버튼으로 왔으면(home.js 가 took.nfcWait 를 남김) 태그 안내를 띄우고 리더기를 기다린다 (2026-11-21)
   let nfcWait = false;
   try { nfcWait = !!sessionStorage.getItem('took.nfcWait'); sessionStorage.removeItem('took.nfcWait'); } catch { /* 저장 불가 환경 */ }

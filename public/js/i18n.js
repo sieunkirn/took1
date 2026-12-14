@@ -173,8 +173,6 @@ Object.assign(STRINGS.ko, {
  'home.tapToStart': '화면을 눌러 시작하세요', 'home.tap': 'Tap The Screen',
   'fc.pageTitle': 'took(툭) - Find Your Color', 'fc.title': 'Find Your Color', 'fc.sub': '나만의 컬러를 찾아보세요',
   'fc.sheet': '추천 제품 보기', 'fc.sheetClose': '추천 제품 닫기', 'fc.dial': '컬러 다이얼 (돌려서 색 고르기, 손잡이 아래 칸이 고른 색)',
-  'fc.nfcTest': 'NFC 테스트',
-  'fc.nfcTestFail': '시연 제품을 불러오지 못했어요.',
   'fc.texture': '텍스처: {name} (누르면 바뀌어요)', 'fc.textures': '질감 (옆으로 밀어 바꾸기)',
   'fc.searching': '비슷한 제품을 찾고 있어요', 'fc.none': '비슷한 제품이 없어요', 
 });
@@ -182,8 +180,6 @@ Object.assign(STRINGS.en, {
  'home.tapToStart': 'Tap the screen to start', 'home.tap': 'Tap The Screen',
   'fc.pageTitle': 'took - Find Your Color', 'fc.title': 'Find Your Color', 'fc.sub': 'Find your own color',
   'fc.sheet': 'Show matching products', 'fc.sheetClose': 'Close matching products', 'fc.dial': 'Color dial (turn it; the segment under the handle is your color)',
-  'fc.nfcTest': 'NFC Test',
-  'fc.nfcTestFail': 'Could not load the demo product.',
   'fc.texture': 'Texture: {name} (tap to change)', 'fc.textures': 'Textures (swipe to change)',
   'fc.searching': 'Looking for similar products', 'fc.none': 'No similar products', 
 });

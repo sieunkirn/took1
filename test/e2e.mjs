@@ -570,15 +570,19 @@ if (STATIC) {
     } finally { await pg.close(); }
   });
 
-  await step('부스 NFC: 시트 테스트 버튼과 페리페라 리더기 입력이 같은 08호 누끼 상세를 열기', async () => {
+  await step('부스 NFC: 테스트 버튼 없이 페리페라 리더기 입력으로 08호 누끼 상세 열기', async () => {
     const pg = await freshTab('booth-nfc', { lang: 'ko' });
     try {
       await pg.goto(BASE + '/palette.html');
-      const button = pg.locator('#fc-nfc-test');
-      assert.equal(await button.isVisible(), false);
       await pg.click('#fc-sbtn');
-      assert.equal(await button.textContent(), 'NFC 테스트');
-      await button.click();
+      assert.equal(await pg.locator('#fc-nfc-test').count(), 0);
+      // 키보드 모드 리더기가 포장 바코드와 Enter를 빠르게 보내는 흐름을 재현한다.
+      await pg.evaluate(() => {
+        for (const key of [...'8809644495102', 'Enter']) {
+          document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        }
+      });
+      await pg.locator('#nfc-modal[data-state="hit"]:not([hidden])').waitFor({ timeout: 8000 });
       const detail = pg.locator('section.fd:not([hidden])');
       const selected = detail.locator('[data-id="OY-A000000128184-08"][aria-selected="true"]');
       const photo = detail.locator('.fd-img');
@@ -609,7 +613,6 @@ if (STATIC) {
       assert.deepEqual(shadeGrid, [774, 143, 96, 96, 113, 'content-box', '6px']);
       await assertTypeface(pg, '.fd-chip[aria-selected="true"] .fd-shade-label > strong', 'Noto Sans KR', '700', '17px');
       await assertTypeface(pg, '.fd-chip[aria-selected="true"] .fd-shade-label > span', 'Noto Sans KR', '500', '14px');
-      assert.equal(await pg.locator('#nfc-modal').isVisible(), false, '테스트 버튼은 인식 대기 없이 상세를 연다');
       if (SHOTS) await pg.screenshot({ path: `${SHOTS}/06-booth-peripera.png` });
       const boothShades = await detail.locator('.fd-chip[data-id]').evaluateAll((chips) =>
         chips.map((chip) => chip.dataset.id));
@@ -620,16 +623,7 @@ if (STATIC) {
       }
       await detail.locator('.fd-close').click();
       await detail.waitFor({ state: 'hidden' });
-      assert.equal(await button.isVisible(), true);
-
-      // 키보드 모드 리더기가 포장 바코드와 Enter를 빠르게 보내는 흐름을 재현한다.
-      await pg.evaluate(() => {
-        for (const key of [...'8809644495102', 'Enter']) {
-          document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
-        }
-      });
-      await pg.locator('#nfc-modal[data-state="hit"]:not([hidden])').waitFor({ timeout: 8000 });
-      await verifyPeripera();
+      assert.equal(await pg.locator('#fc-nfc-test').count(), 0);
     } finally { await pg.close(); }
   });
 
