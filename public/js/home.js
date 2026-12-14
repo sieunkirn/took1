@@ -18,7 +18,7 @@ stage.innerHTML = `<div class="hs-product" aria-hidden="true">
     <img src="images/figma-home/took-logo.svg" alt="">
     <img class="hs-logo-glow" src="images/figma-home/took-logo-glow.svg" alt="">
   </div>
-  <p class="hs-tap" aria-hidden="true">${t('home.tap')}</p>
+  <p class="hs-tap" aria-hidden="true"><span>${t('home.tap')}</span></p>
   <div class="hs-pointer-ripple" aria-hidden="true">
     <img class="hs-pointer-dot" src="images/figma-home/touch-dot.svg" alt="">
     <img class="hs-pointer-ring" src="images/figma-home/touch-ring.svg" alt="">
@@ -40,7 +40,7 @@ productVideo.addEventListener('playing', () => productVideo.classList.add('is-pl
 productVideo.addEventListener('error', () => productVideo.classList.remove('is-playing'));
 const menu = stage.querySelector('.hs-menu');
 // 지금 언어로 글자 맞추기. fade = 언어를 바꿨을 때: 'Tap The Screen' 문구가 살짝 사라졌다가 새 글자로 나타난다
-const tapText = stage.querySelector('.hs-tap');
+const tapText = stage.querySelector('.hs-tap span');
 function applyLang(fade = false) {
   document.documentElement.lang = htmlLang();
   menu.setAttribute('aria-label', t('home.choose'));
@@ -49,55 +49,33 @@ function applyLang(fade = false) {
   stage.querySelector('#hs-help').textContent = t('home.tapToStart');
   const next = t('home.tap');
   if (!fade || reduce || !tapText.animate) { tapText.textContent = next; return; }
+  const opacity = Number(getComputedStyle(tapText).opacity);
   tapText.getAnimations().forEach((a) => a.cancel());
-  tapText.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' }).finished.then((a) => {
+  tapText.animate([{ opacity }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' }).finished.then((a) => {
     tapText.textContent = next;
     a.cancel();
-    tapText.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
-  }).catch(() => { tapText.textContent = t('home.tap'); });
+    tapText.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+  }).catch(() => {}); // 새 언어 선택으로 취소된 전환은 문구를 덮어쓰지 않는다.
 }
 applyLang();
 
-// 시작 안내를 표시한 뒤에도 영상은 계속 재생한다.
-const GUIDE_DELAY = 5250;
 const TAP_START_DELAY = 280;
 let step = 0;
 let menuAt = 0; // 4번이 열린 시각: 3번을 누른 그 손가락이 바로 버튼을 누르지 않게
-let autoTimer = null;
 let pointerRippleTimer = null;
 function go(n, { instant = false } = {}) {
-  clearTimeout(autoTimer);
-  step = n;
+  step = n === 4 ? 4 : 3;
   stage.classList.toggle('hs-instant', instant || reduce);
-  stage.dataset.step = String(n);
-  if (!instant && !reduce) {
-    stage.classList.remove('hs-entering');
-    void stage.offsetWidth;
-    stage.classList.add('hs-entering');
-    setTimeout(() => stage.classList.remove('hs-entering'), 1400);
-  } else {
-    stage.classList.remove('hs-entering');
-  }
+  stage.dataset.step = String(step);
   if (instant || reduce) requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('hs-instant')));
-  if ((n === 1 || n === 3) && !reduce) {
-    if (n === 1) productVideo.currentTime = 0;
+  if (step === 3 && !reduce) {
     if (productVideo.paused) productVideo.play().catch(() => {}); // 재생할 수 없으면 영상의 정지 화면을 표시한다.
   } else {
     productVideo.pause();
   }
-  if (n === 1) {
-    autoTimer = setTimeout(() => go(3), GUIDE_DELAY);
-  }
-  if (n === 4) menuAt = performance.now();
+  if (step === 4) menuAt = performance.now();
 }
-// 화면을 터치하면 어느 시작 장면에서든 원형 애니메이션 뒤 거울로 넘어간다.
-// 키보드 입력은 영상에서 시작 안내로 넘어가고, 다시 누르면 거울을 연다.
-// 예전(2026-11-21)엔 4번 버튼 화면(거울·NFC)으로 갔다. 4번 화면 코드는 남겨 둠 (?step=4 로만 보인다)
-function next() {
-  if (leaving) return;
-  if (step === 1) go(3);
-  else if (step === 3) beginTapTransition();
-}
+// 터치하거나 Enter·Space를 누르면 원형 애니메이션 뒤 거울로 넘어간다.
 function showTapRipple(x, y) {
   stage.style.setProperty('--touch-x', `${x}px`);
   stage.style.setProperty('--touch-y', `${y}px`);
@@ -113,25 +91,26 @@ function beginTapTransition() {
   const ripple = stage.querySelector('.hs-pointer-ripple');
   if (!ripple.classList.contains('is-active')) showTapRipple(450, 720);
   leaving = true;
-  clearTimeout(autoTimer);
   stage.classList.add('hs-tap-transition');
   setTimeout(() => start('scan'), reduce ? 120 : TAP_START_DELAY);
 }
 stage.addEventListener('pointerup', () => {
-  if (step >= 1 && step <= 3) beginTapTransition();
-  else next();
+  if (step === 3) beginTapTransition();
 });
 stage.addEventListener('pointerdown', (e) => {
   if (e.target.closest('.hs-menu, .hs-langs')) return;
-  if (step < 1 || step > 3 || leaving) return;
+  if (step !== 3 || leaving) return;
   const bounds = stage.getBoundingClientRect();
   showTapRipple((e.clientX - bounds.left) * 900 / bounds.width, (e.clientY - bounds.top) * 1440 / bounds.height);
 });
 stage.addEventListener('pointercancel', () => {
-  if (step >= 1 && step <= 3 && !leaving) stage.querySelector('.hs-pointer-ripple').classList.remove('is-active');
+  if (step === 3 && !leaving) stage.querySelector('.hs-pointer-ripple').classList.remove('is-active');
 });
 document.addEventListener('keydown', (e) => {
-  if ((e.key === 'Enter' || e.key === ' ') && step < 4) { e.preventDefault(); next(); }
+  if ((e.key === 'Enter' || e.key === ' ') && step === 3 && !e.target.closest?.('.hs-langs')) {
+    e.preventDefault();
+    beginTapTransition();
+  }
 });
 
 // ---------- 4번 버튼 (?step=4 로만 보인다): 1 거울 · 2 NFC ----------
@@ -188,7 +167,6 @@ listenNfc((code) => {
   if (leaving) return;
   try { sessionStorage.setItem('took.pendingTag', code); } catch { /* 저장 불가 환경: 팔레트만 열린다 */ }
   leaving = true;
-  clearTimeout(autoTimer);
   store.remove('navCurrent.palette.html');
   location.href = 'palette.html';
 });
@@ -221,13 +199,6 @@ function start(where) {
   }, 700);
 }
 
-// 언어를 바꿔 다시 열렸으면(took.homeFx) 바로 3번(Tap The Screen) 화면, 그 밖에(처음·초기화·로고) 1번부터
-let arrive = false;
-try {
-  arrive = !!sessionStorage.getItem('took.homeFx');
-  sessionStorage.removeItem('took.homeFx');
-} catch { /* 저장 불가 환경 */ }
-const requestedStep = Number(new URLSearchParams(location.search).get('step'));
-const want = requestedStep === 2 ? 3 : requestedStep;
-go(want >= 1 && want <= 4 ? want : arrive || reduce ? 3 : 1);
+try { sessionStorage.removeItem('took.homeFx'); } catch { /* 저장 불가 환경 */ }
+go(Number(new URLSearchParams(location.search).get('step')));
 window.tookHome = { go };

@@ -164,16 +164,16 @@ await step('스크롤바: 표시만 숨기고 스크롤 동작은 유지', async
 });
 
 // 홈·팔레트는 2026-11-16 TOOK_prototype 디자인(컬러)으로 바뀌어 무채색 검사를 하지 않는다
-// 시작 영상은 안내가 표시된 뒤에도 반복된다. 4번 버튼 화면은 ?step=4 로만 보인다.
+// 로고와 안내를 표시하면서 영상이 반복된다. 4번 버튼 화면은 ?step=4 로만 보인다.
 await step('홈: 무음 영상 반복 재생과 터치 효과, ?step=4 버튼 2개 → 거울·NFC', async () => {
   await page.goto(BASE + '/');
-  assert.equal(await page.getAttribute('#stage', 'data-step'), '1');
+  assert.equal(await page.getAttribute('#stage', 'data-step'), '3');
   assert.equal(await page.locator('.hs-pointer-ripple').evaluate((el) => getComputedStyle(el).visibility), 'hidden', '첫 장면에는 터치 원이 보이지 않음');
   const home = page.locator('#stage');
   let bounds = await home.boundingBox();
   await page.mouse.move(bounds.x + bounds.width * 0.25, bounds.y + bounds.height * 0.4);
   await page.mouse.down();
-  assert.equal(await home.locator('.hs-pointer-ripple').evaluate((el) => getComputedStyle(el).visibility), 'visible', '안내 문구 전 터치에도 원이 나타남');
+  assert.equal(await home.locator('.hs-pointer-ripple').evaluate((el) => getComputedStyle(el).visibility), 'visible', '처음부터 터치한 위치에 원이 나타남');
   await page.mouse.up();
   await page.waitForURL(at('palette.html'));
 
@@ -197,7 +197,7 @@ await step('홈: 무음 영상 반복 재생과 터치 효과, ?step=4 버튼 2�
   assert.equal(touch.visible, 'visible', '터치 후 원 표시');
   await page.mouse.up();
   await page.waitForURL(at('palette.html'));
-  // 영상은 원본 프레임 전체가 보이고 시작 안내가 열린 뒤에도 재생된다.
+  // 영상은 여백까지 채우고 로고와 문구가 표시된 상태에서 계속 반복된다.
   await page.goto(BASE + '/');
   const introVideos = page.locator('#stage video');
   assert.equal(await introVideos.count(), 1);
@@ -206,10 +206,15 @@ await step('홈: 무음 영상 반복 재생과 터치 효과, ?step=4 버튼 2�
     muted: video.muted,
     fit: getComputedStyle(video).objectFit,
     filter: getComputedStyle(video.parentElement).filter,
-  })), { loop: true, muted: true, fit: 'contain', filter: 'none' });
+  })), { loop: true, muted: true, fit: 'cover', filter: 'none' });
   assert.equal(await home.locator('.hs-dim').count(), 0);
+  const introBounds = await introVideos.boundingBox();
+  assert.ok(Math.abs(introBounds.width - page.viewportSize().width) < 1);
+  assert.ok(Math.abs(introBounds.height - page.viewportSize().height) < 1);
   await page.waitForFunction(() => document.querySelector('#stage video').currentTime > 3);
-  await page.waitForFunction(() => document.getElementById('stage').dataset.step === '3', null, { timeout: 7000 });
+  assert.deepEqual(await home.locator('.hs-logo, .hs-tap').evaluateAll(
+    (elements) => elements.map((element) => getComputedStyle(element).opacity),
+  ), ['1', '1']);
   await page.waitForFunction(() => {
     const video = document.querySelector('#stage video');
     return !video.paused && video.currentTime > 0 && video.currentTime < 2;

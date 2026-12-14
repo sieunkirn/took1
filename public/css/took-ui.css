@@ -25,27 +25,26 @@ body.tui { max-width: none; width: 100%; color: #fff; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ================= 홈 1~4번 ================= */
-/* 시작 영상의 전체 프레임을 표시한다. */
+/* 시작 영상은 브라우저 전체를 채우고 로고와 문구는 900×1440 무대 좌표를 따른다. */
 .tui-home .tui-stage { cursor: pointer; }
-.hs-product { position: absolute; inset: 0; pointer-events: none; }
-.hs-product-still, .hs-video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
+.tui-home .tui-stage[data-step="3"] { overflow: visible; contain: layout; }
+.hs-product { position: absolute; left: 50%; top: 50%;
+  width: calc(100vw / var(--k, 1)); height: calc(100vh / var(--k, 1)); transform: translate(-50%, -50%); }
+.hs-product-still, .hs-video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; pointer-events: none; }
 .hs-video { opacity: 0; }
 .hs-video.is-playing { opacity: 1; }
 .tui-stage[data-step="4"] .hs-product { display: none; }
-.tui-stage:has(.hs-video.is-playing):not(.hs-tap-transition):not(.hs-leaving):not([data-step="4"]) .hs-logo { visibility: hidden; }
-.hs-entering[data-step="1"] .hs-logo { animation: hs-logo-arrive 900ms cubic-bezier(.16, 1, .3, 1) both; }
-.hs-entering[data-step="3"] .hs-logo { animation: hs-logo-settle 700ms cubic-bezier(.16, 1, .3, 1) both; }
-.hs-entering[data-step="3"] .hs-tap { animation: hs-tap-arrive 600ms cubic-bezier(.16, 1, .3, 1) 120ms both; }
 .hs-logo, .hs-tap, .hs-menu, .hs-lang { z-index: 1; }
-.hs-logo { position: absolute; left: 144px; top: 634.8px; width: 612px; height: 130px; pointer-events: none;
-  transform-origin: 0 0; transition: transform .8s cubic-bezier(.65, 0, .35, 1); }
+.hs-logo { position: absolute; left: 144px; top: 612px; width: 612px; height: 130px; pointer-events: none;
+  transform-origin: 0 0; transition: opacity 800ms ease-in-out, transform .8s cubic-bezier(.65, 0, .35, 1); }
 .hs-logo img { position: absolute; left: 0; top: 0; display: block; max-width: none; }
 .hs-logo .hs-logo-glow { left: -23px; top: -23px; transition: opacity .65s ease; }
 .tui-stage.hs-leaving .hs-logo-glow { opacity: 0; }
 /* 시작 문구의 글꼴과 아래 터치 표시의 위치는 Figma GP(2254:50)를 따른다. */
-.hs-tap { position: absolute; left: 0; right: 0; top: 811.14px; margin: 0; line-height: normal; text-align: center; color: #fff;
+.hs-tap { position: absolute; left: 0; right: 0; top: 789px; margin: 0; line-height: normal; text-align: center; color: #fff;
   font-family: Inter, "Pretendard Variable", Pretendard, system-ui, sans-serif; font-size: 32px; font-weight: 500; letter-spacing: normal; text-shadow: 0 0 2px #fff;
-  white-space: nowrap; pointer-events: none; visibility: hidden; }
+  white-space: nowrap; pointer-events: none; visibility: hidden; opacity: 0;
+  transition: opacity 800ms ease-in-out; }
 .hs-pointer-ripple { position: absolute; left: var(--touch-x, 450px); top: var(--touch-y, 720px); width: 117.181px; height: 117.181px;
   z-index: 4; pointer-events: none; visibility: hidden; transform: translate(-50%, -50%); }
 .hs-pointer-ripple.is-active { visibility: visible; }
@@ -55,21 +54,11 @@ body.tui { max-width: none; width: 100%; color: #fff; }
 .hs-pointer-ripple .hs-pointer-ring-glow { left: -9px; top: -9px; }
 .hs-pointer-ripple.is-active :is(.hs-pointer-dot, .hs-pointer-dot-glow) { animation: hs-pointer-dot 820ms cubic-bezier(.16, 1, .3, 1) both; }
 .hs-pointer-ripple.is-active :is(.hs-pointer-ring, .hs-pointer-ring-glow) { animation: hs-pointer-ring 1080ms cubic-bezier(.16, 1, .3, 1) both; }
-.tui-stage[data-step="3"] .hs-tap { visibility: visible; }
-.tui-stage.hs-tap-transition .hs-tap { opacity: 0; transition: opacity 180ms ease; }
-.tui-stage.hs-leaving .hs-tap { opacity: 0; transition: opacity .35s ease; }
-@keyframes hs-logo-arrive {
-  0% { opacity: 0; transform: translateY(24px) scale(.96); filter: blur(8px); }
-  100% { opacity: 1; transform: none; filter: blur(0); }
+.tui-stage[data-step="3"] .hs-tap { visibility: visible; opacity: 1; }
+@starting-style {
+  .tui-stage[data-step="3"] :is(.hs-logo, .hs-tap) { opacity: 0; }
 }
-@keyframes hs-logo-settle {
-  0% { opacity: .35; transform: translateY(18px) scale(.985); }
-  100% { opacity: 1; transform: none; }
-}
-@keyframes hs-tap-arrive {
-  0% { opacity: 0; transform: translateY(18px); filter: blur(5px); }
-  100% { opacity: 1; transform: none; filter: blur(0); }
-}
+.tui-stage:is(.hs-tap-transition, .hs-leaving) .hs-tap { opacity: 0; transition-duration: 180ms; }
 @keyframes hs-pointer-dot {
   0% { opacity: 0; transform: scale(.72); animation-timing-function: cubic-bezier(.33, 0, .67, 1); }
   12% { opacity: .1; transform: scale(.84); }
@@ -87,10 +76,11 @@ body.tui { max-width: none; width: 100%; color: #fff; }
   100% { opacity: 0; transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hs-logo, .hs-tap { transition: none; }
   .hs-pointer-ripple.is-active img { animation: none !important; opacity: 1; }
 }
 /* 4번 메뉴의 로고는 y 380.77에 들어간다. */
-.tui-stage[data-step="4"] .hs-logo { transform: translateY(-254.03px); }
+.tui-stage[data-step="4"] .hs-logo { transform: translateY(-231.23px); }
 .hs-instant, .hs-instant * { transition: none !important; }
 
 /* 4번 (2026-11-21 Figma GP 1667:704): 3번에서 누르면 로고가 위(y 380.77)로 올라가고 알약 버튼 3개가 세로로 나온다.
