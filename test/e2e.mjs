@@ -164,8 +164,8 @@ await step('스크롤바: 표시만 숨기고 스크롤 동작은 유지', async
 });
 
 // 홈·팔레트는 2026-11-16 TOOK_prototype 디자인(컬러)으로 바뀌어 무채색 검사를 하지 않는다
-// 1 제품 장면 → 2 입술 장면 → 3 'Tap The Screen'(처음부터 3초) → 누르면 바로 거울 (2026-11-24). 4번 버튼 화면은 ?step=4 로만 보인다
-await step('홈: 제품 장면 → 입술 장면 → 3초 안에 Tap The Screen → 누르면 바로 거울, ?step=4 버튼 2개 → 거울·NFC', async () => {
+// 1 제품 장면 → 2 입술 장면 → 3 'Tap The Screen'(처음부터 약 7초) → 누르면 바로 거울 (2026-11-24). 4번 버튼 화면은 ?step=4 로만 보인다
+await step('홈: 제품 장면 → 입술 장면 → 약 7초 후 Tap The Screen → 누르면 바로 거울, ?step=4 버튼 2개 → 거울·NFC', async () => {
   await page.goto(BASE + '/');
   assert.equal(await page.getAttribute('#stage', 'data-step'), '1');
   await page.click('#stage');
@@ -173,11 +173,11 @@ await step('홈: 제품 장면 → 입술 장면 → 3초 안에 Tap The Screen 
   await page.waitForFunction(() => document.getElementById('stage').dataset.step === '3', null, { timeout: 4000 });
   await assertTypeface(page, '.hs-tap', 'Inter', '500', '32px');
   await shot('01-home');
-  // 처음부터 기다리기만 해도 3초쯤에 3번 (2026-11-20 사용자 요청)
+  // 처음부터 기다리기만 해도 영상과 입술 장면이 끝나면 3번
   await page.goto(BASE + '/');
   const t0 = Date.now();
-  await page.waitForFunction(() => document.getElementById('stage').dataset.step === '3', null, { timeout: 6000 });
-  assert.ok(Date.now() - t0 < 4500, `Tap The Screen 은 3초쯤 (${Date.now() - t0}ms)`);
+  await page.waitForFunction(() => document.getElementById('stage').dataset.step === '3', null, { timeout: 9500 });
+  assert.ok(Date.now() - t0 < 8500, `Tap The Screen 은 약 7초 후 (${Date.now() - t0}ms)`);
   await page.click('#stage');
   await page.waitForURL(at('palette.html'));
   await page.goto(BASE + '/index.html?step=4');

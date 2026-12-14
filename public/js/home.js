@@ -69,8 +69,8 @@ function applyLang(fade = false) {
 }
 applyLang();
 
-// 영상 로딩과 무관하게 첫 3초 안에 시작 안내를 보여 준다.
-const PRODUCT_MS = 1500;
+// 첫 영상의 재생 시간을 확보하고, 로딩이 지연돼도 다음 장면으로 넘어간다.
+const PRODUCT_MS = 5250;
 const LIPS_MS = 1500;
 let step = 0;
 let menuAt = 0; // 4번이 열린 시각: 3번을 누른 그 손가락이 바로 버튼을 누르지 않게
