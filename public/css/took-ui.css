@@ -31,12 +31,13 @@ body.tui { max-width: none; width: 100%; color: #fff; }
 .hs-product-still, .hs-video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; pointer-events: none; }
 .hs-video { opacity: 0; }
 .hs-video.is-playing { opacity: 1; }
+.tui-stage.hs-leaving .hs-product { opacity: 0; transition: opacity var(--hs-exit-duration) ease-in-out; }
 .tui-stage[data-step="4"] .hs-product { display: none; }
 .hs-logo, .hs-tap, .hs-menu, .hs-lang { z-index: 1; }
 .hs-logo { position: absolute; left: 144px; top: 612px; width: 612px; height: 130px; pointer-events: none;
   transform-origin: 0 0; transition: opacity 800ms ease-in-out, transform .8s cubic-bezier(.65, 0, .35, 1); }
 .hs-logo img { position: absolute; left: 0; top: 0; display: block; max-width: none; }
-.hs-logo .hs-logo-glow { left: -23px; top: -23px; transition: opacity .65s ease; }
+.hs-logo .hs-logo-glow { left: -23px; top: -23px; transition: opacity 280ms ease-out; }
 .tui-stage.hs-leaving .hs-logo-glow { opacity: 0; }
 /* 시작 문구의 글꼴과 아래 터치 표시의 위치는 Figma GP(2254:50)를 따른다. */
 .hs-tap { position: absolute; left: 0; right: 0; top: 789px; margin: 0; line-height: normal; text-align: center; color: #fff;
@@ -50,28 +51,22 @@ body.tui { max-width: none; width: 100%; color: #fff; }
 .hs-pointer-ripple .hs-pointer-dot { left: 26.4px; top: 26.4px; }
 .hs-pointer-ripple .hs-pointer-dot-glow { left: 4.4px; top: 4.4px; }
 .hs-pointer-ripple .hs-pointer-ring-glow { left: -9px; top: -9px; }
-.hs-pointer-ripple.is-active :is(.hs-pointer-dot, .hs-pointer-dot-glow) { animation: hs-pointer-dot 820ms cubic-bezier(.16, 1, .3, 1) both; }
-.hs-pointer-ripple.is-active :is(.hs-pointer-ring, .hs-pointer-ring-glow) { animation: hs-pointer-ring 1080ms cubic-bezier(.16, 1, .3, 1) both; }
+.hs-pointer-ripple.is-active :is(.hs-pointer-dot, .hs-pointer-dot-glow) { animation: hs-pointer-dot 360ms ease-out both; }
+.hs-pointer-ripple.is-active :is(.hs-pointer-ring, .hs-pointer-ring-glow) { animation: hs-pointer-ring 520ms ease-out both; }
 .tui-stage[data-step="3"] .hs-tap { visibility: visible; opacity: 1; }
 @starting-style {
   .tui-stage[data-step="3"] :is(.hs-logo, .hs-tap) { opacity: 0; }
 }
-.tui-stage:is(.hs-tap-transition, .hs-leaving) .hs-tap { opacity: 0; transition-duration: 180ms; }
+.tui-stage.hs-leaving .hs-tap { opacity: 0; transition-duration: 180ms; }
 @keyframes hs-pointer-dot {
-  0% { opacity: 0; transform: scale(.72); animation-timing-function: cubic-bezier(.33, 0, .67, 1); }
-  12% { opacity: .1; transform: scale(.84); }
-  31% { opacity: .8; transform: scale(.98); }
-  38% { opacity: 1; transform: scale(1); }
-  48% { opacity: 1; transform: scale(1); animation-timing-function: cubic-bezier(.55, .055, .675, .19); }
-  100% { opacity: 0; transform: scale(1); }
+  0% { opacity: .7; transform: scale(.8); }
+  24% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(.96); }
 }
 @keyframes hs-pointer-ring {
-  0% { opacity: 0; transform: scale(.82); animation-timing-function: cubic-bezier(.33, 0, .67, 1); }
-  10% { opacity: .08; transform: scale(.88); }
-  30% { opacity: .75; transform: scale(.98); }
-  38% { opacity: 1; transform: scale(1); }
-  44% { opacity: 1; transform: scale(1); animation-timing-function: cubic-bezier(.55, .055, .675, .19); }
-  100% { opacity: 0; transform: scale(1); }
+  0% { opacity: .45; transform: scale(.58); }
+  22% { opacity: .9; transform: scale(.84); }
+  100% { opacity: 0; transform: scale(1.22); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hs-logo, .hs-tap { transition: none; }
@@ -262,12 +257,16 @@ html[data-theme="dark"] .fc-rec-list .card { background: #5a5a5a; color: #fff; }
 .fc-rec-list .card dt { color: inherit; opacity: .6; }
 .fc-rec-list .card dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* 시작 화면에서 넘어올 때: 로고는 제자리, 나머지가 아래에서 떠오른다 */
-html.enter-fx .fc > :not(.fc-logo) { animation: fc-in .8s cubic-bezier(.2, .8, .2, 1) both; }
-html.enter-fx .fc .fc-face { animation-delay: .08s; }
-html.enter-fx .fc .fc-wheel, html.enter-fx .fc .fc-swatches { animation-delay: .16s; }
-html.enter-fx .fc .fc-sheet, html.enter-fx .fc .fc-sbtn { animation-delay: .24s; }
-@keyframes fc-in { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
+/* 카메라 위치와 조작부의 터치 영역은 고정한 채, 제목과 조작부만 짧은 시차로 드러낸다. */
+html.enter-fx .fc-camarea { animation: fc-reveal 300ms ease-out; }
+html.enter-fx .fc > :is(.fc-title, .fc-sub) { animation: fc-title-reveal 380ms cubic-bezier(.2, .8, .2, 1) backwards; }
+html.enter-fx .fc > .fc-sub { animation-delay: 40ms; }
+html.enter-fx .fc > :is(.fc-wheel, .fc-dose, .fc-swatches, .fc-tex, .fc-sheet, .fc-sbtn) {
+  animation: fc-reveal 320ms ease-out 70ms backwards;
+}
+html.enter-fx .fc > :is(.fc-sheet, .fc-sbtn) { animation-delay: 110ms; }
+@keyframes fc-reveal { from { opacity: 0; } }
+@keyframes fc-title-reveal { from { opacity: 0; translate: 0 6px; } }
 
 /* ================= 예전 기능을 이 디자인으로 (2026-11-16) ================= */
 /* 유리 알약 공통: Find Your Color 의 matte 버튼 모양 (위가 밝은 흰 테두리 + 짙은 바탕) */

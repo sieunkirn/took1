@@ -2,7 +2,7 @@
 import { store } from './common.js';
 import { t, htmlLang, langSwitch } from './i18n.js';
 import { REDUCE_MOTION as reduce } from './motion.js';
-import { fitStage } from './ui-stage.js';
+import { fitStage, toStage } from './ui-stage.js';
 import { listenNfc } from './nfc.js';
 
 document.documentElement.lang = htmlLang(); // 홈은 applyI18n 을 부르지 않아 <html lang> 을 직접 맞춘다
@@ -59,7 +59,8 @@ function applyLang(fade = false) {
 }
 applyLang();
 
-const TAP_START_DELAY = 280;
+const HANDOFF_MS = 480;
+const pointerRipple = stage.querySelector('.hs-pointer-ripple');
 let step = 0;
 let menuAt = 0; // 4번이 열린 시각: 3번을 누른 그 손가락이 바로 버튼을 누르지 않게
 let pointerRippleTimer = null;
@@ -79,32 +80,29 @@ function go(n, { instant = false } = {}) {
 function showTapRipple(x, y) {
   stage.style.setProperty('--touch-x', `${x}px`);
   stage.style.setProperty('--touch-y', `${y}px`);
-  const ripple = stage.querySelector('.hs-pointer-ripple');
-  ripple.classList.remove('is-active');
-  void ripple.offsetWidth;
-  ripple.classList.add('is-active');
+  pointerRipple.classList.remove('is-active');
+  void pointerRipple.offsetWidth;
+  pointerRipple.classList.add('is-active');
   clearTimeout(pointerRippleTimer);
-  pointerRippleTimer = setTimeout(() => ripple.classList.remove('is-active'), reduce ? 160 : 1200);
+  pointerRippleTimer = setTimeout(() => pointerRipple.classList.remove('is-active'), reduce ? 160 : 560);
 }
-function beginTapTransition() {
+function beginTapTransition({ x = 450, y = 720 } = {}) {
   if (leaving) return;
-  const ripple = stage.querySelector('.hs-pointer-ripple');
-  if (!ripple.classList.contains('is-active')) showTapRipple(450, 720);
+  if (!pointerRipple.classList.contains('is-active')) showTapRipple(x, y);
   leaving = true;
-  stage.classList.add('hs-tap-transition');
-  setTimeout(() => start('scan'), reduce ? 120 : TAP_START_DELAY);
+  start('scan');
 }
-stage.addEventListener('pointerup', () => {
-  if (step === 3) beginTapTransition();
+stage.addEventListener('pointerup', (e) => {
+  if (step === 3) beginTapTransition(toStage(stage, e));
 });
 stage.addEventListener('pointerdown', (e) => {
   if (e.target.closest('.hs-menu, .hs-langs')) return;
   if (step !== 3 || leaving) return;
-  const bounds = stage.getBoundingClientRect();
-  showTapRipple((e.clientX - bounds.left) * 900 / bounds.width, (e.clientY - bounds.top) * 1440 / bounds.height);
+  const { x, y } = toStage(stage, e);
+  showTapRipple(x, y);
 });
 stage.addEventListener('pointercancel', () => {
-  if (step === 3 && !leaving) stage.querySelector('.hs-pointer-ripple').classList.remove('is-active');
+  if (step === 3 && !leaving) pointerRipple.classList.remove('is-active');
 });
 document.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && step === 3 && !e.target.closest?.('.hs-langs')) {
@@ -179,24 +177,23 @@ function start(where) {
   if (where === 'nfc') { try { sessionStorage.setItem('took.nfcWait', '1'); } catch { /* 저장 불가 환경 */ } }
   store.remove('navCurrent.palette.html');
   try { sessionStorage.setItem('took.enterFx', '1'); } catch { /* 저장 불가 환경: 팔레트는 그냥 열린다 */ }
-  if (reduce) { location.href = 'palette.html'; return; }
-  stage.classList.add('hs-leaving');
   const logo = stage.querySelector('.hs-logo');
+  if (reduce || !logo.animate) { location.href = 'palette.html'; return; }
   // 현재 보이는 자리에서 출발해 팔레트 로고에 맞춘다 (transform-origin 0 0).
   const cs = getComputedStyle(logo);
   const dx = SMALL_LOGO.left - parseFloat(cs.left);
   const dy = SMALL_LOGO.top - parseFloat(cs.top);
-  const from = cs.transform; // 지금 보이는 자리 그대로
-  logo.style.transition = 'none';
-  logo.animate([
-    { transform: from === 'none' ? 'translate(0px, 0px)' : from },
-    { transform: `translate(${dx}px, ${dy}px) scale(${SMALL_LOGO.k})` },
-  ], { duration: 650, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
-  setTimeout(() => {
+  const motion = logo.animate([
+    { transform: cs.transform, opacity: cs.opacity },
+    { transform: `translate(${dx}px, ${dy}px) scale(${SMALL_LOGO.k})`, opacity: 1 },
+  ], { duration: HANDOFF_MS, easing: 'cubic-bezier(.3, .15, .2, 1)', fill: 'forwards' });
+  stage.style.setProperty('--hs-exit-duration', `${HANDOFF_MS}ms`);
+  stage.classList.add('hs-leaving');
+  motion.finished.catch(() => {}).then(() => {
     // 키오스크 틀(kiosk.html) 안이면 페이지가 바뀌는 동안 틀이 같은 자리에 로고를 붙잡아 둔다 (팔레트가 그려지기 전 검은 깜빡임 막기)
     try { if (window.parent !== window) window.parent.tookHold?.(true); } catch { /* 틀 밖 */ }
     location.href = 'palette.html';
-  }, 700);
+  });
 }
 
 try { sessionStorage.removeItem('took.homeFx'); } catch { /* 저장 불가 환경 */ }
