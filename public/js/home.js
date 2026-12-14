@@ -1,4 +1,4 @@
-// 900×1440 시작 화면. 제품 영상 → 입술 → 시작 안내(터치하면 거울), ?step=4 는 버튼 화면.
+// 900×1440 시작 화면. 무음 영상 → 시작 안내(터치하면 거울), ?step=4 는 버튼 화면.
 import { store } from './common.js';
 import { t, htmlLang, langSwitch } from './i18n.js';
 import { REDUCE_MOTION as reduce } from './motion.js';
@@ -11,15 +11,8 @@ try { sessionStorage.removeItem('took.homeSkipIntro'); } catch { /* 저장 불�
 const stage = document.getElementById('stage');
 fitStage(stage);
 stage.innerHTML = `<div class="hs-product" aria-hidden="true">
-    <img class="hs-product-still" src="images/home-intro/product.png" alt="">
+    <img class="hs-product-still" src="images/home-intro/poster.jpg" alt="">
     <video class="hs-video hs-product-video" src="videos/home-intro.mp4" muted playsinline preload="none" tabindex="-1"></video>
-  </div>
-  <div class="hs-lips" aria-hidden="true">
-    <div class="hs-lips-shot">
-      <img class="hs-lips-red" src="images/home-intro/lips-red.png" alt="">
-      <img class="hs-lips-dark" src="images/home-intro/lips-dark.png" alt="">
-      <video class="hs-video hs-lips-video" src="videos/home-lips.mp4" muted playsinline loop preload="none" tabindex="-1"></video>
-    </div>
   </div>
   <div class="hs-dim" aria-hidden="true"></div>
   <div class="hs-logo" role="img" aria-label="TOOK">
@@ -27,11 +20,11 @@ stage.innerHTML = `<div class="hs-product" aria-hidden="true">
     <img class="hs-logo-glow" src="images/figma-home/took-logo-glow.svg" alt="">
   </div>
   <p class="hs-tap" aria-hidden="true">${t('home.tap')}</p>
-  <div class="hs-touch-art" aria-hidden="true">
-    <img class="hs-touch-dot" src="images/figma-home/touch-dot.svg" alt="">
-    <img class="hs-touch-ring" src="images/figma-home/touch-ring.svg" alt="">
-    <img class="hs-touch-dot-glow" src="images/figma-home/touch-dot-glow.svg" alt="">
-    <img class="hs-touch-ring-glow" src="images/figma-home/touch-ring-glow.svg" alt="">
+  <div class="hs-pointer-ripple" aria-hidden="true">
+    <img class="hs-pointer-dot" src="images/figma-home/touch-dot.svg" alt="">
+    <img class="hs-pointer-ring" src="images/figma-home/touch-ring.svg" alt="">
+    <img class="hs-pointer-dot-glow" src="images/figma-home/touch-dot-glow.svg" alt="">
+    <img class="hs-pointer-ring-glow" src="images/figma-home/touch-ring-glow.svg" alt="">
   </div>
   <nav class="hs-menu">
     <button type="button" class="hs-mb hs-mb-mirror" data-go="scan"><i class="hs-mb-glow" aria-hidden="true"></i><i class="hs-mb-track" aria-hidden="true"></i><i class="hs-mb-knob" aria-hidden="true"></i><img src="images/home-menu/ico-scan.svg" width="36.0482" height="34.8636" alt="" draggable="false"></button>
@@ -44,11 +37,11 @@ const langs = langSwitch('hs-langs', { onChange: () => applyLang(true) });
 for (const ev of ['pointerdown', 'pointerup']) langs.addEventListener(ev, (e) => e.stopPropagation());
 stage.append(langs);
 const productVideo = stage.querySelector('.hs-product-video');
-const lipsVideo = stage.querySelector('.hs-lips-video');
-for (const video of [productVideo, lipsVideo]) {
-  video.addEventListener('playing', () => video.classList.add('is-playing'));
-  video.addEventListener('error', () => video.classList.remove('is-playing'));
-}
+productVideo.addEventListener('playing', () => productVideo.classList.add('is-playing'));
+productVideo.addEventListener('error', () => productVideo.classList.remove('is-playing'));
+productVideo.addEventListener('ended', () => {
+  if (step === 1 && !leaving) go(3);
+});
 const menu = stage.querySelector('.hs-menu');
 // 지금 언어로 글자 맞추기. fade = 언어를 바꿨을 때: 'Tap The Screen' 문구가 살짝 사라졌다가 새 글자로 나타난다
 const tapText = stage.querySelector('.hs-tap');
@@ -71,43 +64,76 @@ applyLang();
 
 // 첫 영상의 재생 시간을 확보하고, 로딩이 지연돼도 다음 장면으로 넘어간다.
 const PRODUCT_MS = 5250;
-const LIPS_MS = 1500;
+const TAP_START_DELAY = 280;
 let step = 0;
 let menuAt = 0; // 4번이 열린 시각: 3번을 누른 그 손가락이 바로 버튼을 누르지 않게
 let autoTimer = null;
+let pointerRippleTimer = null;
 function go(n, { instant = false } = {}) {
   clearTimeout(autoTimer);
   step = n;
   stage.classList.toggle('hs-instant', instant || reduce);
   stage.dataset.step = String(n);
+  if (!instant && !reduce) {
+    stage.classList.remove('hs-entering');
+    void stage.offsetWidth;
+    stage.classList.add('hs-entering');
+    setTimeout(() => stage.classList.remove('hs-entering'), 1400);
+  } else {
+    stage.classList.remove('hs-entering');
+  }
   if (instant || reduce) requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('hs-instant')));
-  if (!reduce) {
-    if (n === 1) {
-      lipsVideo.pause();
-      lipsVideo.preload = 'auto';
-      productVideo.currentTime = 0;
-      productVideo.play().catch(() => {}); // 재생이 막혀도 같은 구도의 원본 이미지가 보인다
-    } else if (n === 2 || n === 3) {
-      lipsVideo.play().catch(() => {});
-    } else {
-      productVideo.pause();
-      lipsVideo.pause();
-    }
+  if (n === 1 && !reduce) {
+    productVideo.currentTime = 0;
+    productVideo.play().catch(() => {}); // 재생할 수 없으면 첨부 영상의 정지 화면을 표시한다.
+  } else {
+    productVideo.pause();
   }
   if (n === 1) {
-    autoTimer = setTimeout(() => go(2), PRODUCT_MS);
+    autoTimer = setTimeout(() => go(3), PRODUCT_MS);
   }
-  if (n === 2) autoTimer = setTimeout(() => go(3), LIPS_MS);
   if (n === 4) menuAt = performance.now();
 }
-// 1·2번 화면은 아무 곳이나 누르면 다음으로, 3번("Tap The Screen")은 누르면 바로 거울로 (2026-11-24 사용자 요청. 손을 뗄 때 한 번만).
+// 화면을 터치하면 어느 시작 장면에서든 원형 애니메이션 뒤 거울로 넘어간다.
+// 키보드 입력은 영상에서 시작 안내로 넘어가고, 다시 누르면 거울을 연다.
 // 예전(2026-11-21)엔 4번 버튼 화면(거울·NFC)으로 갔다. 4번 화면 코드는 남겨 둠 (?step=4 로만 보인다)
 function next() {
   if (leaving) return;
-  if (step === 1 || step === 2) go(step + 1);
-  else if (step === 3) { leaving = true; clearTimeout(autoTimer); start('scan'); }
+  if (step === 1) go(3);
+  else if (step === 3) beginTapTransition();
 }
-stage.addEventListener('pointerup', next);
+function showTapRipple(x, y) {
+  stage.style.setProperty('--touch-x', `${x}px`);
+  stage.style.setProperty('--touch-y', `${y}px`);
+  const ripple = stage.querySelector('.hs-pointer-ripple');
+  ripple.classList.remove('is-active');
+  void ripple.offsetWidth;
+  ripple.classList.add('is-active');
+  clearTimeout(pointerRippleTimer);
+  pointerRippleTimer = setTimeout(() => ripple.classList.remove('is-active'), reduce ? 160 : 1200);
+}
+function beginTapTransition() {
+  if (leaving) return;
+  const ripple = stage.querySelector('.hs-pointer-ripple');
+  if (!ripple.classList.contains('is-active')) showTapRipple(450, 720);
+  leaving = true;
+  clearTimeout(autoTimer);
+  stage.classList.add('hs-tap-transition');
+  setTimeout(() => start('scan'), reduce ? 120 : TAP_START_DELAY);
+}
+stage.addEventListener('pointerup', () => {
+  if (step >= 1 && step <= 3) beginTapTransition();
+  else next();
+});
+stage.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.hs-menu, .hs-langs')) return;
+  if (step < 1 || step > 3 || leaving) return;
+  const bounds = stage.getBoundingClientRect();
+  showTapRipple((e.clientX - bounds.left) * 900 / bounds.width, (e.clientY - bounds.top) * 1440 / bounds.height);
+});
+stage.addEventListener('pointercancel', () => {
+  if (step >= 1 && step <= 3 && !leaving) stage.querySelector('.hs-pointer-ripple').classList.remove('is-active');
+});
 document.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && step < 4) { e.preventDefault(); next(); }
 });
@@ -205,6 +231,7 @@ try {
   arrive = !!sessionStorage.getItem('took.homeFx');
   sessionStorage.removeItem('took.homeFx');
 } catch { /* 저장 불가 환경 */ }
-const want = Number(new URLSearchParams(location.search).get('step')); // 화면 확인용 ?step=1|2|3|4
-go(want >= 1 && want <= 4 ? want : arrive ? 3 : 1, { instant: true });
+const requestedStep = Number(new URLSearchParams(location.search).get('step'));
+const want = requestedStep === 2 ? 3 : requestedStep;
+go(want >= 1 && want <= 4 ? want : arrive || reduce ? 3 : 1);
 window.tookHome = { go };

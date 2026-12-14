@@ -25,32 +25,21 @@ body.tui { max-width: none; width: 100%; color: #fff; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ================= 홈 1~4번 ================= */
-/* Figma GP 시작 화면. 제품 영상과 두 입술 클로즈업 위에 로고와 시작 안내를 얹는다. */
+/* 시작 영상 위에 로고와 시작 안내를 얹는다. */
 .tui-home .tui-stage { cursor: pointer; }
-.hs-product, .hs-lips, .hs-lips-shot, .hs-dim { position: absolute; inset: 0; pointer-events: none; }
+.hs-product, .hs-dim { position: absolute; inset: 0; pointer-events: none; }
 .hs-product { left: 5.7px; right: -5.7px; filter: blur(3px); }
-.hs-product-still, .hs-video, .hs-lips-shot img { position: absolute; left: 0; width: 100%; max-width: none; }
-.hs-product-still { top: -5.53%; height: 111.05%; }
-.hs-video { top: 0; height: 100%; object-fit: cover; opacity: 0; }
+.hs-product-still, .hs-video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.hs-video { opacity: 0; }
 .hs-video.is-playing { opacity: 1; }
-.hs-lips { background: #000; opacity: 0; transition: opacity .46s ease-in-out; }
-.hs-lips-shot { top: -6.21px; bottom: 6.21px; overflow: hidden; }
-.hs-lips-red { top: -5.53%; height: 111.05%; }
-.hs-lips-dark { top: 0; height: 100%; object-fit: cover; opacity: 0; transition: opacity .85s ease-in-out; }
-.hs-lips-shot::after {
-  content: ""; position: absolute; inset: 0; backdrop-filter: blur(25px);
-  mask-image: linear-gradient(#000 7%, rgba(0, 0, 0, .83) 29%, transparent 57%);
-}
-.tui-stage:is([data-step="2"], [data-step="3"]) .hs-lips { opacity: 1; }
-.tui-stage[data-step="3"] .hs-lips-shot { left: -1.94px; right: -1.944px; bottom: 0; }
-.tui-stage[data-step="3"] .hs-lips-dark { opacity: 1; object-fit: fill; object-position: bottom; }
-.hs-lips-video { transition: filter .85s ease-in-out; filter: brightness(1) saturate(1); }
-.tui-stage[data-step="3"] .hs-lips-video { filter: brightness(.86) saturate(.76); }
+.hs-entering[data-step="1"] .hs-logo { animation: hs-logo-arrive 900ms cubic-bezier(.16, 1, .3, 1) both; }
+.hs-entering[data-step="1"] .hs-product-still { animation: hs-product-drift 1500ms cubic-bezier(.16, 1, .3, 1) both; }
+.hs-entering[data-step="3"] .hs-logo { animation: hs-logo-settle 700ms cubic-bezier(.16, 1, .3, 1) both; }
+.hs-entering[data-step="3"] .hs-tap { animation: hs-tap-arrive 600ms cubic-bezier(.16, 1, .3, 1) 120ms both; }
 .hs-dim { background: rgba(0, 0, 0, .58); transition: background .46s ease-in-out; }
 .tui-stage[data-step="1"] .hs-dim { background: rgba(0, 0, 0, .63); }
-.tui-stage[data-step="3"] .hs-dim { background: transparent; }
 .tui-stage[data-step="4"] .hs-dim { background: #000; } /* 4번 버튼 화면은 Figma GP 처럼 검정 바탕 (영상을 덮는다) */
-.hs-logo, .hs-tap, .hs-touch-art, .hs-menu, .hs-lang { z-index: 1; }
+.hs-logo, .hs-tap, .hs-menu, .hs-lang { z-index: 1; }
 .hs-logo { position: absolute; left: 144px; top: 634.8px; width: 612px; height: 130px; pointer-events: none;
   transform-origin: 0 0; transition: transform .8s cubic-bezier(.65, 0, .35, 1); }
 .hs-logo img { position: absolute; left: 0; top: 0; display: block; max-width: none; }
@@ -60,30 +49,52 @@ body.tui { max-width: none; width: 100%; color: #fff; }
 .hs-tap { position: absolute; left: 0; right: 0; top: 811.14px; margin: 0; line-height: normal; text-align: center; color: #fff;
   font-family: Inter, "Pretendard Variable", Pretendard, system-ui, sans-serif; font-size: 32px; font-weight: 500; letter-spacing: normal; text-shadow: 0 0 2px #fff;
   white-space: nowrap; pointer-events: none; visibility: hidden; }
-.hs-touch-art { position: absolute; left: 391.41px; top: 1085.69px; width: 117.181px; height: 117.181px; pointer-events: none; visibility: hidden; }
-.hs-touch-art img { position: absolute; display: block; max-width: none; }
-.hs-touch-ring { left: 0; top: 0; }
-.hs-touch-dot { left: 26.4px; top: 26.4px; }
-.hs-touch-ring-glow { left: -9px; top: -9px; }
-.hs-touch-dot-glow { left: 4.4px; top: 4.4px; }
-.hs-touch-art::after {
-  content: ""; position: absolute; inset: 0; opacity: 0;
-  background: url("../images/figma-home/touch-ring.svg") center no-repeat;
+.hs-pointer-ripple { position: absolute; left: var(--touch-x, 450px); top: var(--touch-y, 720px); width: 117.181px; height: 117.181px;
+  z-index: 4; pointer-events: none; visibility: hidden; transform: translate(-50%, -50%); }
+.hs-pointer-ripple.is-active { visibility: visible; }
+.hs-pointer-ripple img { position: absolute; left: 0; top: 0; display: block; max-width: none; }
+.hs-pointer-ripple .hs-pointer-dot { left: 26.4px; top: 26.4px; }
+.hs-pointer-ripple .hs-pointer-dot-glow { left: 4.4px; top: 4.4px; }
+.hs-pointer-ripple .hs-pointer-ring-glow { left: -9px; top: -9px; }
+.hs-pointer-ripple.is-active :is(.hs-pointer-dot, .hs-pointer-dot-glow) { animation: hs-pointer-dot 820ms cubic-bezier(.16, 1, .3, 1) both; }
+.hs-pointer-ripple.is-active :is(.hs-pointer-ring, .hs-pointer-ring-glow) { animation: hs-pointer-ring 1080ms cubic-bezier(.16, 1, .3, 1) both; }
+.tui-stage[data-step="3"] .hs-tap { visibility: visible; }
+.tui-stage.hs-tap-transition .hs-tap { opacity: 0; transition: opacity 180ms ease; }
+.tui-stage.hs-leaving .hs-tap { opacity: 0; transition: opacity .35s ease; }
+@keyframes hs-logo-arrive {
+  0% { opacity: 0; transform: translateY(24px) scale(.96); filter: blur(8px); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
 }
-.tui-stage[data-step="3"] :is(.hs-tap, .hs-touch-art) { visibility: visible; }
-.tui-stage.hs-leaving :is(.hs-tap, .hs-touch-art) { opacity: 0; transition: opacity .35s ease; }
-@media (prefers-reduced-motion: no-preference) {
-  .tui-stage[data-step="3"]:not(.hs-leaving) .hs-touch-art { animation: hs-touch-press 3s ease-in-out infinite; }
-  .tui-stage[data-step="3"]:not(.hs-leaving) .hs-touch-art::after { animation: hs-touch-ripple 3s cubic-bezier(.2, .7, .35, 1) infinite; }
+@keyframes hs-logo-settle {
+  0% { opacity: .35; transform: translateY(18px) scale(.985); }
+  100% { opacity: 1; transform: none; }
 }
-@keyframes hs-touch-press {
-  0%, 9%, 100% { scale: 1; }
-  4% { scale: .96; }
+@keyframes hs-product-drift {
+  0% { transform: scale(1.045); }
+  100% { transform: scale(1); }
 }
-@keyframes hs-touch-ripple {
-  0%, 7% { opacity: 0; scale: 1; }
-  9% { opacity: .58; scale: 1; }
-  29%, 100% { opacity: 0; scale: 1.25; }
+@keyframes hs-tap-arrive {
+  0% { opacity: 0; transform: translateY(18px); filter: blur(5px); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes hs-pointer-dot {
+  0% { opacity: 0; transform: scale(.72); animation-timing-function: cubic-bezier(.33, 0, .67, 1); }
+  12% { opacity: .1; transform: scale(.84); }
+  31% { opacity: .8; transform: scale(.98); }
+  38% { opacity: 1; transform: scale(1); }
+  48% { opacity: 1; transform: scale(1); animation-timing-function: cubic-bezier(.55, .055, .675, .19); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes hs-pointer-ring {
+  0% { opacity: 0; transform: scale(.82); animation-timing-function: cubic-bezier(.33, 0, .67, 1); }
+  10% { opacity: .08; transform: scale(.88); }
+  30% { opacity: .75; transform: scale(.98); }
+  38% { opacity: 1; transform: scale(1); }
+  44% { opacity: 1; transform: scale(1); animation-timing-function: cubic-bezier(.55, .055, .675, .19); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-pointer-ripple.is-active img { animation: none !important; opacity: 1; }
 }
 /* 4번 메뉴의 로고는 y 380.77에 들어간다. */
 .tui-stage[data-step="4"] .hs-logo { transform: translateY(-254.03px); }

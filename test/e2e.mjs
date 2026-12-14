@@ -164,20 +164,47 @@ await step('스크롤바: 표시만 숨기고 스크롤 동작은 유지', async
 });
 
 // 홈·팔레트는 2026-11-16 TOOK_prototype 디자인(컬러)으로 바뀌어 무채색 검사를 하지 않는다
-// 1 제품 장면 → 2 입술 장면 → 3 'Tap The Screen'(처음부터 약 7초) → 누르면 바로 거울 (2026-11-24). 4번 버튼 화면은 ?step=4 로만 보인다
-await step('홈: 제품 장면 → 입술 장면 → 약 7초 후 Tap The Screen → 누르면 바로 거울, ?step=4 버튼 2개 → 거울·NFC', async () => {
+// 1 시작 영상 → 3 'Tap The Screen'. 4번 버튼 화면은 ?step=4 로만 보인다.
+await step('홈: 무음 영상 → Tap The Screen → 누르면 바로 거울, ?step=4 버튼 2개 → 거울·NFC', async () => {
   await page.goto(BASE + '/');
   assert.equal(await page.getAttribute('#stage', 'data-step'), '1');
-  await page.click('#stage');
-  assert.equal(await page.getAttribute('#stage', 'data-step'), '2');
-  await page.waitForFunction(() => document.getElementById('stage').dataset.step === '3', null, { timeout: 4000 });
+  assert.equal(await page.locator('.hs-pointer-ripple').evaluate((el) => getComputedStyle(el).visibility), 'hidden', '첫 장면에는 터치 원이 보이지 않음');
+  const home = page.locator('#stage');
+  let bounds = await home.boundingBox();
+  await page.mouse.move(bounds.x + bounds.width * 0.25, bounds.y + bounds.height * 0.4);
+  await page.mouse.down();
+  assert.equal(await home.locator('.hs-pointer-ripple').evaluate((el) => getComputedStyle(el).visibility), 'visible', '안내 문구 전 터치에도 원이 나타남');
+  await page.mouse.up();
+  await page.waitForURL(at('palette.html'));
+
+  await page.goto(BASE + '/index.html?step=3');
+  assert.equal(await page.getAttribute('#stage', 'data-step'), '3');
   await assertTypeface(page, '.hs-tap', 'Inter', '500', '32px');
+  assert.equal(await home.locator('.hs-pointer-ripple').evaluate((el) => getComputedStyle(el).visibility), 'hidden', '탭 안내 중에는 터치 원이 보이지 않음');
   await shot('01-home');
-  // 처음부터 기다리기만 해도 영상과 입술 장면이 끝나면 3번
+  bounds = await home.boundingBox();
+  await page.mouse.move(bounds.x + bounds.width * 0.25, bounds.y + bounds.height * 0.4);
+  await page.mouse.down();
+  const touch = await home.evaluate((el) => ({
+    x: Number.parseFloat(el.style.getPropertyValue('--touch-x')),
+    y: Number.parseFloat(el.style.getPropertyValue('--touch-y')),
+    active: el.querySelector('.hs-pointer-ripple').classList.contains('is-active'),
+    visible: getComputedStyle(el.querySelector('.hs-pointer-ripple')).visibility,
+  }));
+  assert.ok(Math.abs(touch.x - 225) < 1, `터치 링 X 좌표: ${touch.x}`);
+  assert.ok(Math.abs(touch.y - 576) < 1, `터치 링 Y 좌표: ${touch.y}`);
+  assert.equal(touch.active, true, '터치 링 표시');
+  assert.equal(touch.visible, 'visible', '터치 후 원 표시');
+  await page.mouse.up();
+  await page.waitForURL(at('palette.html'));
+  // 무음 영상 한 편이 끝나면 시작 안내가 바로 열린다.
   await page.goto(BASE + '/');
   const t0 = Date.now();
-  await page.waitForFunction(() => document.getElementById('stage').dataset.step === '3', null, { timeout: 9500 });
-  assert.ok(Date.now() - t0 < 8500, `Tap The Screen 은 약 7초 후 (${Date.now() - t0}ms)`);
+  const introVideos = page.locator('#stage video');
+  assert.equal(await introVideos.count(), 1);
+  assert.equal(await introVideos.evaluate((video) => video.muted), true);
+  await page.waitForFunction(() => document.getElementById('stage').dataset.step === '3', null, { timeout: 7000 });
+  assert.ok(Date.now() - t0 >= 4750, `시작 영상 재생 시간 (${Date.now() - t0}ms)`);
   await page.click('#stage');
   await page.waitForURL(at('palette.html'));
   await page.goto(BASE + '/index.html?step=4');
