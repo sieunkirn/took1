@@ -197,7 +197,7 @@ await step('홈: 무음 영상 반복 재생과 터치 효과, ?step=4 버튼 2�
   assert.equal(touch.visible, 'visible', '터치 후 원 표시');
   await page.mouse.up();
   await page.waitForURL(at('palette.html'));
-  // 영상은 여백까지 채우고 로고와 문구가 표시된 상태에서 계속 반복된다.
+  // 영상은 900×1440 무대를 채우고 로고와 문구가 표시된 상태에서 계속 반복된다.
   await page.goto(BASE + '/');
   const introVideos = page.locator('#stage video');
   assert.equal(await introVideos.count(), 1);
@@ -209,8 +209,11 @@ await step('홈: 무음 영상 반복 재생과 터치 효과, ?step=4 버튼 2�
   })), { loop: true, muted: true, fit: 'cover', filter: 'none' });
   assert.equal(await home.locator('.hs-dim').count(), 0);
   const introBounds = await introVideos.boundingBox();
-  assert.ok(Math.abs(introBounds.width - page.viewportSize().width) < 1);
-  assert.ok(Math.abs(introBounds.height - page.viewportSize().height) < 1);
+  const stageBounds = await home.boundingBox();
+  for (const edge of ['x', 'y', 'width', 'height']) {
+    assert.ok(Math.abs(introBounds[edge] - stageBounds[edge]) < 1);
+  }
+  assert.ok(Math.abs(introBounds.width / introBounds.height - 900 / 1440) < 0.001);
   await page.waitForFunction(() => document.querySelector('#stage video').currentTime > 3);
   assert.deepEqual(await home.locator('.hs-logo, .hs-tap').evaluateAll(
     (elements) => elements.map((element) => getComputedStyle(element).opacity),

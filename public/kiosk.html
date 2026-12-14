@@ -10,13 +10,12 @@
 <script src="js/touch-calib.js"></script>
 <script src="js/fullscreen-keep.js"></script><!-- 전체화면 고정: 빠져도 다음 터치에서 다시 -->
 <style>
-  /* 시작 영상은 브라우저 전체를 사용한다. 거울과 기타 화면의 무대는 가운데에 5:8 비율로 맞춘다. */
+  /* 900×1440 무대를 화면 가운데에 5:8 비율로 맞춘다. */
   html, body { height: 100%; margin: 0; overflow: hidden; background: var(--paper); }
   /* 900×1440 앱 화면 바깥 여백: 앱 바탕(검정)과 구분되는 밝은 회색 (2026-11-16 요청). 앱 화면 자체는 검정 */
   html:has(body.tab-lock), body.tab-lock { background: #d4d4d4; }
   body.tab-lock { max-width: none; width: 100%; }
   #kiosk-frame { position: fixed; display: block; border: 0; transform-origin: 50% 50%; background: #000; }
-  #kiosk-frame.is-home { inset: 0; width: 100%; height: 100%; }
   /* 홈 → 팔레트 깜빡임 막기 (2026-11-17): iframe 안에서 페이지를 옮기면 홈이 사라진 뒤 팔레트가 처음 그려지기 전까지
      iframe 이 비어(검정) 날아온 로고까지 한 번 꺼진다. 그동안 이 틀이 거울의 로고를 같은 자리에 그려 둔다 */
   #kiosk-hold { position: fixed; pointer-events: none; transform-origin: 50% 50%; z-index: 1; }
@@ -37,9 +36,7 @@
     // 화면 속은 늘 900×1440 으로 그리고 통째로 줄이거나 키운다 (2026-11-15 QA: 기기마다 레이아웃 폭이 달라져
     // 작은 화면에서 메뉴가 두 줄이 되던 문제). 가운데를 축으로 scale 한다
     // 로고 붙잡기 층(kiosk-hold)도 iframe 과 똑같은 자리·크기·배율로 둔다
-    const home = frame.classList.contains('is-home');
-    if (home) frame.removeAttribute('style');
-    for (const el of home ? [hold] : [frame, hold]) {
+    for (const el of [frame, hold]) {
       el.style.width = BASE[0] + 'px';
       el.style.height = BASE[1] + 'px';
       el.style.left = (W - BASE[0]) / 2 + 'px';
@@ -57,13 +54,6 @@
     if (!hold.hidden) holdTimer = setTimeout(() => { hold.hidden = true; }, 4000);
   };
   frame.addEventListener('load', () => {
-    try {
-      const home = frame.contentWindow.location.pathname.endsWith('/index.html');
-      if (home !== frame.classList.contains('is-home')) {
-        frame.classList.toggle('is-home', home);
-        fit();
-      }
-    } catch { /* 다른 출처 */ }
     if (hold.hidden) return;
     const w = frame.contentWindow;
     w.requestAnimationFrame(() => w.requestAnimationFrame(() => window.tookHold(false)));
@@ -82,6 +72,7 @@
   });
   addEventListener('resize', fit);
   document.addEventListener('fullscreenchange', fit);
+  fit();
   // 새로고침(F5)하면 상태를 비우고 시작 화면부터 (preview.html 과 같은 규칙. 돌린 방향은 남긴다)
   const reloaded = performance.getEntriesByType?.('navigation')?.[0]?.type === 'reload';
   if (reloaded) {
@@ -91,10 +82,7 @@
   // 미리보기에서 왔으면 그 화면부터 (?page=palette.html). 이 사이트 안의 .html 만 연다
   const start = new URLSearchParams(location.search).get('page');
   const startOk = start && /^[\w-]+\.html(\?[^#]*)?$/.test(start) && !/^(kiosk|preview)\.html/.test(start);
-  const page = reloaded || !startOk ? 'index.html' : start;
-  frame.classList.toggle('is-home', page.split('?')[0] === 'index.html');
-  fit();
-  frame.src = page;
+  frame.src = reloaded || !startOk ? 'index.html' : start;
 </script>
 </body>
 </html>

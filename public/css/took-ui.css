@@ -25,11 +25,9 @@ body.tui { max-width: none; width: 100%; color: #fff; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ================= 홈 1~4번 ================= */
-/* 시작 영상은 브라우저 전체를 채우고 로고와 문구는 900×1440 무대 좌표를 따른다. */
+/* 시작 영상은 900×1440 무대를 채운다. */
 .tui-home .tui-stage { cursor: pointer; }
-.tui-home .tui-stage[data-step="3"] { overflow: visible; contain: layout; }
-.hs-product { position: absolute; left: 50%; top: 50%;
-  width: calc(100vw / var(--k, 1)); height: calc(100vh / var(--k, 1)); transform: translate(-50%, -50%); }
+.hs-product { position: absolute; inset: 0; pointer-events: none; }
 .hs-product-still, .hs-video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; pointer-events: none; }
 .hs-video { opacity: 0; }
 .hs-video.is-playing { opacity: 1; }
