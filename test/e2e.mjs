@@ -164,8 +164,8 @@ await step('스크롤바: 표시만 숨기고 스크롤 동작은 유지', async
 });
 
 // 홈·팔레트는 2026-11-16 TOOK_prototype 디자인(컬러)으로 바뀌어 무채색 검사를 하지 않는다
-// 1 시작 영상 → 3 'Tap The Screen'. 4번 버튼 화면은 ?step=4 로만 보인다.
-await step('홈: 무음 영상 → Tap The Screen → 누르면 바로 거울, ?step=4 버튼 2개 → 거울·NFC', async () => {
+// 시작 영상은 안내가 표시된 뒤에도 반복된다. 4번 버튼 화면은 ?step=4 로만 보인다.
+await step('홈: 무음 영상 반복 재생과 터치 효과, ?step=4 버튼 2개 → 거울·NFC', async () => {
   await page.goto(BASE + '/');
   assert.equal(await page.getAttribute('#stage', 'data-step'), '1');
   assert.equal(await page.locator('.hs-pointer-ripple').evaluate((el) => getComputedStyle(el).visibility), 'hidden', '첫 장면에는 터치 원이 보이지 않음');
@@ -197,14 +197,23 @@ await step('홈: 무음 영상 → Tap The Screen → 누르면 바로 거울, ?
   assert.equal(touch.visible, 'visible', '터치 후 원 표시');
   await page.mouse.up();
   await page.waitForURL(at('palette.html'));
-  // 무음 영상 한 편이 끝나면 시작 안내가 바로 열린다.
+  // 영상은 원본 프레임 전체가 보이고 시작 안내가 열린 뒤에도 재생된다.
   await page.goto(BASE + '/');
-  const t0 = Date.now();
   const introVideos = page.locator('#stage video');
   assert.equal(await introVideos.count(), 1);
-  assert.equal(await introVideos.evaluate((video) => video.muted), true);
+  assert.deepEqual(await introVideos.evaluate((video) => ({
+    loop: video.loop,
+    muted: video.muted,
+    fit: getComputedStyle(video).objectFit,
+    filter: getComputedStyle(video.parentElement).filter,
+  })), { loop: true, muted: true, fit: 'contain', filter: 'none' });
+  assert.equal(await home.locator('.hs-dim').count(), 0);
+  await page.waitForFunction(() => document.querySelector('#stage video').currentTime > 3);
   await page.waitForFunction(() => document.getElementById('stage').dataset.step === '3', null, { timeout: 7000 });
-  assert.ok(Date.now() - t0 >= 4750, `시작 영상 재생 시간 (${Date.now() - t0}ms)`);
+  await page.waitForFunction(() => {
+    const video = document.querySelector('#stage video');
+    return !video.paused && video.currentTime > 0 && video.currentTime < 2;
+  }, null, { timeout: 7000 });
   await page.click('#stage');
   await page.waitForURL(at('palette.html'));
   await page.goto(BASE + '/index.html?step=4');

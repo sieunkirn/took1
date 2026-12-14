@@ -1,4 +1,4 @@
-// 900×1440 시작 화면. 무음 영상 → 시작 안내(터치하면 거울), ?step=4 는 버튼 화면.
+// 900×1440 시작 화면. 무음 영상이 반복되고 터치하면 거울이 열린다.
 import { store } from './common.js';
 import { t, htmlLang, langSwitch } from './i18n.js';
 import { REDUCE_MOTION as reduce } from './motion.js';
@@ -12,9 +12,8 @@ const stage = document.getElementById('stage');
 fitStage(stage);
 stage.innerHTML = `<div class="hs-product" aria-hidden="true">
     <img class="hs-product-still" src="images/home-intro/poster.jpg" alt="">
-    <video class="hs-video hs-product-video" src="videos/home-intro.mp4" muted playsinline preload="none" tabindex="-1"></video>
+    <video class="hs-video hs-product-video" src="videos/home-intro.mp4" muted playsinline loop preload="none" tabindex="-1"></video>
   </div>
-  <div class="hs-dim" aria-hidden="true"></div>
   <div class="hs-logo" role="img" aria-label="TOOK">
     <img src="images/figma-home/took-logo.svg" alt="">
     <img class="hs-logo-glow" src="images/figma-home/took-logo-glow.svg" alt="">
@@ -39,9 +38,6 @@ stage.append(langs);
 const productVideo = stage.querySelector('.hs-product-video');
 productVideo.addEventListener('playing', () => productVideo.classList.add('is-playing'));
 productVideo.addEventListener('error', () => productVideo.classList.remove('is-playing'));
-productVideo.addEventListener('ended', () => {
-  if (step === 1 && !leaving) go(3);
-});
 const menu = stage.querySelector('.hs-menu');
 // 지금 언어로 글자 맞추기. fade = 언어를 바꿨을 때: 'Tap The Screen' 문구가 살짝 사라졌다가 새 글자로 나타난다
 const tapText = stage.querySelector('.hs-tap');
@@ -62,8 +58,8 @@ function applyLang(fade = false) {
 }
 applyLang();
 
-// 첫 영상의 재생 시간을 확보하고, 로딩이 지연돼도 다음 장면으로 넘어간다.
-const PRODUCT_MS = 5250;
+// 시작 안내를 표시한 뒤에도 영상은 계속 재생한다.
+const GUIDE_DELAY = 5250;
 const TAP_START_DELAY = 280;
 let step = 0;
 let menuAt = 0; // 4번이 열린 시각: 3번을 누른 그 손가락이 바로 버튼을 누르지 않게
@@ -83,14 +79,14 @@ function go(n, { instant = false } = {}) {
     stage.classList.remove('hs-entering');
   }
   if (instant || reduce) requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('hs-instant')));
-  if (n === 1 && !reduce) {
-    productVideo.currentTime = 0;
-    productVideo.play().catch(() => {}); // 재생할 수 없으면 첨부 영상의 정지 화면을 표시한다.
+  if ((n === 1 || n === 3) && !reduce) {
+    if (n === 1) productVideo.currentTime = 0;
+    if (productVideo.paused) productVideo.play().catch(() => {}); // 재생할 수 없으면 영상의 정지 화면을 표시한다.
   } else {
     productVideo.pause();
   }
   if (n === 1) {
-    autoTimer = setTimeout(() => go(3), PRODUCT_MS);
+    autoTimer = setTimeout(() => go(3), GUIDE_DELAY);
   }
   if (n === 4) menuAt = performance.now();
 }
