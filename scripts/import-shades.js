@@ -42,6 +42,7 @@ export function buildShades(source, products, reference) {
       for (let k = 2; ids.has(id); k++) id = `${base}-${k}`;
       ids.add(id);
       const lab = hexToLab(hex);
+      const displayNo = s.no || s.display_no || null;
       out.push({
         id,
         source: p.source || 'oliveyoung',
@@ -54,8 +55,8 @@ export function buildShades(source, products, reference) {
         name: p.name,
         name_en: p.name_en ?? null,
         type: p.type,
-        shade_name: s.no ? `${s.no} ${s.name}` : s.name,
-        shade_no: s.no || null,
+        shade_name: displayNo ? `${displayNo} ${s.name}` : s.name,
+        shade_no: displayNo,
         shade_color: s.name,
         shade_color_en: s.name_en || null,
         color_hex: hex,
