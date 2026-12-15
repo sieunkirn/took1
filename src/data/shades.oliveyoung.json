@@ -704,10 +704,16 @@
       "checked_at": "2026-11-17",
       "skipped": "모브체리, 베리체리, 버터체리, 리얼체리",
       "shades": [
-        {"no": null, "display_no": "01", "name": "로지체리", "name_en": null, "hex": "#BE5E7E", "barcode": "8809701411465", "chip": "2024/12/5681628458305676504.png"},
-        {"no": null, "display_no": "02", "name": "페일체리", "name_en": null, "hex": "#E39CB8", "barcode": "8809701411458", "chip": "2024/12/1507513444791618690.png"},
-        {"no": null, "display_no": "03", "name": "뮤트체리", "name_en": null, "hex": "#D08D8E", "barcode": "8809701410840", "chip": "2024/1/1336137563383481038.png"},
-        {"no": null, "display_no": "04", "name": "크림체리", "name_en": null, "hex": "#EC9E90", "barcode": "8809701410864", "chip": "2024/1/7560208647307032275.png"}
+        {"no": null, "display_no": "01", "name": "뮤트체리", "name_en": null, "hex": "#C29190", "barcode": "8809701410840", "chip": "2024/1/1336137563383481038.png", "id_suffix": "s03", "color_source": "published_swatch_reference", "color_reference_url": "https://www.figma.com/design/GX6kk3DAm78IgHAqvhlEzi/2026-IPD---M---fit?node-id=3699-4463"},
+        {"no": "02", "name": "모브체리", "name_en": null, "hex": "#97526B", "barcode": "8809701410833", "chip": "2024/1/469126346766651223.png", "color_source": "published_swatch_reference", "color_reference_url": "https://www.figma.com/design/GX6kk3DAm78IgHAqvhlEzi/2026-IPD---M---fit?node-id=3699-4463"},
+        {"no": "03", "name": "차분체리", "name_en": null, "hex": "#BA5455", "barcode": null, "chip": null, "color_source": "published_swatch_reference", "color_reference_url": "https://www.figma.com/design/GX6kk3DAm78IgHAqvhlEzi/2026-IPD---M---fit?node-id=3699-4463"},
+        {"no": "04", "name": "베리체리", "name_en": null, "hex": "#9B2E40", "barcode": "8809701410857", "chip": "2024/1/9205195850356896247.png", "color_source": "published_swatch_reference", "color_reference_url": "https://www.figma.com/design/GX6kk3DAm78IgHAqvhlEzi/2026-IPD---M---fit?node-id=3699-4463"},
+        {"no": null, "display_no": "05", "name": "크림체리", "name_en": null, "hex": "#D49A8D", "barcode": "8809701410864", "chip": "2024/1/7560208647307032275.png", "id_suffix": "s04", "color_source": "published_swatch_reference", "color_reference_url": "https://www.figma.com/design/GX6kk3DAm78IgHAqvhlEzi/2026-IPD---M---fit?node-id=3699-4463"},
+        {"no": "06", "name": "버터체리", "name_en": null, "hex": "#AA6149", "barcode": "8809701410871", "chip": "2024/1/7877596332490630488.png", "color_source": "published_swatch_reference", "color_reference_url": "https://www.figma.com/design/GX6kk3DAm78IgHAqvhlEzi/2026-IPD---M---fit?node-id=3699-4463"},
+        {"no": "07", "name": "브릭체리", "name_en": null, "hex": "#843D31", "barcode": null, "chip": null, "color_source": "published_swatch_reference", "color_reference_url": "https://www.figma.com/design/GX6kk3DAm78IgHAqvhlEzi/2026-IPD---M---fit?node-id=3699-4463"},
+        {"no": "08", "name": "리얼체리", "name_en": null, "hex": "#5A100F", "barcode": "8809701411168", "chip": "2024/1/1905217462706330023.png", "color_source": "published_swatch_reference", "color_reference_url": "https://www.figma.com/design/GX6kk3DAm78IgHAqvhlEzi/2026-IPD---M---fit?node-id=3699-4463"},
+        {"no": null, "display_no": "09", "name": "페일체리", "name_en": null, "hex": "#E3A8C1", "barcode": "8809701411458", "chip": "2024/12/1507513444791618690.png", "id_suffix": "s02", "color_source": "published_swatch_reference", "color_reference_url": "https://www.figma.com/design/GX6kk3DAm78IgHAqvhlEzi/2026-IPD---M---fit?node-id=3699-4463"},
+        {"no": null, "display_no": "10", "name": "로지체리", "name_en": null, "hex": "#B96A84", "barcode": "8809701411465", "chip": "2024/12/5681628458305676504.png", "id_suffix": "s01", "color_source": "published_swatch_reference", "color_reference_url": "https://www.figma.com/design/GX6kk3DAm78IgHAqvhlEzi/2026-IPD---M---fit?node-id=3699-4463"}
       ]
     },
     {
