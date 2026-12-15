@@ -42,7 +42,7 @@ export function buildShades(source, products, reference) {
       for (let k = 2; ids.has(id); k++) id = `${base}-${k}`;
       ids.add(id);
       const lab = hexToLab(hex);
-      const displayNo = s.no || s.display_no || null;
+      const displayNo = s.display_no || s.no || null;
       out.push({
         id,
         source: p.source || 'oliveyoung',
