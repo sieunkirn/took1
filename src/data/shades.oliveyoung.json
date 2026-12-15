@@ -549,8 +549,16 @@
       "checked_at": "2026-11-17",
       "skipped": null,
       "shades": [
-        {"no": "03", "name": "자비없는 포도인 척", "name_en": null, "hex": "#7A2441", "barcode": "8809716942473", "chip": "2023/8/6278868498534856389.jpg"},
-        {"no": "04", "name": "우아한 산딸기인 척", "name_en": null, "hex": "#B92D49", "barcode": "8809716942480", "chip": "2023/8/3321662007717708620.jpg"}
+        {"no": "01", "name": "청초한 살구인 척", "name_en": null, "hex": "#CF7670", "barcode": null, "chip": null, "color_source": "provided_shade_chart"},
+        {"no": "02", "name": "가식없는 리치인 척", "name_en": null, "hex": "#B94946", "barcode": null, "chip": null, "color_source": "provided_shade_chart"},
+        {"no": "03", "name": "자비없는 포도인 척", "name_en": null, "hex": "#BF596D", "barcode": "8809716942473", "chip": "2023/8/6278868498534856389.jpg", "color_source": "provided_shade_chart"},
+        {"no": "04", "name": "우아한 산딸기인 척", "name_en": null, "hex": "#BC3F42", "barcode": "8809716942480", "chip": "2023/8/3321662007717708620.jpg", "color_source": "provided_shade_chart"},
+        {"no": "05", "name": "철없는 체리인 척", "name_en": null, "hex": "#CD6884", "barcode": null, "chip": null, "color_source": "provided_shade_chart"},
+        {"no": "06", "name": "순수한 사과인 척", "name_en": null, "hex": "#C53C3E", "barcode": null, "chip": null, "color_source": "provided_shade_chart"},
+        {"no": "07", "name": "무덤덤한 무화과인 척", "name_en": null, "hex": "#C2695F", "barcode": null, "chip": null, "color_source": "provided_shade_chart"},
+        {"no": "08", "name": "그윽한 홍시인 척", "name_en": null, "hex": "#C35545", "barcode": null, "chip": null, "color_source": "provided_shade_chart"},
+        {"no": "09", "name": "치명적인 석류인 척", "name_en": null, "hex": "#9A2C24", "barcode": null, "chip": null, "color_source": "provided_shade_chart"},
+        {"no": "10", "name": "시니컬한 블루베리인 척", "name_en": null, "hex": "#8C2F33", "barcode": null, "chip": null, "color_source": "provided_shade_chart"}
       ]
     },
     {
