@@ -73,8 +73,8 @@
       "checked_at": "2026-11-17",
       "skipped": null,
       "shades": [
-        {"no": null, "display_no": "01", "name": "베네틴트-라즈베리", "name_en": null, "hex": "#BC004B", "barcode": "602004163011", "chip": "2025/5/6013060151453263283.png"},
-        {"no": null, "display_no": "02", "name": "베네틴트-로즈", "name_en": null, "hex": "#C40203", "barcode": "602004106681", "chip": "2020/6/9086584210774011716.jpg"},
+        {"no": null, "display_no": "01", "name": "라즈베리", "name_en": null, "hex": "#BC004B", "barcode": "602004163011", "chip": "2025/5/6013060151453263283.png"},
+        {"no": null, "display_no": "02", "name": "로즈", "name_en": null, "hex": "#C40203", "barcode": "602004106681", "chip": "2020/6/9086584210774011716.jpg"},
         {"no": null, "display_no": "03", "name": "차차틴트", "name_en": null, "hex": "#FE5336", "barcode": "602004106643", "chip": "2020/6/3497370422548186300.jpg"},
         {"no": null, "display_no": "04", "name": "플로라 틴트", "name_en": null, "hex": "#B73B3B", "barcode": "602004140128", "chip": "2022/4/6859977135898507830.jpg"},
         {"no": null, "display_no": "05", "name": "러브틴트", "name_en": null, "hex": "#EE011F", "barcode": "602004111807", "chip": "2020/6/3794713216744865351.jpg"},
