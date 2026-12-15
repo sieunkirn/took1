@@ -19475,102 +19475,6 @@
   "name_ja": "ジェラシープランパー"
  },
  {
-  "id": "OY-A000000201779-01",
-  "source": "oliveyoung",
-  "line": "OY-A000000201779",
-  "shade_count": 2,
-  "barcode": "8809506705851",
-  "barcodes": [
-   "8809506705851"
-  ],
-  "brand": "컬러그램",
-  "brand_en": "colorgram",
-  "name": "탕후루 탱글 틴트 미니 듀오",
-  "name_en": "Fruity Glass Tint Mini Duo",
-  "type": "립틴트",
-  "shade_name": "01 더블글로스",
-  "shade_no": "01",
-  "shade_color": "더블글로스",
-  "shade_color_en": "Double Gloss",
-  "color_hex": "#CEBFD7",
-  "color_lab": {
-   "L": 79.21,
-   "a": 9.65,
-   "b": -10.07
-  },
-  "color_family": "pink",
-  "color_family_source": "estimated_from_color",
-  "color_source": "oliveyoung_color_chip",
-  "swatch_url": "https://image.oliveyoung.co.kr/cfimages/cf-goods/uploads/images/item/2026/1/2587815263103222913.png",
-  "finish": "glossy",
-  "finish_source": "product_name",
-  "price": 15000,
-  "list_price": 15000,
-  "image_url": "images/lip-tints/A000000201779.jpg",
-  "description": "",
-  "url": "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000201779&dispCatNo=1000001000200060003",
-  "url_en": "https://global.oliveyoung.com/product/detail?prdtNo=GA240322617",
-  "global_id": "GA240322617",
-  "checked_at": "2026-11-17",
-  "brand_zh": "colorgram",
-  "brand_ja": "カラーグラム",
-  "shade_color_zh": "双重光泽",
-  "shade_color_ja": "ダブルグロス",
-  "en_translated": [
-   "shade_color_en"
-  ],
-  "name_zh": "糖葫芦玻璃唇釉 迷你双支装",
-  "name_ja": "フルーティーグラスティント ミニデュオ"
- },
- {
-  "id": "OY-A000000201779-02",
-  "source": "oliveyoung",
-  "line": "OY-A000000201779",
-  "shade_count": 2,
-  "barcode": "8809506705868",
-  "barcodes": [
-   "8809506705868"
-  ],
-  "brand": "컬러그램",
-  "brand_en": "colorgram",
-  "name": "탕후루 탱글 틴트 미니 듀오",
-  "name_en": "Fruity Glass Tint Mini Duo",
-  "type": "립틴트",
-  "shade_name": "02 웜꿀조합",
-  "shade_no": "02",
-  "shade_color": "웜꿀조합",
-  "shade_color_en": "Warm Honey Combo",
-  "color_hex": "#DFC3D4",
-  "color_lab": {
-   "L": 81.55,
-   "a": 12.76,
-   "b": -4.83
-  },
-  "color_family": "pink",
-  "color_family_source": "estimated_from_color",
-  "color_source": "oliveyoung_color_chip",
-  "swatch_url": "https://image.oliveyoung.co.kr/cfimages/cf-goods/uploads/images/item/2026/1/4173728691230841276.png",
-  "finish": "glossy",
-  "finish_source": "product_name",
-  "price": 15000,
-  "list_price": 15000,
-  "image_url": "images/lip-tints/A000000201779.jpg",
-  "description": "",
-  "url": "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000201779&dispCatNo=1000001000200060003",
-  "url_en": "https://global.oliveyoung.com/product/detail?prdtNo=GA240322617",
-  "global_id": "GA240322617",
-  "checked_at": "2026-11-17",
-  "brand_zh": "colorgram",
-  "brand_ja": "カラーグラム",
-  "shade_color_zh": "暖调神仙组合",
-  "shade_color_ja": "ウォーム最強コンビ",
-  "en_translated": [
-   "shade_color_en"
-  ],
-  "name_zh": "糖葫芦玻璃唇釉 迷你双支装",
-  "name_ja": "フルーティーグラスティント ミニデュオ"
- },
- {
   "id": "OY-A000000202094-01",
   "source": "oliveyoung",
   "line": "OY-A000000202094",
@@ -25836,11 +25740,11 @@
   "shade_no": null,
   "shade_color": "코랄선셋",
   "shade_color_en": "Coral Sunset",
-  "color_hex": "#C2B7CB",
+  "color_hex": "#D46480",
   "color_lab": {
-   "L": 75.85,
-   "a": 7.6,
-   "b": -8.68
+   "L": 56.76,
+   "a": 46.84,
+   "b": 5.81
   },
   "color_family": "pink",
   "color_family_source": "estimated_from_color",
@@ -25886,11 +25790,11 @@
   "shade_no": null,
   "shade_color": "클루니피치",
   "shade_color_en": "Cluny Peach",
-  "color_hex": "#C5B9CC",
+  "color_hex": "#E77F9E",
   "color_lab": {
-   "L": 76.64,
-   "a": 7.73,
-   "b": -8.03
+   "L": 65.47,
+   "a": 43.44,
+   "b": 1.44
   },
   "color_family": "pink",
   "color_family_source": "estimated_from_color",
@@ -25936,11 +25840,11 @@
   "shade_no": null,
   "shade_color": "코튼레드",
   "shade_color_en": "Cotton Red",
-  "color_hex": "#BDB4CB",
+  "color_hex": "#CE537C",
   "color_lab": {
-   "L": 74.68,
-   "a": 7.54,
-   "b": -10.46
+   "L": 52.69,
+   "a": 52.42,
+   "b": 2.19
   },
   "color_family": "pink",
   "color_family_source": "estimated_from_color",
@@ -25986,11 +25890,11 @@
   "shade_no": null,
   "shade_color": "핑크업",
   "shade_color_en": "Pink Up",
-  "color_hex": "#C5BBD3",
+  "color_hex": "#EC88B4",
   "color_lab": {
-   "L": 77.35,
-   "a": 8.01,
-   "b": -10.76
+   "L": 68.56,
+   "a": 43.49,
+   "b": -6.34
   },
   "color_family": "pink",
   "color_family_source": "estimated_from_color",
@@ -26036,11 +25940,11 @@
   "shade_no": null,
   "shade_color": "어텐션로즈",
   "shade_color_en": "Attention Rose",
-  "color_hex": "#C0B5CE",
+  "color_hex": "#BE527A",
   "color_lab": {
-   "L": 75.27,
-   "a": 8.6,
-   "b": -11.19
+   "L": 49.97,
+   "a": 47.43,
+   "b": -0.89
   },
   "color_family": "pink",
   "color_family_source": "estimated_from_color",
@@ -66979,102 +66883,6 @@
   "name_ja": "グラムグロウリップティント"
  },
  {
-  "id": "OY-A000000243174-01",
-  "source": "oliveyoung",
-  "line": "OY-A000000243174",
-  "shade_count": 2,
-  "barcode": "8809526848583",
-  "barcodes": [
-   "8809526848583"
-  ],
-  "brand": "컬러그램",
-  "brand_en": "colorgram",
-  "name": "누디 블러 틴트 위글위글세트",
-  "name_en": "Nude Blur Tint Set (Warm/Cool)",
-  "type": "립틴트",
-  "shade_name": "01 웜바구니",
-  "shade_no": "01",
-  "shade_color": "웜바구니",
-  "shade_color_en": "Warm Basket",
-  "color_hex": "#F8C722",
-  "color_lab": {
-   "L": 82.34,
-   "a": 3.68,
-   "b": 78.89
-  },
-  "color_family": "coral",
-  "color_family_source": "estimated_from_color",
-  "color_source": "oliveyoung_color_chip",
-  "swatch_url": "https://image.oliveyoung.co.kr/cfimages/cf-goods/uploads/images/item/2026/3/5042242107613901149.png",
-  "finish": "matte",
-  "finish_source": "product_name",
-  "price": 27700,
-  "list_price": 27700,
-  "image_url": "images/lip-tints/A000000243174.jpg",
-  "description": "",
-  "url": "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000243174&dispCatNo=1000001000200060003",
-  "url_en": "https://global.oliveyoung.com/product/detail?prdtNo=GA251236286",
-  "global_id": "GA251236286",
-  "checked_at": "2026-11-18",
-  "brand_zh": "colorgram",
-  "brand_ja": "カラーグラム",
-  "shade_color_zh": "暖调篮子",
-  "shade_color_ja": "ウォームバスケット",
-  "en_translated": [
-   "shade_color_en"
-  ],
-  "name_zh": "裸色柔雾唇釉 Wiggle Wiggle套装",
-  "name_ja": "ヌーディーブラーティント ウィグルウィグルセット"
- },
- {
-  "id": "OY-A000000243174-02",
-  "source": "oliveyoung",
-  "line": "OY-A000000243174",
-  "shade_count": 2,
-  "barcode": "8809526848590",
-  "barcodes": [
-   "8809526848590"
-  ],
-  "brand": "컬러그램",
-  "brand_en": "colorgram",
-  "name": "누디 블러 틴트 위글위글세트",
-  "name_en": "Nude Blur Tint Set (Warm/Cool)",
-  "type": "립틴트",
-  "shade_name": "02 쿨바구니",
-  "shade_no": "02",
-  "shade_color": "쿨바구니",
-  "shade_color_en": "Cool Basket",
-  "color_hex": "#4D6EC2",
-  "color_lab": {
-   "L": 47.78,
-   "a": 14.17,
-   "b": -47.62
-  },
-  "color_family": "pink",
-  "color_family_source": "estimated_from_color",
-  "color_source": "oliveyoung_color_chip",
-  "swatch_url": "https://image.oliveyoung.co.kr/cfimages/cf-goods/uploads/images/item/2026/3/5152149389457247051.png",
-  "finish": "matte",
-  "finish_source": "product_name",
-  "price": 27700,
-  "list_price": 27700,
-  "image_url": "images/lip-tints/A000000243174.jpg",
-  "description": "",
-  "url": "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000243174&dispCatNo=1000001000200060003",
-  "url_en": "https://global.oliveyoung.com/product/detail?prdtNo=GA251236286",
-  "global_id": "GA251236286",
-  "checked_at": "2026-11-18",
-  "brand_zh": "colorgram",
-  "brand_ja": "カラーグラム",
-  "shade_color_zh": "冷调篮子",
-  "shade_color_ja": "クールバスケット",
-  "en_translated": [
-   "shade_color_en"
-  ],
-  "name_zh": "裸色柔雾唇釉 Wiggle Wiggle套装",
-  "name_ja": "ヌーディーブラーティント ウィグルウィグルセット"
- },
- {
   "id": "OY-A000000243610-01",
   "source": "oliveyoung",
   "line": "OY-A000000243610",
@@ -88358,55 +88166,6 @@
   ],
   "name_zh": "棉柔柔雾唇釉",
   "name_ja": "コットンブラーティント"
- },
- {
-  "id": "OY-A000000262863-02",
-  "source": "oliveyoung",
-  "line": "OY-A000000262863",
-  "shade_count": 1,
-  "barcode": "8800353604977",
-  "barcodes": [
-   "8800353604977"
-  ],
-  "brand": "웨이크메이크",
-  "brand_en": "wakemake",
-  "name": "립 앤 아이 키트",
-  "name_en": "Lip & Eye Kit",
-  "type": "립틴트",
-  "shade_name": "02 쿨톤",
-  "shade_no": "02",
-  "shade_color": "쿨톤",
-  "shade_color_en": "Cool Tone",
-  "color_hex": "#E4B5BF",
-  "color_lab": {
-   "L": 78.05,
-   "a": 18.5,
-   "b": 1.43
-  },
-  "color_family": "pink",
-  "color_family_source": "estimated_from_color",
-  "color_source": "oliveyoung_color_chip",
-  "swatch_url": "https://image.oliveyoung.co.kr/cfimages/cf-goods/uploads/images/item/2026/8/6468950730524814340.jpg",
-  "finish": null,
-  "finish_source": null,
-  "price": 44000,
-  "list_price": 44000,
-  "image_url": "images/lip-tints/A000000262863.jpg",
-  "description": "",
-  "url": "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000262863&dispCatNo=1000001000200060003",
-  "url_en": null,
-  "global_id": null,
-  "checked_at": "2026-11-18",
-  "brand_zh": "wakemake",
-  "brand_ja": "ウェイクメイク",
-  "shade_color_zh": "冷色调",
-  "shade_color_ja": "クールトーン",
-  "en_translated": [
-   "name_en",
-   "shade_color_en"
-  ],
-  "name_zh": "唇眼彩妆套装",
-  "name_ja": "リップ&アイキット"
  },
  {
   "id": "OY-A000000262953-01",

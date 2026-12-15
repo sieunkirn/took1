@@ -757,16 +757,6 @@
       ]
     },
     {
-      "product_id": "OY-A000000201779",
-      "label": "컬러그램 탕후루 탱글 틴트 미니 듀오",
-      "checked_at": "2026-11-17",
-      "skipped": "03 쿨꿀조합",
-      "shades": [
-        {"no": "01", "name": "더블글로스", "name_en": null, "hex": "#CEBFD7", "barcode": "8809506705851", "chip": "2026/1/2587815263103222913.png"},
-        {"no": "02", "name": "웜꿀조합", "name_en": null, "hex": "#DFC3D4", "barcode": "8809506705868", "chip": "2026/1/4173728691230841276.png"}
-      ]
-    },
-    {
       "product_id": "OY-A000000202094",
       "label": "에뛰드 오버 글로이 틴트",
       "checked_at": "2026-11-17",
@@ -982,11 +972,11 @@
       "checked_at": "2026-11-18",
       "skipped": null,
       "shades": [
-        {"no": null, "name": "코랄선셋", "name_en": null, "hex": "#C2B7CB", "barcode": "8809758804272", "chip": "2024/6/3663900598289818440.jpg"},
-        {"no": null, "name": "클루니피치", "name_en": null, "hex": "#C5B9CC", "barcode": "8809758804265", "chip": "2024/6/6840362626497137580.jpg"},
-        {"no": null, "name": "코튼레드", "name_en": null, "hex": "#BDB4CB", "barcode": "8809758804289", "chip": "2024/6/4958777130669406743.jpg"},
-        {"no": null, "name": "핑크업", "name_en": null, "hex": "#C5BBD3", "barcode": "8809758804296", "chip": "2024/6/5707512363213551619.jpg"},
-        {"no": null, "name": "어텐션로즈", "name_en": null, "hex": "#C0B5CE", "barcode": "8809758804302", "chip": "2024/6/131692863891391312.jpg"}
+        {"no": null, "name": "코랄선셋", "name_en": null, "hex": "#D46480", "barcode": "8809758804272", "chip": "2024/6/3663900598289818440.jpg"},
+        {"no": null, "name": "클루니피치", "name_en": null, "hex": "#E77F9E", "barcode": "8809758804265", "chip": "2024/6/6840362626497137580.jpg"},
+        {"no": null, "name": "코튼레드", "name_en": null, "hex": "#CE537C", "barcode": "8809758804289", "chip": "2024/6/4958777130669406743.jpg"},
+        {"no": null, "name": "핑크업", "name_en": null, "hex": "#EC88B4", "barcode": "8809758804296", "chip": "2024/6/5707512363213551619.jpg"},
+        {"no": null, "name": "어텐션로즈", "name_en": null, "hex": "#BE527A", "barcode": "8809758804302", "chip": "2024/6/131692863891391312.jpg"}
       ]
     },
     {
@@ -2479,16 +2469,6 @@
       ]
     },
     {
-      "product_id": "OY-A000000243174",
-      "label": "컬러그램 누디 블러 틴트 위글위글세트",
-      "checked_at": "2026-11-18",
-      "skipped": null,
-      "shades": [
-        {"no": "01", "name": "웜바구니", "name_en": null, "hex": "#F8C722", "barcode": "8809526848583", "chip": "2026/3/5042242107613901149.png"},
-        {"no": "02", "name": "쿨바구니", "name_en": null, "hex": "#4D6EC2", "barcode": "8809526848590", "chip": "2026/3/5152149389457247051.png"}
-      ]
-    },
-    {
       "product_id": "OY-A000000243610",
       "label": "엔비피시스 글램 립",
       "checked_at": "2026-11-18",
@@ -3263,15 +3243,6 @@
         {"no": "08", "name": "토피넛 휩", "name_en": null, "hex": "#A95A4E", "barcode": "8800299144711", "chip": "2026/9/6889316749390424798.jpg"},
         {"no": "09", "name": "블러쉬 베베", "name_en": null, "hex": "#DA7682", "barcode": "8800299144650", "chip": "2026/9/7695915147578425772.jpg"},
         {"no": "10", "name": "모브 듄", "name_en": null, "hex": "#B25967", "barcode": "8800299144674", "chip": "2026/9/3929419162413751334.jpg"}
-      ]
-    },
-    {
-      "product_id": "OY-A000000262863",
-      "label": "웨이크메이크 립 앤 아이 키트",
-      "checked_at": "2026-11-18",
-      "skipped": "01 웜톤",
-      "shades": [
-        {"no": "02", "name": "쿨톤", "name_en": null, "hex": "#E4B5BF", "barcode": "8800353604977", "chip": "2026/8/6468950730524814340.jpg"}
       ]
     },
     {
