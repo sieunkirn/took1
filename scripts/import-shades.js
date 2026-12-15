@@ -44,7 +44,7 @@ export function buildShades(source, products, reference) {
       const lab = hexToLab(hex);
       out.push({
         id,
-        source: 'oliveyoung',
+        source: p.source || 'oliveyoung',
         line: p.id,
         shade_count: count,
         barcode: s.barcode || null,
@@ -62,7 +62,7 @@ export function buildShades(source, products, reference) {
         color_lab: roundLab(lab),
         color_family: familyOf(lab),
         color_family_source: 'estimated_from_color',
-        color_source: source.color_source || 'oliveyoung_color_chip',
+        color_source: s.color_source || source.color_source || 'oliveyoung_color_chip',
         swatch_url: s.chip ? (source.chip_base || '') + s.chip : null,
         finish: p.finish,
         finish_source: p.finish_source,

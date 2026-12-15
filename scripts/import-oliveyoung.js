@@ -166,10 +166,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // 사람이 지운 제품(중복 등, src/data/products-removed.json)은 다시 가져와도 넣지 않는다
   const removedFile = join(root, 'src/data/products-removed.json');
   const removed = new Set(existsSync(removedFile) ? JSON.parse(readFileSync(removedFile, 'utf8')).map((r) => r.id) : []);
-  const products = converted.products.filter((p) => !removed.has(p.id));
-  const { skipped } = converted;
-  if (removed.size) console.log(`지운 제품 목록에 있어 뺀 것: ${converted.products.length - products.length}개`);
   const out = join(root, 'src/data/products.oliveyoung.json');
+  const previous = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : [];
+  const manual = previous.filter((p) => p.source === 'manual' && !removed.has(p.id));
+  const manualIds = new Set(manual.map((p) => p.id));
+  const imported = converted.products.filter((p) => !removed.has(p.id));
+  const products = [...imported.filter((p) => !manualIds.has(p.id)), ...manual];
+  const { skipped } = converted;
+  if (removed.size) console.log(`지운 제품 목록에 있어 뺀 것: ${converted.products.length - imported.length}개`);
   console.log('추정 질감(finish-guess.json) 넣음:', applyFinishGuess(products));
   console.log('시연용 질감 배정(finish-demo.json) 넣음:', applyFinishDemo(products));
   applyProductI18n(products); // 영어·중국어·일본어 이름 (src/data/product-i18n.json)

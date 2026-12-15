@@ -754,8 +754,7 @@ function openDetail(t) {
   const shadeRowSize = 7;
   const grid = el('div', { class: 'fd-grid', role: 'listbox', 'aria-label': tr('tg.shades') },
     ...Array.from({ length: shadeRowSize }, () => el('span', { class: 'fd-chip wait', 'aria-hidden': 'true' }, el('i'))));
-  const shadeScroll = el('div', { class: 'fd-shade-scroll', id: 'fd-shade-choices' }, grid);
-  const shadePanel = el('div', { class: 'fd-shades' }, shadeScroll);
+  const shadePanel = el('div', { class: 'fd-shades' }, grid);
   const stockBox = el('div', { class: 'fd-stock' });
   const showStock = !realOnly();
   const storeName = (s) => s[lang()] || s.en;
@@ -829,39 +828,47 @@ function openDetail(t) {
       grid.replaceChildren(...shades.map(shadeChip));
     } else {
       const toggle = el('button', { type: 'button', class: 'fd-shade-toggle',
-        'aria-label': tr('tg.shadesAll'), 'aria-controls': shadeScroll.id, 'aria-expanded': 'false',
-        onclick: () => showShades(toggle.getAttribute('aria-expanded') !== 'true') },
+        'aria-label': tr('tg.shadesAll'), 'aria-controls': 'fd-shade-choices', 'aria-expanded': 'false',
+        onclick: () => showShades(true) },
       el('img', { src: 'images/figma-sleep/back.svg', alt: '', draggable: 'false' }));
-      const thumb = el('span', { class: 'fd-shade-thumb' });
-      const track = el('span', { class: 'fd-shade-track', 'aria-hidden': 'true', hidden: '' }, thumb);
-      function updateTrack() {
-        const scrollRange = shadeScroll.scrollHeight - shadeScroll.clientHeight;
-        track.hidden = toggle.getAttribute('aria-expanded') !== 'true' || scrollRange <= 1;
-        if (track.hidden) return;
-        const size = Math.max(10, 100 * shadeScroll.clientHeight / shadeScroll.scrollHeight);
-        thumb.style.height = `${size}%`;
-        thumb.style.top = `${(100 - size) * shadeScroll.scrollTop / scrollRange}%`;
-      }
-      function showShades(expanded) {
-        toggle.setAttribute('aria-expanded', String(expanded));
-        shadePanel.classList.toggle('fd-shades-expanded', expanded);
+      const dismiss = el('button', { type: 'button', class: 'fd-shade-dismiss',
+        'aria-label': tr('tg.close'), onclick: () => showShades(false) }, icon('close'));
+      const scroll = el('div', { class: 'fd-shade-scroll' });
+      const overlay = el('div', { class: 'fd-shade-overlay', hidden: '',
+        onclick: (event) => { if (event.target === overlay) showShades(false); },
+        onkeydown: (event) => {
+          if (event.key !== 'Escape') return;
+          event.stopPropagation();
+          showShades(false);
+        } },
+      el('aside', { class: 'fd-shade-sidebar', id: 'fd-shade-choices', role: 'dialog',
+        'aria-modal': 'true', 'aria-label': tr('tg.shadesAll') },
+        el('header', {}, el('strong', { text: tr('tg.shadesAll') }), dismiss), scroll));
+      function renderPreview() {
         const selectedIndex = Math.max(0, shades.findIndex((s) => s.id === t.picked?.id));
         const rowStart = Math.floor(selectedIndex / shadeRowSize) * shadeRowSize;
         const start = Math.min(rowStart, shades.length - shadeRowSize);
-        const visible = expanded ? shades : shades.slice(start, start + shadeRowSize);
-        grid.replaceChildren(...visible.map(shadeChip));
-        shadeScroll.scrollTop = 0;
-        const selected = grid.querySelector('[aria-selected="true"]');
-        if (expanded && selected && selected.offsetTop + selected.offsetHeight > shadeScroll.clientHeight) {
-          shadeScroll.scrollTop = selected.offsetTop;
-        }
-        updateTrack();
+        grid.replaceChildren(...shades.slice(start, start + shadeRowSize).map(shadeChip));
       }
-      shadePanel.classList.add('fd-shades-accordion');
+      function showShades(expanded) {
+        overlay.hidden = !expanded;
+        toggle.setAttribute('aria-expanded', String(expanded));
+        body.inert = expanded;
+        close.inert = expanded;
+        if (expanded) {
+          scroll.append(grid);
+          grid.replaceChildren(...shades.map(shadeChip));
+          const selected = grid.querySelector('[aria-selected="true"]');
+          scroll.scrollTop = selected ? Math.max(0, selected.offsetTop + selected.offsetHeight + 12 - scroll.clientHeight) : 0;
+        } else {
+          shadePanel.append(grid);
+          renderPreview();
+        }
+        (expanded ? dismiss : toggle).focus({ preventScroll: true });
+      }
       shadePanel.prepend(toggle);
-      shadePanel.append(track);
-      shadeScroll.addEventListener('scroll', updateTrack);
-      showShades(false);
+      detail.append(overlay);
+      renderPreview();
     }
     renderNow();
   };

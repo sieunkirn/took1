@@ -6,6 +6,7 @@ const assert = (await import('node:assert/strict')).default;
 const { readFileSync } = await import('node:fs');
 const repo = await import('../src/lib/repository.js');
 const { recommendByColor, recommendByTexture } = await import('../src/lib/recommend.js');
+const { isDemo } = await import('../src/lib/catalog.js');
 const { loadAndBuild } = await import('../scripts/import-shades.js');
 
 const shades = repo.allShades().filter((s) => s.source === 'oliveyoung'); // 실제 호수만
@@ -224,7 +225,7 @@ test('질감 추천: 다이얼 28색 × 질감 5개 = 140 조합의 추천 목�
     const r = recommendByTexture(hex, t, { limit: 6 });
     assert.equal(r.matched, 6, hex + ' ' + t + ' 는 그 질감 제품 6개');
     // 2026-11-26: 가짜(사진 없는) 질감 제품은 모두 뺐다. 새틴·시어·쉬머는 질감이 애매한 실제 제품에 시연용 질감을 배정(finish-demo.json)
-    assert.ok(r.products.every((p) => p.source === 'oliveyoung' && p.image_url), hex + ' ' + t + ': 실제 제품·사진 있음');
+    assert.ok(r.products.every((p) => !isDemo(p) && p.image_url), hex + ' ' + t + ': 실제 제품·사진 있음');
     lists.add(t + ':' + r.products.map((p) => p.id).join(','));
   }
   assert.equal(lists.size, 140);

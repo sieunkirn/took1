@@ -795,86 +795,16 @@
       "checked_at": "2026-11-17",
       "skipped": "323 체리온탑 5g",
       "shades": [
-        {
-          "no": "499",
-          "name": "로지 스위이드",
-          "name_en": null,
-          "hex": "#7C413E",
-          "barcode": "8800283645446",
-          "chip": "2025/9/3711650796694116352.png"
-        },
-        {
-          "no": "426",
-          "name": "얼그레이",
-          "name_en": null,
-          "hex": "#BB756C",
-          "barcode": "8800283645460",
-          "chip": "2025/9/2839866807595358822.png"
-        },
-        {
-          "no": "220",
-          "name": "선데이즈",
-          "name_en": null,
-          "hex": "#B3655F",
-          "barcode": "8800283692174",
-          "chip": "2026/4/2846274318453835633.png"
-        },
-        {
-          "no": "435",
-          "name": "팜파스",
-          "name_en": null,
-          "hex": "#B8584C",
-          "barcode": "8800283645439",
-          "chip": "2025/9/9194174087216506346.png"
-        },
-        {
-          "no": "187",
-          "name": "섹슈얼 초콜릿",
-          "name_en": null,
-          "hex": "#894C5B",
-          "barcode": "8800283645453",
-          "chip": "2025/9/5629446709067564143.png"
-        },
-        {
-          "no": "145",
-          "name": "포에버 영",
-          "name_en": null,
-          "hex": "#B54B52",
-          "barcode": "8800283645477",
-          "chip": "2025/9/7820737573314746684.png"
-        },
-        {
-          "no": "293",
-          "name": "비포 선셋",
-          "name_en": null,
-          "hex": "#9E4C45",
-          "barcode": "8800283645484",
-          "chip": "2025/9/2539835481542511670.png"
-        },
-        {
-          "no": "176",
-          "name": "체리 플럼",
-          "name_en": null,
-          "hex": "#A05264",
-          "barcode": "8800283645507",
-          "chip": "2025/9/1546934706248141224.png"
-        },
-        {
-          "no": "420",
-          "name": "앰버크림",
-          "name_en": null,
-          "hex": "#D1B4AD",
-          "barcode": "8800283702866",
-          "chip": "2026/7/4610790379004047.png"
-        },
-        {
-          "no": "134",
-          "name": "핑크헤이즈 5g",
-          "name_en": null,
-          "hex": "#D79696",
-          "barcode": "8800283645491",
-          "chip": "2025/7/8326295950990002776.jpg"
-        }
+        {"no": "499", "name": "로지 스위이드", "name_en": null, "hex": "#7C413E", "barcode": "8800283645446", "chip": "2025/9/3711650796694116352.png"},
+        {"no": "426", "name": "얼그레이", "name_en": null, "hex": "#BB756C", "barcode": "8800283645460", "chip": "2025/9/2839866807595358822.png"},
+        {"no": "220", "name": "선데이즈", "name_en": null, "hex": "#B3655F", "barcode": "8800283692174", "chip": "2026/4/2846274318453835633.png"},
+        {"no": "435", "name": "팜파스", "name_en": null, "hex": "#B8584C", "barcode": "8800283645439", "chip": "2025/9/9194174087216506346.png"},
+        {"no": "187", "name": "섹슈얼 초콜릿", "name_en": null, "hex": "#894C5B", "barcode": "8800283645453", "chip": "2025/9/5629446709067564143.png"},
+        {"no": "145", "name": "포에버 영", "name_en": null, "hex": "#B54B52", "barcode": "8800283645477", "chip": "2025/9/7820737573314746684.png"},
+        {"no": "293", "name": "비포 선셋", "name_en": null, "hex": "#9E4C45", "barcode": "8800283645484", "chip": "2025/9/2539835481542511670.png"},
+        {"no": "176", "name": "체리 플럼", "name_en": null, "hex": "#A05264", "barcode": "8800283645507", "chip": "2025/9/1546934706248141224.png"},
+        {"no": "420", "name": "앰버크림", "name_en": null, "hex": "#D1B4AD", "barcode": "8800283702866", "chip": "2026/7/4610790379004047.png"},
+        {"no": "134", "name": "핑크헤이즈 5g", "name_en": null, "hex": "#D79696", "barcode": "8800283645491", "chip": "2025/7/8326295950990002776.jpg"}
       ]
     },
     {
@@ -2359,18 +2289,6 @@
       ]
     },
     {
-      "product_id": "OY-A000000238077",
-      "label": "코드글로컬러 픽스온 프라이머 인 틴트",
-      "checked_at": "2026-11-18",
-      "skipped": null,
-      "shades": [
-        {"no": "01", "name": "허쉬로즈", "name_en": null, "hex": "#DA3745", "barcode": "8801051286755", "chip": "2023/11/497275740779134328.JPG"},
-        {"no": "03", "name": "베리빈티지", "name_en": null, "hex": "#BF4560", "barcode": "8801051286779", "chip": "2023/11/9157171856648119385.JPG"},
-        {"no": "04", "name": "샌디베이지", "name_en": null, "hex": "#E8636F", "barcode": "8801051286786", "chip": "2023/11/4231927539463775214.JPG"},
-        {"no": "05", "name": "올웨이즈뮤트", "name_en": null, "hex": "#E2726D", "barcode": "8801051286793", "chip": "2023/11/5189290029262991102.JPG"}
-      ]
-    },
-    {
       "product_id": "OY-A000000238151",
       "label": "태오앤더 꽃잎스밈 리퀴드 *",
       "checked_at": "2026-11-17",
@@ -2908,17 +2826,6 @@
       ]
     },
     {
-      "product_id": "OY-A000000250339",
-      "label": "어뮤즈 퀵 메이크업 미니 가챠",
-      "checked_at": "2026-11-17",
-      "skipped": null,
-      "shades": [
-        {"no": null, "name": "웜 세트", "name_en": null, "hex": "#D46462", "barcode": "8800299134262", "chip": "2026/3/6457459319293635962.jpg"},
-        {"no": null, "name": "쿨 세트", "name_en": null, "hex": "#CB5762", "barcode": "8800299134279", "chip": "2026/3/4140219086053871226.jpg"},
-        {"no": null, "name": "뉴트럴 세트", "name_en": null, "hex": "#F3A7A6", "barcode": "8800299134286", "chip": "2026/3/6579159935417524747.jpg"}
-      ]
-    },
-    {
       "product_id": "OY-A000000250445",
       "label": "무지개맨션 오브제 스테인 틴트",
       "checked_at": "2026-11-17",
@@ -3012,17 +2919,6 @@
         {"no": "M3", "name": "스트로베리 핑크", "name_en": null, "hex": "#FA7F8F", "barcode": "8809908691387", "chip": "2026/4/2426671313814440177.png"},
         {"no": "M4", "name": "라즈베리 믹스", "name_en": null, "hex": "#BC5B64", "barcode": "8809908691394", "chip": "2026/4/5031214307469568899.png"},
         {"no": "M5", "name": "플럼 트위스트", "name_en": null, "hex": "#97273B", "barcode": "8809908691400", "chip": "2026/4/3317753773281914957.png"}
-      ]
-    },
-    {
-      "product_id": "OY-A000000253184",
-      "label": "더샘 커버 퍼펙션 립 컨실 베이스",
-      "checked_at": "2026-11-18",
-      "skipped": null,
-      "shades": [
-        {"no": "01", "name": "빈 베이지", "name_en": null, "hex": "#9E796D", "barcode": "8806164191903", "chip": "2026/4/2087376908733352215.png"},
-        {"no": "02", "name": "누드 베이지", "name_en": null, "hex": "#BA978E", "barcode": "8806164191910", "chip": "2026/4/1647880636529159419.png"},
-        {"no": "03", "name": "니어 베이지", "name_en": null, "hex": "#B8948D", "barcode": "8806164191927", "chip": "2026/4/5854034506619218308.png"}
       ]
     },
     {
@@ -3585,6 +3481,95 @@
         {"no": null, "name": "크리미살몬", "name_en": null, "hex": "#E1837B", "barcode": "8800287119004", "chip": "2026/10/21/bf9_13164005.png"},
         {"no": null, "name": "멜로우로즈", "name_en": null, "hex": "#BB5D63", "barcode": "8800287119011", "chip": "2026/10/21/ed0_13163956.png"},
         {"no": null, "name": "슈가진저", "name_en": null, "hex": "#C05E5B", "barcode": "8800287119028", "chip": "2026/10/21/147_13163945.png"}
+      ]
+    },
+    {
+      "product_id": "OY-A000000208358",
+      "label": "토코보 쥬시 베리 플럼핑 립 오일",
+      "checked_at": "2026-12-15",
+      "skipped": null,
+      "shades": [
+        {"no": "00", "name": "프로즌 베리", "name_en": "Frozen Berry", "hex": "#D5B4D7", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "01", "name": "칠 레드", "name_en": "Chill Red", "hex": "#CA4357", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "02", "name": "베리 브랜디", "name_en": "Berry Brandy", "hex": "#C2646E", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "03", "name": "블랙 체리", "name_en": "Black Cherry", "hex": "#8D3452", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "04", "name": "비터 브라운", "name_en": "Bitter Brown", "hex": "#91504C", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "05", "name": "로지 걸", "name_en": "Rosy Girl", "hex": "#C65D72", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "06", "name": "베리 캔디", "name_en": "Berry Candy", "hex": "#D66491", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "07", "name": "플럼 잼", "name_en": "Plum Jam", "hex": "#95476D", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "11", "name": "허니 레몬", "name_en": "Honey Lemon", "hex": "#EFBE70", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "12", "name": "체리 에이드", "name_en": "Cherry Ade", "hex": "#D74861", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "13", "name": "초코 베리", "name_en": "Choco Berry", "hex": "#8D5550", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "15", "name": "코랄 소다", "name_en": "Coral Soda", "hex": "#E18480", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "17", "name": "베리 밀크", "name_en": "Berry Milk", "hex": "#DB94B8", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "18", "name": "코지 핑크", "name_en": "Cozy Pink", "hex": "#CE8794", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"}
+      ]
+    },
+    {
+      "product_id": "OY-A000000257079",
+      "label": "페리페라 무드 블러 밤 스틱",
+      "checked_at": "2026-12-15",
+      "skipped": null,
+      "shades": [
+        {"no": "01", "name": "밀키 코랄", "name_en": "Milky Coral", "hex": "#E49A8B", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "02", "name": "피치 무스", "name_en": "Peach Mousse", "hex": "#E28F86", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "03", "name": "버니 허그", "name_en": "Bunny Hug", "hex": "#D58790", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "04", "name": "아몬드 베일", "name_en": "Almond Veil", "hex": "#BC8476", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "05", "name": "로즈 베베", "name_en": "Rose Bebe", "hex": "#CC7486", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "06", "name": "디어 피그", "name_en": "Dear Fig", "hex": "#A96378", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "07", "name": "모브 피오니", "name_en": "Mauve Peony", "hex": "#AE7188", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "08", "name": "레디쉬 모카", "name_en": "Reddish Mocha", "hex": "#A45957", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"},
+        {"no": "09", "name": "힙생힙사", "name_en": "Hip Brown", "hex": "#90524E", "barcode": null, "chip": null, "color_source": "estimated_from_product_shade_reference"}
+      ]
+    },
+    {
+      "product_id": "OY-A000000225046",
+      "label": "삐아 오버 글레이즈",
+      "checked_at": "2026-12-15",
+      "skipped": null,
+      "shades": [
+        {"no": "01", "name": "피치당", "name_en": null, "hex": "#E78C95", "barcode": "8809871384910", "chip": "2025/9/1587813370809207441.jpg"},
+        {"no": "02", "name": "피그당", "name_en": null, "hex": "#DA8592", "barcode": "8809871384927", "chip": "2025/9/7231259330888635376.jpg"},
+        {"no": "03", "name": "포도당", "name_en": null, "hex": "#BF839C", "barcode": "8809871384934", "chip": "2025/9/7260893486955247173.jpg"},
+        {"no": "04", "name": "체리당", "name_en": null, "hex": "#CA6C87", "barcode": "8809871384941", "chip": "2025/9/6902714917689832691.jpg"},
+        {"no": "05", "name": "자몽당", "name_en": null, "hex": "#D77A79", "barcode": "8809871384958", "chip": "2025/9/1058885834356470772.jpg"},
+        {"no": "06", "name": "땅콩당", "name_en": null, "hex": "#BA898D", "barcode": "8809871386129", "chip": "2025/9/4919545662590266935.jpg"},
+        {"no": "07", "name": "호두당", "name_en": null, "hex": "#AE817F", "barcode": "8809871386136", "chip": "2025/9/3289940661518870284.jpg"},
+        {"no": "08", "name": "대추당", "name_en": null, "hex": "#A67881", "barcode": "8809871386143", "chip": "2025/9/1752898210375984604.jpg"},
+        {"no": "09", "name": "살구 퐁당", "name_en": null, "hex": "#E89797", "barcode": "8809871387744", "chip": "2025/9/5218425786623804358.jpg"},
+        {"no": "10", "name": "딸기 퐁당", "name_en": null, "hex": "#E396AA", "barcode": "8809871387751", "chip": "2025/9/883716491462136657.jpg"},
+        {"no": "11", "name": "앵두 퐁당", "name_en": null, "hex": "#E78F98", "barcode": "8809871387768", "chip": "2025/9/450743297869557020.jpg"},
+        {"no": "12", "name": "사과당", "name_en": null, "hex": "#D6757B", "barcode": "8800303330550", "chip": "2025/9/405725448438318184.jpg"},
+        {"no": "13", "name": "라떼당", "name_en": null, "hex": "#B67F71", "barcode": "8800303331014", "chip": "2026/1/4249122710735076253.jpg"},
+        {"no": "14", "name": "메이플당", "name_en": null, "hex": "#AC8377", "barcode": "8800303331021", "chip": "2026/1/561703745902645790.jpg"},
+        {"no": "15", "name": "에스프레소당", "name_en": null, "hex": "#967870", "barcode": "8800303331175", "chip": "2026/4/7528825156311761840.jpg"},
+        {"no": "16", "name": "풋사과당", "name_en": null, "hex": "#DF9899", "barcode": "8800303332202", "chip": "2026/1/8701473885762243457.jpg"},
+        {"no": "17", "name": "햇사과당", "name_en": null, "hex": "#CF5A63", "barcode": "8800303332219", "chip": "2026/1/206916637423089289.jpg"},
+        {"no": "18", "name": "오디당", "name_en": null, "hex": "#B3888A", "barcode": "8800303332806", "chip": "2026/4/690540963397686097.jpg"},
+        {"no": "19", "name": "바닐라 카라멜", "name_en": null, "hex": "#BB988A", "barcode": "8800303333230", "chip": "2026/10/14/b39_14143348.jpg"},
+        {"no": "20", "name": "크림 카라멜", "name_en": null, "hex": "#BD8B89", "barcode": "8800303333247", "chip": "2026/10/14/d38_14143342.jpg"},
+        {"no": "21", "name": "플럼 카라멜", "name_en": null, "hex": "#B87C83", "barcode": "8800303333254", "chip": "2026/10/14/96a_14143335.jpg"},
+        {"no": "22", "name": "베리 카라멜", "name_en": null, "hex": "#B76A74", "barcode": "8800303333261", "chip": "2026/10/14/593_14143323.jpg"},
+        {"no": "23", "name": "토피 카라멜", "name_en": null, "hex": "#B3827B", "barcode": "8800303333278", "chip": "2026/10/14/80b_14143315.jpg"},
+        {"no": "24", "name": "구아바당", "name_en": null, "hex": "#D08B9B", "barcode": "8800303333391", "chip": "2026/9/6966520144011630393.jpg"},
+        {"no": "25", "name": "돌체라떼당", "name_en": null, "hex": "#C19C8E", "barcode": "8800303333605", "chip": "2026/10/14/296_14143140.jpg"},
+        {"no": "26", "name": "딸기라떼당", "name_en": null, "hex": "#CFA8AC", "barcode": "8800303333612", "chip": "2026/10/14/c3e_14143115.jpg"}
+      ]
+    },
+    {
+      "product_id": "MANUAL-LOCEAN-TINT-STICK",
+      "label": "로쎄앙 틴트 스틱 립스틱",
+      "checked_at": "2026-12-15",
+      "skipped": null,
+      "shades": [
+        {"no": null, "name": "레드", "name_en": "Red", "hex": "#BA2A26", "barcode": null, "chip": null, "color_source": "provided_shade_chart"},
+        {"no": null, "name": "핑크", "name_en": "Pink", "hex": "#DC5A96", "barcode": null, "chip": null, "color_source": "provided_shade_chart"},
+        {"no": null, "name": "오렌지", "name_en": "Orange", "hex": "#DE552C", "barcode": null, "chip": null, "color_source": "provided_shade_chart"},
+        {"no": null, "name": "뱀파이어레드", "name_en": "Vampire Red", "hex": "#801C24", "barcode": null, "chip": null, "color_source": "provided_shade_chart"},
+        {"no": null, "name": "코코핑크", "name_en": "Coco Pink", "hex": "#D64069", "barcode": null, "chip": null, "color_source": "provided_shade_chart"},
+        {"no": null, "name": "레드유혹", "name_en": "Red Temptation", "hex": "#B5281C", "barcode": null, "chip": null, "color_source": "provided_shade_chart"},
+        {"no": null, "name": "리얼코랄", "name_en": "Real Coral", "hex": "#D6544B", "barcode": null, "chip": null, "color_source": "provided_shade_chart"},
+        {"no": null, "name": "딸기우유", "name_en": "Strawberry Milk", "hex": "#DE759A", "barcode": null, "chip": null, "color_source": "provided_shade_chart"}
       ]
     }
   ]
