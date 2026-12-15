@@ -777,16 +777,16 @@
       "checked_at": "2026-11-17",
       "skipped": null,
       "shades": [
-        {"no": null, "name": "니트", "name_en": null, "hex": "#C5515E", "barcode": "8809664989193", "chip": "2024/3/1414149875039933570.jpg"},
-        {"no": null, "name": "로우 애플", "name_en": null, "hex": "#DB3B54", "barcode": "8809664989179", "chip": "2024/3/4514774281144348990.jpg"},
-        {"no": null, "name": "모브콜", "name_en": null, "hex": "#986369", "barcode": "8809939531768", "chip": "2024/11/1188700373327163996.png"},
-        {"no": null, "name": "인스파이어드", "name_en": null, "hex": "#BC7B75", "barcode": "8809939531751", "chip": "2024/11/1033245314847840277.png"},
-        {"no": null, "name": "에센셜", "name_en": null, "hex": "#B46065", "barcode": "8809664989186", "chip": "2024/3/1684947510163323048.jpg"},
-        {"no": null, "name": "유쓰", "name_en": null, "hex": "#E16365", "barcode": "8809664989162", "chip": "2024/3/3802487273767589353.jpg"},
-        {"no": null, "name": "카밍", "name_en": null, "hex": "#AF5668", "barcode": "8809664989209", "chip": "2024/3/596536866247803866.jpg"},
-        {"no": null, "name": "샤이", "name_en": null, "hex": "#E2536E", "barcode": "8809664989216", "chip": "2024/3/201264965647605196.jpg"},
-        {"no": null, "name": "위켄드", "name_en": null, "hex": "#A55756", "barcode": "8809939530983", "chip": "2024/3/1287483493056963778.jpg"},
-        {"no": null, "name": "베리 슈어", "name_en": null, "hex": "#A2374F", "barcode": "8809939531003", "chip": "2024/3/3806463036264987894.jpg"}
+        {"no": null, "display_no": "01", "name": "니트", "name_en": null, "hex": "#C5515E", "barcode": "8809664989193", "chip": "2024/3/1414149875039933570.jpg"},
+        {"no": null, "display_no": "02", "name": "로우 애플", "name_en": null, "hex": "#DB3B54", "barcode": "8809664989179", "chip": "2024/3/4514774281144348990.jpg"},
+        {"no": null, "display_no": "03", "name": "모브콜", "name_en": null, "hex": "#986369", "barcode": "8809939531768", "chip": "2024/11/1188700373327163996.png"},
+        {"no": null, "display_no": "04", "name": "인스파이어드", "name_en": null, "hex": "#BC7B75", "barcode": "8809939531751", "chip": "2024/11/1033245314847840277.png"},
+        {"no": null, "display_no": "05", "name": "에센셜", "name_en": null, "hex": "#B46065", "barcode": "8809664989186", "chip": "2024/3/1684947510163323048.jpg"},
+        {"no": null, "display_no": "06", "name": "유쓰", "name_en": null, "hex": "#E16365", "barcode": "8809664989162", "chip": "2024/3/3802487273767589353.jpg"},
+        {"no": null, "display_no": "07", "name": "카밍", "name_en": null, "hex": "#AF5668", "barcode": "8809664989209", "chip": "2024/3/596536866247803866.jpg"},
+        {"no": null, "display_no": "08", "name": "샤이", "name_en": null, "hex": "#E2536E", "barcode": "8809664989216", "chip": "2024/3/201264965647605196.jpg"},
+        {"no": null, "display_no": "09", "name": "위켄드", "name_en": null, "hex": "#A55756", "barcode": "8809939530983", "chip": "2024/3/1287483493056963778.jpg"},
+        {"no": null, "display_no": "10", "name": "베리 슈어", "name_en": null, "hex": "#A2374F", "barcode": "8809939531003", "chip": "2024/3/3806463036264987894.jpg"}
       ]
     },
     {
@@ -916,16 +916,16 @@
       "checked_at": "2026-11-17",
       "skipped": null,
       "shades": [
-        {"no": null, "name": "로지 프로미스", "name_en": null, "hex": "#DC596D", "barcode": "8809939538309", "chip": "2026/5/4357658161026102533.png"},
-        {"no": null, "name": "뮤추얼 필링", "name_en": null, "hex": "#CB6158", "barcode": "8809939538316", "chip": "2026/5/3353028754540632938.png"},
-        {"no": null, "name": "캔디 플러프", "name_en": null, "hex": "#D34870", "barcode": "8809939536916", "chip": "2025/4/1986618814623592392.jpg"},
-        {"no": null, "name": "뮤트 라일락", "name_en": null, "hex": "#A54867", "barcode": "8809939536862", "chip": "2025/4/6642805290421083078.jpg"},
-        {"no": null, "name": "바이올렛 게이즈", "name_en": null, "hex": "#792A47", "barcode": "8809939536817", "chip": "2025/4/8019274791436981629.jpg"},
-        {"no": null, "name": "베리 스프링", "name_en": null, "hex": "#F24955", "barcode": "8809939536763", "chip": "2025/4/9194388564806209286.jpg"},
-        {"no": null, "name": "쿨리스트", "name_en": null, "hex": "#D5133F", "barcode": "8809939531089", "chip": "2026/1/4312416212493831336.png"},
-        {"no": null, "name": "러즈틱", "name_en": null, "hex": "#D10E2E", "barcode": "8809939531072", "chip": "2026/1/251684388388201055.png"},
-        {"no": null, "name": "스파이스드 업", "name_en": null, "hex": "#781C3A", "barcode": "8809939531102", "chip": "2026/1/8198193434732097121.png"},
-        {"no": null, "name": "예이 오어 네이", "name_en": null, "hex": "#F14B31", "barcode": "8809939531096", "chip": "2026/1/38942297920946692.png"}
+        {"no": null, "display_no": "01", "name": "로지 프로미스", "name_en": null, "hex": "#DC596D", "barcode": "8809939538309", "chip": "2026/5/4357658161026102533.png"},
+        {"no": null, "display_no": "02", "name": "뮤추얼 필링", "name_en": null, "hex": "#CB6158", "barcode": "8809939538316", "chip": "2026/5/3353028754540632938.png"},
+        {"no": null, "display_no": "03", "name": "캔디 플러프", "name_en": null, "hex": "#D34870", "barcode": "8809939536916", "chip": "2025/4/1986618814623592392.jpg"},
+        {"no": null, "display_no": "04", "name": "뮤트 라일락", "name_en": null, "hex": "#A54867", "barcode": "8809939536862", "chip": "2025/4/6642805290421083078.jpg"},
+        {"no": null, "display_no": "05", "name": "바이올렛 게이즈", "name_en": null, "hex": "#792A47", "barcode": "8809939536817", "chip": "2025/4/8019274791436981629.jpg"},
+        {"no": null, "display_no": "06", "name": "베리 스프링", "name_en": null, "hex": "#F24955", "barcode": "8809939536763", "chip": "2025/4/9194388564806209286.jpg"},
+        {"no": null, "display_no": "07", "name": "쿨리스트", "name_en": null, "hex": "#D5133F", "barcode": "8809939531089", "chip": "2026/1/4312416212493831336.png"},
+        {"no": null, "display_no": "08", "name": "러즈틱", "name_en": null, "hex": "#D10E2E", "barcode": "8809939531072", "chip": "2026/1/251684388388201055.png"},
+        {"no": null, "display_no": "09", "name": "스파이스드 업", "name_en": null, "hex": "#781C3A", "barcode": "8809939531102", "chip": "2026/1/8198193434732097121.png"},
+        {"no": null, "display_no": "10", "name": "예이 오어 네이", "name_en": null, "hex": "#F14B31", "barcode": "8809939531096", "chip": "2026/1/38942297920946692.png"}
       ]
     },
     {
@@ -2877,16 +2877,16 @@
       "checked_at": "2026-11-17",
       "skipped": "펄 클라우드",
       "shades": [
-        {"no": null, "name": "글로이", "name_en": null, "hex": "#D46B84", "barcode": "8805545394117", "barcodes_more": ["6902395984696"], "chip": "2026/8/1958885621580833358.jpg"},
-        {"no": null, "name": "로즈구미", "name_en": null, "hex": "#BA4951", "barcode": "8805545394070", "chip": "2026/8/8620973601382944917.jpg"},
-        {"no": null, "name": "멜팅 구미", "name_en": null, "hex": "#D16E6F", "barcode": "8805545370692", "barcodes_more": ["6902395984689"], "chip": "2026/4/206358696579117140.jpg"},
-        {"no": null, "name": "모브 젤리", "name_en": null, "hex": "#AB6678", "barcode": "8805545377004", "barcodes_more": ["6902395984726"], "chip": "2026/4/6503316236193024044.jpg"},
-        {"no": null, "name": "베이글 피치", "name_en": null, "hex": "#9D453D", "barcode": "6902395984672", "chip": "2026/3/4669493773324199258.png"},
-        {"no": null, "name": "썸머 바이트", "name_en": null, "hex": "#BC476C", "barcode": "6902395984733", "chip": "2026/4/3911370889156416315.png"},
-        {"no": null, "name": "듀 온", "name_en": null, "hex": "#A6385B", "barcode": "6902395984740", "chip": "2026/4/6775707043500214989.png"},
-        {"no": null, "name": "스위튼", "name_en": null, "hex": "#871B33", "barcode": "6902395984764", "chip": "2026/4/1146824889352978612.png"},
-        {"no": null, "name": "허니 베어", "name_en": null, "hex": "#9C6862", "barcode": "6902395984771", "chip": "2026/4/5437417831030992746.png"},
-        {"no": null, "name": "토프 드롭", "name_en": null, "hex": "#8B4B54", "barcode": "6902395984757", "chip": "2026/4/8289028008078229909.png"}
+        {"no": null, "display_no": "01", "name": "글로이", "name_en": null, "hex": "#D46B84", "barcode": "8805545394117", "barcodes_more": ["6902395984696"], "chip": "2026/8/1958885621580833358.jpg"},
+        {"no": null, "display_no": "02", "name": "로즈구미", "name_en": null, "hex": "#BA4951", "barcode": "8805545394070", "chip": "2026/8/8620973601382944917.jpg"},
+        {"no": null, "display_no": "03", "name": "멜팅 구미", "name_en": null, "hex": "#D16E6F", "barcode": "8805545370692", "barcodes_more": ["6902395984689"], "chip": "2026/4/206358696579117140.jpg"},
+        {"no": null, "display_no": "04", "name": "모브 젤리", "name_en": null, "hex": "#AB6678", "barcode": "8805545377004", "barcodes_more": ["6902395984726"], "chip": "2026/4/6503316236193024044.jpg"},
+        {"no": null, "display_no": "05", "name": "베이글 피치", "name_en": null, "hex": "#9D453D", "barcode": "6902395984672", "chip": "2026/3/4669493773324199258.png"},
+        {"no": null, "display_no": "06", "name": "썸머 바이트", "name_en": null, "hex": "#BC476C", "barcode": "6902395984733", "chip": "2026/4/3911370889156416315.png"},
+        {"no": null, "display_no": "07", "name": "듀 온", "name_en": null, "hex": "#A6385B", "barcode": "6902395984740", "chip": "2026/4/6775707043500214989.png"},
+        {"no": null, "display_no": "08", "name": "스위튼", "name_en": null, "hex": "#871B33", "barcode": "6902395984764", "chip": "2026/4/1146824889352978612.png"},
+        {"no": null, "display_no": "09", "name": "허니 베어", "name_en": null, "hex": "#9C6862", "barcode": "6902395984771", "chip": "2026/4/5437417831030992746.png"},
+        {"no": null, "display_no": "10", "name": "토프 드롭", "name_en": null, "hex": "#8B4B54", "barcode": "6902395984757", "chip": "2026/4/8289028008078229909.png"}
       ]
     },
     {
