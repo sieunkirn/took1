@@ -692,8 +692,10 @@
       "checked_at": "2026-11-17",
       "skipped": "스트로베리밀크, 뮤트밀크, 모브밀크",
       "shades": [
-        {"no": null, "display_no": "01", "name": "캔디밀크", "name_en": null, "hex": "#FFBAD0", "barcode": "8809701411106", "chip": "2024/1/3267094060829435167.png"},
-        {"no": null, "display_no": "03", "name": "뮤트밀크", "name_en": null, "hex": "#D58395", "barcode": "8809701411120", "chip": "2024/1/5844536049992435458.png", "color_source": "published_swatch_reference", "color_reference_url": "https://lip2sync.com/eae262da/31859b/"}
+        {"no": null, "display_no": "01", "name": "캔디밀크", "name_en": null, "hex": "#F0BECF", "barcode": "8809701411106", "chip": "2024/1/3267094060829435167.png", "color_source": "provided_shade_chart"},
+        {"no": "02", "name": "스트로베리밀크", "name_en": null, "hex": "#E58395", "barcode": "8809701411113", "chip": "2024/1/4475358763005537886.png", "color_source": "provided_shade_chart"},
+        {"no": null, "display_no": "03", "id_suffix": "s02", "name": "뮤트밀크", "name_en": null, "hex": "#CA8A98", "barcode": "8809701411120", "chip": "2024/1/5844536049992435458.png", "color_source": "provided_shade_chart"},
+        {"no": "04", "name": "모브밀크", "name_en": null, "hex": "#D4A0C4", "barcode": "8809701411137", "chip": "2024/1/1359345102986085609.png", "color_source": "provided_shade_chart"}
       ]
     },
     {

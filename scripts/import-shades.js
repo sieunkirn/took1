@@ -37,7 +37,7 @@ export function buildShades(source, products, reference) {
       const hex = normalizeHex(s.hex);
       if (!hex) throw new Error(`${entry.product_id} ${s.no || s.name}: 색상값이 잘못됨 (${s.hex})`);
       // 한 상품 페이지에 여러 라인이 묶여 같은 번호가 두 번 나오면 뒤의 것에 -2, -3 을 붙인다
-      const base = `${p.id}-${s.no || 's' + String(i + 1).padStart(2, '0')}`;
+      const base = `${p.id}-${s.id_suffix || s.no || 's' + String(i + 1).padStart(2, '0')}`;
       let id = base;
       for (let k = 2; ids.has(id); k++) id = `${base}-${k}`;
       ids.add(id);

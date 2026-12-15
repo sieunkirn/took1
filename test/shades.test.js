@@ -36,7 +36,7 @@ test('호수 데이터: 고유 id·바코드, 올바른 EAN-13, 실제 제품에
     if (s.color_source === 'published_swatch_reference' || s.color_source === 'estimated_from_retail_option_image') {
       assert.match(s.color_reference_url, /^https:\/\//);
     } else {
-      assert.equal(s.color_source, 'oliveyoung_color_chip');
+      assert.ok(['oliveyoung_color_chip', 'provided_shade_chart'].includes(s.color_source), s.id);
     }
     assert.equal(s.color_family_source, 'estimated_from_color');
     assert.ok(s.shade_color);
