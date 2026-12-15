@@ -19924,13 +19924,13 @@
   "shade_no": null,
   "shade_color": "모브콜",
   "shade_color_en": "Mauve Call",
-  "color_hex": "#000000",
+  "color_hex": "#986369",
   "color_lab": {
-   "L": 0,
-   "a": 0,
-   "b": 0
+   "L": 47.78,
+   "a": 22.3,
+   "b": 5.49
   },
-  "color_family": "burgundy",
+  "color_family": "rose",
   "color_family_source": "estimated_from_color",
   "color_source": "oliveyoung_color_chip",
   "swatch_url": "https://image.oliveyoung.co.kr/cfimages/cf-goods/uploads/images/item/2024/11/1188700373327163996.png",
