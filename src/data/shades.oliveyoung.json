@@ -296,7 +296,9 @@
       "checked_at": "2026-11-18",
       "skipped": "06 모브 모어, 04 번트칠리",
       "shades": [
-        {"no": "12", "name": "피치 카라멜", "name_en": null, "hex": "#E59681", "barcode": "8809820741405", "chip": "2024/5/8858308525299954478.jpg"}
+        {"no": "12", "name": "피치 카라멜", "name_en": null, "hex": "#E59681", "barcode": "8809820741405", "chip": "2024/5/8858308525299954478.jpg"},
+        {"no": "06", "name": "모브 모어", "name_en": null, "hex": "#AF4F58", "barcode": "8809820740446", "chip": "2022/8/5496535190613229599.jpg"},
+        {"no": "04", "name": "번트칠리", "name_en": null, "hex": "#C53C2F", "barcode": "8809820740422", "chip": "2022/8/2578119402904558956.jpg"}
       ]
     },
     {
@@ -373,7 +375,16 @@
       "skipped": "멀잇 오버 앤 오버, 모스트 큐리어스, 비셔스, 루비 트루, 그레이셔스, 보데이셔스, 것시, 도옌, 데카던스",
       "shades": [
         {"no": null, "display_no": "01", "name": "엑스트라 칠리", "name_en": null, "hex": "#A31802", "barcode": "773602673032", "chip": "2023/2/4742669432931213065.jpg"},
-        {"no": null, "display_no": "02", "name": "하이퍼볼리", "name_en": null, "hex": "#E43250", "barcode": "773602646098", "chip": "2023/2/2440163814930876526.jpg"}
+        {"no": null, "display_no": "02", "name": "하이퍼볼리", "name_en": null, "hex": "#E43250", "barcode": "773602646098", "chip": "2023/2/2440163814930876526.jpg"},
+        {"no": null, "display_no": "03", "name": "멀잇 오버 앤 오버", "name_en": null, "hex": "#B4363B", "barcode": "773602673025", "chip": "2023/2/8443329798740259029.jpg"},
+        {"no": null, "display_no": "04", "name": "모스트 큐리어스", "name_en": null, "hex": "#C0253B", "barcode": "773602646081", "chip": "2023/2/5959716360082475988.jpg"},
+        {"no": null, "display_no": "05", "name": "비셔스", "name_en": null, "hex": "#B5261D", "barcode": "773602646050", "chip": "2023/2/3329296161247394750.jpg"},
+        {"no": null, "display_no": "06", "name": "루비 트루", "name_en": null, "hex": "#D62032", "barcode": "773602646142", "chip": "2023/2/2274063101682367045.jpg"},
+        {"no": null, "display_no": "07", "name": "그레이셔스", "name_en": null, "hex": "#E93D51", "barcode": "773602646197", "chip": "2023/2/2584874001965871053.jpg"},
+        {"no": null, "display_no": "08", "name": "보데이셔스", "name_en": null, "hex": "#A64641", "barcode": "773602646036", "chip": "2023/2/3551641425524037527.jpg"},
+        {"no": null, "display_no": "09", "name": "것시", "name_en": null, "hex": "#CB0102", "barcode": "773602646166", "chip": "2023/3/1790025516490733275.jpg"},
+        {"no": null, "display_no": "10", "name": "도옌", "name_en": null, "hex": "#BE1C1C", "barcode": "773602646111", "chip": "2023/2/8004499488473044574.jpg"},
+        {"no": null, "display_no": "11", "name": "데카던스", "name_en": null, "hex": "#952B3F", "barcode": "773602646104", "chip": "2023/2/388218410571313354.jpg"}
       ]
     },
     {
@@ -447,7 +458,13 @@
       "skipped": "01 레몬 밤, 04 애플 드롭, 06 그레이프 셔벗, 14 코코 누드, 13 텐저린 밀크, 12 샤이 모브",
       "shades": [
         {"no": "08", "name": "슈가 퍼플", "name_en": null, "hex": "#EE72B8", "barcode": "8809925133310", "chip": "2023/8/110546703855183861.png"},
-        {"no": "09", "name": "코코 밀크", "name_en": null, "hex": "#BD442C", "barcode": "8809925133327", "chip": "2023/8/8198263032989879010.png"}
+        {"no": "09", "name": "코코 밀크", "name_en": null, "hex": "#BD442C", "barcode": "8809925133327", "chip": "2023/8/8198263032989879010.png"},
+        {"no": "01", "name": "레몬 밤", "name_en": null, "hex": "#AD4A3C", "barcode": "8809925112308", "chip": "2023/5/209147603756782601.png"},
+        {"no": "04", "name": "애플 드롭", "name_en": null, "hex": "#A2182B", "barcode": "8809925112735", "chip": "2023/5/2959108028822808994.png"},
+        {"no": "06", "name": "그레이프 셔벗", "name_en": null, "hex": "#95293C", "barcode": "8809925112759", "chip": "2023/5/6580685896378181115.png"},
+        {"no": "14", "name": "코코 누드", "name_en": null, "hex": "#C97B88", "barcode": "8809925188334", "chip": "2026/7/4192945851647424793.jpg"},
+        {"no": "13", "name": "텐저린 밀크", "name_en": null, "hex": "#D5756F", "barcode": "8809925181700", "chip": "2026/7/2983477932935410453.jpg"},
+        {"no": "12", "name": "샤이 모브", "name_en": null, "hex": "#A9685D", "barcode": "8809925181694", "chip": "2026/7/262719559505832853.jpg"}
       ]
     },
     {
@@ -667,7 +684,8 @@
       "checked_at": "2026-11-17",
       "skipped": "스트로베리밀크, 뮤트밀크, 모브밀크",
       "shades": [
-        {"no": null, "display_no": "01", "name": "캔디밀크", "name_en": null, "hex": "#FFBAD0", "barcode": "8809701411106", "chip": "2024/1/3267094060829435167.png"}
+        {"no": null, "display_no": "01", "name": "캔디밀크", "name_en": null, "hex": "#FFBAD0", "barcode": "8809701411106", "chip": "2024/1/3267094060829435167.png"},
+        {"no": null, "display_no": "03", "name": "뮤트밀크", "name_en": null, "hex": "#D58395", "barcode": "8809701411120", "chip": "2024/1/5844536049992435458.png", "color_source": "published_swatch_reference", "color_reference_url": "https://lip2sync.com/eae262da/31859b/"}
       ]
     },
     {
@@ -1066,8 +1084,12 @@
       "checked_at": "2026-11-17",
       "skipped": "글로우 립 컬러 01 그레이스 베이지*, 글로우 립 컬러 02 그레이스 그레이프*, 글로우 립 컬러 06 언그레이스*, 글로우 립 컬러 08 빈티지넛트*",
       "shades": [
-        {"no": null, "display_no": "01", "name": "글로우 립 컬러 05 빈티지레드*", "name_en": null, "hex": "#B0414B", "barcode": "8809506706001", "chip": "2024/7/1880110117367448747.jpg"},
-        {"no": null, "display_no": "02", "name": "글로우 립 컬러 04 로코 드라마*", "name_en": null, "hex": "#DA556B", "barcode": "8809506703970", "chip": "2024/7/6873420768062110606.jpg"}
+        {"no": null, "display_no": "05", "name": "빈티지레드*", "name_en": null, "hex": "#B0414B", "barcode": "8809506706001", "chip": "2024/7/1880110117367448747.jpg"},
+        {"no": null, "display_no": "04", "name": "로코 드라마*", "name_en": null, "hex": "#DA556B", "barcode": "8809506703970", "chip": "2024/7/6873420768062110606.jpg"},
+        {"no": null, "display_no": "01", "name": "그레이스 베이지", "name_en": null, "hex": "#AF6664", "barcode": "8809506703482", "chip": "2024/7/6925295072717588861.jpg"},
+        {"no": null, "display_no": "02", "name": "그레이스 그레이프", "name_en": null, "hex": "#BD6A70", "barcode": "8809506703499", "chip": "2024/7/7110350601990381414.jpg"},
+        {"no": null, "display_no": "06", "name": "언그레이스", "name_en": null, "hex": "#CF8787", "barcode": "8809506706902", "chip": "2024/10/7172035838357098072.jpg"},
+        {"no": null, "display_no": "08", "name": "빈티지넛트", "name_en": null, "hex": "#80575A", "barcode": "8800327140005", "chip": "2025/10/3044385635802197477.jpg"}
       ]
     },
     {
@@ -1106,7 +1128,9 @@
       "shades": [
         {"no": "01", "name": "로즈핑크", "name_en": null, "hex": "#CE272C", "barcode": "8801051499193", "chip": "2024/8/8825827454009211068.jpg"},
         {"no": "02", "name": "핑크메이트", "name_en": null, "hex": "#C90921", "barcode": "8801051499209", "chip": "2024/8/3560508510470730235.jpg"},
-        {"no": "03", "name": "피크닉레드", "name_en": null, "hex": "#84393F", "barcode": "8801051499216", "chip": "2024/8/6231305526946106770.jpg"}
+        {"no": "03", "name": "피크닉레드", "name_en": null, "hex": "#84393F", "barcode": "8801051499216", "chip": "2024/8/6231305526946106770.jpg"},
+        {"no": "04", "name": "레드시그널", "name_en": null, "hex": "#5F4045", "barcode": "8801051499223", "chip": "2024/8/26088371660029684.jpg"},
+        {"no": "05", "name": "체리키스", "name_en": null, "hex": "#53393F", "barcode": "8801051499230", "chip": "2024/8/627603502372670703.jpg"}
       ]
     },
     {
@@ -1191,7 +1215,8 @@
       "checked_at": "2026-11-17",
       "skipped": null,
       "shades": [
-        {"no": "107", "name": "아다지오", "name_en": null, "hex": "#CD7C76", "barcode": "8809526845209", "chip": "2024/10/7445217137110464423.jpg"}
+        {"no": "107", "name": "아다지오", "name_en": null, "hex": "#CD7C76", "barcode": "8809526845209", "chip": "2024/10/7445217137110464423.jpg"},
+        {"no": "101", "name": "루바토", "name_en": "Rubato", "hex": "#CF525B", "barcode": null, "chip": null, "color_source": "published_swatch_reference", "color_reference_url": "https://lip2sync.com/41a9960c/101-e2599e/"}
       ]
     },
     {
@@ -1543,7 +1568,17 @@
         {"no": "11", "name": "캣츠 핑크 시럽", "name_en": null, "hex": "#ED7687", "barcode": "8806194078434", "chip": "2025/7/1555338962128675125.jpg"},
         {"no": "14", "name": "달콤허니시럽", "name_en": null, "hex": "#AA5D54", "barcode": "8806194079950", "chip": "2025/11/4072841404798459827.png"},
         {"no": "18", "name": "멜로즈 시럽 기획", "name_en": null, "hex": "#DAA295", "barcode": "8806194085210", "chip": "2026/8/5858566216526715986.jpg"},
-        {"no": "19", "name": "던모브 시럽 기획", "name_en": null, "hex": "#C29397", "barcode": "8806194085227", "chip": "2026/8/3679609851841189135.jpg"}
+        {"no": "19", "name": "던모브 시럽 기획", "name_en": null, "hex": "#C29397", "barcode": "8806194085227", "chip": "2026/8/3679609851841189135.jpg"},
+        {"no": "01", "name": "밀크티 시럽", "name_en": null, "hex": "#BB7452", "barcode": "8806194074337", "chip": "2025/3/8333275600260385955.jpg"},
+        {"no": "03", "name": "피치 시럽", "name_en": null, "hex": "#BF5445", "barcode": "8806194074351", "chip": "2025/3/1900068985648435567.jpg"},
+        {"no": "04", "name": "무화과 시럽", "name_en": null, "hex": "#CB645D", "barcode": "8806194074368", "chip": "2025/3/4780453324215895987.jpg"},
+        {"no": "05", "name": "사과 시럽", "name_en": null, "hex": "#C3433A", "barcode": "8806194074375", "chip": "2025/3/8532603064097290630.jpg"},
+        {"no": "07", "name": "쿨 로즈 시럽", "name_en": null, "hex": "#974759", "barcode": "8806194074634", "chip": "2025/3/5256761094984675233.jpg"},
+        {"no": "09", "name": "웜 로즈 시럽", "name_en": null, "hex": "#A7494D", "barcode": "8806194076591", "chip": "2025/3/2668377786394183736.jpg"},
+        {"no": "02", "name": "살구 시럽", "name_en": null, "hex": "#CF754E", "barcode": "8806194074344", "chip": "2025/3/402213972844317180.jpg"},
+        {"no": "06", "name": "플럼 시럽", "name_en": null, "hex": "#8A354C", "barcode": "8806194074627", "chip": "2025/3/879268816822027832.jpg"},
+        {"no": "08", "name": "그레이프 시럽", "name_en": null, "hex": "#AA5A60", "barcode": "8806194074641", "chip": "2025/3/4595997293129046007.jpg"},
+        {"no": "10", "name": "베리 시럽", "name_en": null, "hex": "#E67E8D", "barcode": "8806194076607", "chip": "2025/3/776947782635972937.jpg"}
       ]
     },
     {
@@ -2114,7 +2149,8 @@
       "shades": [
         {"no": "02", "name": "피그당", "name_en": null, "hex": "#E35568", "barcode": "8800303331182", "chip": "2025/11/7780683754944733363.jpg"},
         {"no": "11", "name": "앵두 퐁당", "name_en": null, "hex": "#F57080", "barcode": "8800303332240", "chip": "2026/1/3907801489666147931.jpg"},
-        {"no": "12", "name": "사과당", "name_en": null, "hex": "#E24040", "barcode": "8800303331205", "chip": "2025/11/1167774792456003131.jpg"}
+        {"no": "12", "name": "사과당", "name_en": null, "hex": "#E24040", "barcode": "8800303331205", "chip": "2025/11/1167774792456003131.jpg"},
+        {"no": "07", "name": "호두당", "name_en": null, "hex": "#B88682", "barcode": "8800303331199", "chip": "2025/11/4089551857442021509.jpg"}
       ]
     },
     {
@@ -3397,7 +3433,8 @@
       "checked_at": "2026-11-18",
       "skipped": "01 베리슈",
       "shades": [
-        {"no": "27", "name": "스륵 마롱 크림 기획 (", "name_en": null, "hex": "#DF7973", "barcode": "8806194079974", "chip": "2025/10/1967527417898719020.png"}
+        {"no": "27", "name": "스륵 마롱 크림", "name_en": null, "hex": "#DF7973", "barcode": "8806194079974", "chip": "2025/10/1967527417898719020.png"},
+        {"no": "01", "name": "베리슈", "name_en": null, "hex": "#CA8294", "barcode": "8806194059983", "chip": "2024/8/6757055406379471179.jpg"}
       ]
     },
     {
