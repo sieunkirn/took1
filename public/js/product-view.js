@@ -30,16 +30,26 @@ export function tryOnCard(product, { onDetail }) {
   const more = el('div', { class: 'more-shades more-detail' },
     el('span', { text: t('tg.more') }),
     el('img', { src: 'images/product-flow/card-chevron.svg', alt: '', draggable: 'false' }));
+  function fitShadeLabel() {
+    const label = shadeLabelOf(current);
+    nowName.textContent = label;
+    const prefix = current.shade_no ? `${current.shade_no} ` : '';
+    if (prefix && label.startsWith(prefix) && nowName.clientWidth > 0 && nowName.scrollWidth > nowName.clientWidth) {
+      nowName.textContent = label.slice(prefix.length);
+    }
+  }
   function renderNow() {
     const label = shadeLabelOf(current);
     nowLine.hidden = !label;
     nowDot.style.background = current.color_hex; // 호수 색은 실제 색 (CLAUDE.md 예외)
     nowName.textContent = label;
+    requestAnimationFrame(fitShadeLabel);
   }
   const setShade = (s) => { current = s; renderNow(); };
   renderNow();
   const card = productCard(product);
   card.append(el('div', { class: 'cur-shade' }, nowLine, more));
+  document.fonts?.ready.then(fitShadeLabel);
   card.classList.add('card-tap');
   card.setAttribute('role', 'button');
   card.tabIndex = 0;
