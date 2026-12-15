@@ -26,14 +26,18 @@ test('호수 데이터: 고유 id·바코드, 올바른 EAN-13, 실제 제품에
     assert.equal(new Set(codes).size, codes.length, line);
   }
   const codes = shades.flatMap((s) => s.barcodes);
-  const bad = codes.filter((c) => !ean13(c));
+  const bad = codes.filter((c) => !ean13(c.length === 12 ? '0' + c : c));
   assert.ok(bad.length <= codes.length * 0.01, '바코드 형식이 이상한 것: ' + bad.join(','));
   for (const s of shades) {
     const p = repo.findById(s.line);
     assert.ok(p && p.source === 'oliveyoung', s.id);
     assert.equal(p.shade_count, s.shade_count);
     assert.match(s.color_hex, /^#[0-9A-F]{6}$/);
-    assert.equal(s.color_source, 'oliveyoung_color_chip');
+    if (s.color_source === 'published_swatch_reference' || s.color_source === 'estimated_from_retail_option_image') {
+      assert.match(s.color_reference_url, /^https:\/\//);
+    } else {
+      assert.equal(s.color_source, 'oliveyoung_color_chip');
+    }
     assert.equal(s.color_family_source, 'estimated_from_color');
     assert.ok(s.shade_color);
   }

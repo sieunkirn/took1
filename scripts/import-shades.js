@@ -64,6 +64,7 @@ export function buildShades(source, products, reference) {
         color_family: familyOf(lab),
         color_family_source: 'estimated_from_color',
         color_source: s.color_source || source.color_source || 'oliveyoung_color_chip',
+        ...(s.color_reference_url ? { color_reference_url: s.color_reference_url } : {}),
         swatch_url: s.chip ? (source.chip_base || '') + s.chip : null,
         finish: p.finish,
         finish_source: p.finish_source,
