@@ -2,10 +2,10 @@
 // 서버는 repository.js 가 JSON 파일을 읽어 setProducts() 로 넣고, 브라우저(정적 모드)는 data/products.json 을 받아 넣는다.
 let products = [];
 
-// 실데이터 / 시연용 구분 (2026-11-20): 올리브영에서 수집한 레코드만 실데이터(source: 'oliveyoung').
+// 올리브영 수집 상품과 수동으로 등록한 실물 상품은 실데이터다.
 // 시연용 호수(source: 'demo')와 가상 제품 27개(products.json, source 없음)는 모두 시연용이다.
 // 화면의 '시연용' 배지(public/js/demo.js)와 '실데이터만 보기'가 이 함수 하나로 판단한다
-export const isDemo = (p) => !!p && p.source !== 'oliveyoung';
+export const isDemo = (p) => !!p && p.source !== 'oliveyoung' && p.source !== 'manual';
 
 // 실데이터만 보기: 켜져 있으면 시연용 레코드를 목록·찾기·이름 부르기에서 모두 뺀다.
 // 서버는 요청마다(AsyncLocalStorage), 브라우저(정적 모드)는 기기 설정으로 정하므로 '지금 켜졌는지 묻는 함수'를 받는다

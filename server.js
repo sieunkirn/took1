@@ -13,6 +13,7 @@ import { normalizeHex } from './src/lib/color.js';
 import { BROWSER_LIBS } from './src/lib/browser-libs.js';
 import { setRealOnlyGetter } from './src/lib/catalog.js';
 import { createBasketStore, normalizeCard, validCard } from './src/lib/basket-store.js';
+import { createBoothHandler } from './src/lib/booth.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
 // .env (서버 전용 설정). 없으면 기본값
@@ -116,9 +117,12 @@ async function handleBasket(req, res, url) {
   return sendJson(res, 405, { error: '지원하지 않는 요청입니다.' });
 }
 
+const handleBooth = createBoothHandler({ sendJson, readBody, findById });
+
 async function handleApi(req, res, url) {
   const path = url.pathname;
   const q = url.searchParams;
+  if (path === '/api/booth') return handleBooth(req, res, url);
   if (path === '/api/basket' || path === '/api/basket/send') return handleBasket(req, res, url);
 
   // 가격 범위 (거울 퀵 추천의 가격 드래그 바, 2026-11-21)

@@ -164,20 +164,64 @@ await step('스크롤바: 표시만 숨기고 스크롤 동작은 유지', async
 });
 
 // 홈·팔레트는 2026-11-16 TOOK_prototype 디자인(컬러)으로 바뀌어 무채색 검사를 하지 않는다
-// 1 제품 장면 → 2 입술 장면 → 3 'Tap The Screen'(처음부터 3초) → 누르면 바로 거울 (2026-11-24). 4번 버튼 화면은 ?step=4 로만 보인다
-await step('홈: 제품 장면 → 입술 장면 → 3초 안에 Tap The Screen → 누르면 바로 거울, ?step=4 버튼 2개 → 거울·NFC', async () => {
+// 로고와 안내를 표시하면서 영상이 반복된다. 4번 버튼 화면은 ?step=4 로만 보인다.
+await step('홈: 무음 영상 반복 재생과 터치 효과, ?step=4 버튼 2개 → 거울·NFC', async () => {
   await page.goto(BASE + '/');
-  assert.equal(await page.getAttribute('#stage', 'data-step'), '1');
-  await page.click('#stage');
-  assert.equal(await page.getAttribute('#stage', 'data-step'), '2');
-  await page.waitForFunction(() => document.getElementById('stage').dataset.step === '3', null, { timeout: 4000 });
+  assert.equal(await page.getAttribute('#stage', 'data-step'), '3');
+  assert.equal(await page.locator('.hs-pointer-ripple').evaluate((el) => getComputedStyle(el).visibility), 'hidden', '첫 장면에는 터치 원이 보이지 않음');
+  const home = page.locator('#stage');
+  let bounds = await home.boundingBox();
+  await page.mouse.move(bounds.x + bounds.width * 0.25, bounds.y + bounds.height * 0.4);
+  await page.mouse.down();
+  assert.equal(await home.locator('.hs-pointer-ripple').evaluate((el) => getComputedStyle(el).visibility), 'visible', '처음부터 터치한 위치에 원이 나타남');
+  await page.mouse.up();
+  await page.waitForURL(at('palette.html'));
+
+  await page.goto(BASE + '/index.html?step=3');
+  assert.equal(await page.getAttribute('#stage', 'data-step'), '3');
   await assertTypeface(page, '.hs-tap', 'Inter', '500', '32px');
+  assert.equal(await home.locator('.hs-pointer-ripple').evaluate((el) => getComputedStyle(el).visibility), 'hidden', '탭 안내 중에는 터치 원이 보이지 않음');
   await shot('01-home');
-  // 처음부터 기다리기만 해도 3초쯤에 3번 (2026-11-20 사용자 요청)
+  bounds = await home.boundingBox();
+  await page.mouse.move(bounds.x + bounds.width * 0.25, bounds.y + bounds.height * 0.4);
+  await page.mouse.down();
+  const touch = await home.evaluate((el) => ({
+    x: Number.parseFloat(el.style.getPropertyValue('--touch-x')),
+    y: Number.parseFloat(el.style.getPropertyValue('--touch-y')),
+    active: el.querySelector('.hs-pointer-ripple').classList.contains('is-active'),
+    visible: getComputedStyle(el.querySelector('.hs-pointer-ripple')).visibility,
+  }));
+  assert.ok(Math.abs(touch.x - 225) < 1, `터치 링 X 좌표: ${touch.x}`);
+  assert.ok(Math.abs(touch.y - 576) < 1, `터치 링 Y 좌표: ${touch.y}`);
+  assert.equal(touch.active, true, '터치 링 표시');
+  assert.equal(touch.visible, 'visible', '터치 후 원 표시');
+  await page.mouse.up();
+  await page.waitForURL(at('palette.html'));
+  // 영상은 900×1440 무대를 채우고 로고와 문구가 표시된 상태에서 계속 반복된다.
   await page.goto(BASE + '/');
-  const t0 = Date.now();
-  await page.waitForFunction(() => document.getElementById('stage').dataset.step === '3', null, { timeout: 6000 });
-  assert.ok(Date.now() - t0 < 4500, `Tap The Screen 은 3초쯤 (${Date.now() - t0}ms)`);
+  const introVideos = page.locator('#stage video');
+  assert.equal(await introVideos.count(), 1);
+  assert.deepEqual(await introVideos.evaluate((video) => ({
+    loop: video.loop,
+    muted: video.muted,
+    fit: getComputedStyle(video).objectFit,
+    filter: getComputedStyle(video.parentElement).filter,
+  })), { loop: true, muted: true, fit: 'cover', filter: 'none' });
+  assert.equal(await home.locator('.hs-dim').count(), 0);
+  const introBounds = await introVideos.boundingBox();
+  const stageBounds = await home.boundingBox();
+  for (const edge of ['x', 'y', 'width', 'height']) {
+    assert.ok(Math.abs(introBounds[edge] - stageBounds[edge]) < 1);
+  }
+  assert.ok(Math.abs(introBounds.width / introBounds.height - 900 / 1440) < 0.001);
+  await page.waitForFunction(() => document.querySelector('#stage video').currentTime > 3);
+  assert.deepEqual(await home.locator('.hs-logo, .hs-tap').evaluateAll(
+    (elements) => elements.map((element) => getComputedStyle(element).opacity),
+  ), ['1', '1']);
+  await page.waitForFunction(() => {
+    const video = document.querySelector('#stage video');
+    return !video.paused && video.currentTime > 0 && video.currentTime < 2;
+  }, null, { timeout: 7000 });
   await page.click('#stage');
   await page.waitForURL(at('palette.html'));
   await page.goto(BASE + '/index.html?step=4');
@@ -435,14 +479,14 @@ if (STATIC) {
     }
   });
 
-  await step('제품 상세: 라카 호수 20개를 아코디언에서 고르고 접은 뒤에도 선택을 유지', async () => {
+  await step('제품 상세: 라카 호수 20개를 가로로 밀어 고르고 닫은 뒤에도 선택을 유지', async () => {
     const pg = await freshTab('detail-many', { lang: 'ko' });
     try {
       await pg.addInitScript(() => sessionStorage.setItem('took.fcSel', JSON.stringify({ exact: '#D17082', texture: 'glossy' })));
       await pg.goto(BASE + '/palette.html?mode=recs');
       const card = pg.locator('#rec-list [data-product-id="OY-A000000232483-313"]');
       const detail = pg.locator('section.fd');
-      const toggle = detail.getByRole('button', { name: /전체 호수/ });
+      const grid = detail.getByRole('listbox', { name: '호수' });
       const chips = detail.locator('.fd-chip');
       const lastShade = detail.locator('[data-id="OY-A000000232483-320"]');
       await card.click();
@@ -471,21 +515,13 @@ if (STATIC) {
       });
       const fits = { scroll: 0, photoVisible: true, stockVisible: true };
       assert.deepEqual(await layout(), fits);
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
-      assert.equal((await toggle.textContent()).trim(), '');
-      assert.equal(await chips.count(), 7);
-      await toggle.press('Enter');
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      assert.equal(await detail.getByRole('button', { name: /전체 호수/ }).count(), 0);
       assert.equal(await chips.count(), 20);
-      assert.equal(await detail.locator('.fd-shade-track').isVisible(), true);
-      const viewport = await detail.locator('.fd-shade-scroll').evaluate((node) => {
-        const selection = node.querySelector('[aria-selected="true"]').getBoundingClientRect();
-        const bounds = node.getBoundingClientRect();
-        return { height: node.clientHeight, total: node.scrollHeight, scroll: node.scrollTop,
-          selectedVisible: selection.top >= bounds.top && selection.bottom <= bounds.bottom };
-      });
-      assert.ok(viewport.height === 306 && viewport.total > viewport.height && viewport.selectedVisible);
-      assert.equal(viewport.scroll, 0, '선택된 호수가 두 번째 줄이면 첫 줄의 원도 온전히 보인다');
+      assert.deepEqual(await grid.evaluate((node) => ({
+        overflow: node.scrollWidth > node.clientWidth,
+        scrollbar: getComputedStyle(node).scrollbarWidth,
+        webkitScrollbar: getComputedStyle(node, '::-webkit-scrollbar').display,
+      })), { overflow: true, scrollbar: 'none', webkitScrollbar: 'none' });
       await pg.evaluate(() => document.fonts.ready);
       const stockLayout = () => detail.locator('.fd-stock-panel').evaluate(async (panel) => {
         await panel.querySelector('.fd-here > span img').decode();
@@ -504,14 +540,18 @@ if (STATIC) {
       assert.equal(await detail.locator('.fd-available').textContent(), '구매 가능');
       assert.match(await detail.locator('.fd-available img').getAttribute('src'), /detail-selected\.svg$/);
       assert.deepEqual(await stockLayout(), soldOutLayout);
+      const beforeDrag = await grid.evaluate((node) => node.scrollLeft);
+      const bounds = await grid.boundingBox();
+      await pg.mouse.move(bounds.x + bounds.width * 0.85, bounds.y + bounds.height / 2);
+      await pg.mouse.down();
+      await pg.mouse.move(bounds.x + bounds.width * 0.15, bounds.y + bounds.height / 2, { steps: 12 });
+      assert.ok(await grid.evaluate((node) => node.scrollLeft) > beforeDrag);
+      await pg.mouse.up();
+      assert.equal(await nextShade.getAttribute('aria-selected'), 'true');
+      await pg.waitForFunction(() => !document.querySelector('.fd-grid.drag-scrolling'));
       await lastShade.click();
       assert.equal(await lastShade.getAttribute('aria-selected'), 'true');
       assert.equal(await detail.locator('.fd-here[data-sold-out] > strong').textContent(), '0개');
-      await toggle.click();
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
-      assert.equal(await detail.locator('.fd-shade-track').isVisible(), false);
-      assert.equal(await chips.count(), 7);
-      assert.equal(await lastShade.getAttribute('aria-selected'), 'true');
       assert.deepEqual(await layout(), fits);
       if (SHOTS) await pg.screenshot({ path: `${SHOTS}/05-detail-many-shades.png` });
       await detail.locator('.fd-close').click();
@@ -520,21 +560,29 @@ if (STATIC) {
       await card.click();
       await lastShade.waitFor();
       assert.equal(await lastShade.getAttribute('aria-selected'), 'true');
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
-      await toggle.press('Enter');
-      assert.equal(await detail.locator('.fd-shade-scroll').evaluate((node) => node.scrollTop), 163);
+      const selectedVisible = await lastShade.evaluate((node) => {
+        const chip = node.getBoundingClientRect();
+        const scroll = node.closest('.fd-grid').getBoundingClientRect();
+        return chip.left >= scroll.left && chip.right <= scroll.right + 1;
+      });
+      assert.equal(selectedVisible, true);
     } finally { await pg.close(); }
   });
 
-  await step('부스 NFC: 시트 테스트 버튼과 페리페라 리더기 입력이 같은 08호 누끼 상세를 열기', async () => {
+  await step('부스 NFC: 테스트 버튼 없이 페리페라 리더기 입력으로 08호 누끼 상세 열기', async () => {
     const pg = await freshTab('booth-nfc', { lang: 'ko' });
     try {
       await pg.goto(BASE + '/palette.html');
-      const button = pg.locator('#fc-nfc-test');
-      assert.equal(await button.isVisible(), false);
       await pg.click('#fc-sbtn');
-      assert.equal(await button.textContent(), 'NFC 테스트');
-      await button.click();
+      assert.equal(await pg.locator('#fc-nfc-test').count(), 0);
+      // 키보드 모드 리더기가 포장 바코드와 Enter를 빠르게 보내는 흐름을 재현한다.
+      await pg.evaluate(() => {
+        for (const key of [...'8809644495102', 'Enter']) {
+          document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        }
+      });
+      await pg.locator('#nfc-modal[data-state="hit"]:not([hidden])').waitFor({ timeout: 8000 });
+      await pg.getByRole('button', { name: '제품 정보 보기' }).click();
       const detail = pg.locator('section.fd:not([hidden])');
       const selected = detail.locator('[data-id="OY-A000000128184-08"][aria-selected="true"]');
       const photo = detail.locator('.fd-img');
@@ -565,7 +613,6 @@ if (STATIC) {
       assert.deepEqual(shadeGrid, [774, 143, 96, 96, 113, 'content-box', '6px']);
       await assertTypeface(pg, '.fd-chip[aria-selected="true"] .fd-shade-label > strong', 'Noto Sans KR', '700', '17px');
       await assertTypeface(pg, '.fd-chip[aria-selected="true"] .fd-shade-label > span', 'Noto Sans KR', '500', '14px');
-      assert.equal(await pg.locator('#nfc-modal').isVisible(), false, '테스트 버튼은 인식 대기 없이 상세를 연다');
       if (SHOTS) await pg.screenshot({ path: `${SHOTS}/06-booth-peripera.png` });
       const boothShades = await detail.locator('.fd-chip[data-id]').evaluateAll((chips) =>
         chips.map((chip) => chip.dataset.id));
@@ -576,16 +623,11 @@ if (STATIC) {
       }
       await detail.locator('.fd-close').click();
       await detail.waitFor({ state: 'hidden' });
-      assert.equal(await button.isVisible(), true);
-
-      // 키보드 모드 리더기가 포장 바코드와 Enter를 빠르게 보내는 흐름을 재현한다.
-      await pg.evaluate(() => {
-        for (const key of [...'8809644495102', 'Enter']) {
-          document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
-        }
-      });
-      await pg.locator('#nfc-modal[data-state="hit"]:not([hidden])').waitFor({ timeout: 8000 });
-      await verifyPeripera();
+      const recs = pg.locator('#rec-list .card[data-product-id]');
+      await recs.nth(1).waitFor();
+      assert.equal(await recs.first().getAttribute('data-product-id'), 'OY-A000000128184-08');
+      assert.equal(await pg.locator('#rec-list [data-product-id^="OY-A000000128184"]').count(), 1);
+      assert.equal(await pg.locator('#fc-nfc-test').count(), 0);
     } finally { await pg.close(); }
   });
 

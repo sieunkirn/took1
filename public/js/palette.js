@@ -23,8 +23,9 @@ import { realOnly } from './demo.js';
 import { warmApi } from './api.js';
 import { t as tr } from './i18n.js';
 import { createNfcWindow } from './nfc-window.js'; // NFC 태그 시트 (세 번째 창, 2026-11-19)
-import { BOOTH_NFC_SHADE_ID, findTagProduct, listenNfc } from './nfc.js';
+import { BOOTH_NFC_SHADE_ID, isConfirmationTag, listenNfc, openAdminFromTag } from './nfc.js';
 import { PRODUCT_DETAIL_LINES } from './product-detail-images.js';
+import { BOOTH_URL, boothKey, receiveBooth } from './booth-receiver.js';
 import { hexToRgb, lookHex } from '../lib/color.js';
 import { state as lip, video } from './lip-state.js';
 import { applyLook } from './lip-look.js';
@@ -101,8 +102,6 @@ const sel = {
   exact: saved.exact || null, // NFC·추천 제품처럼 그대로 입힐 색
 };
 let mode = 'arc';
-// 로고 버튼 '눌러 주세요' 애니메이션 상태 (아래 nudge): 색을 바꿔서 보여 줄 차례인지 · 화면을 만지는 중인지 · 처음 준비가 끝났는지
-let nudgeWant = false, touching = false, nudgeReady = false;
 // 다이얼이 돌아간 각도 (시계 방향 +). 칸 s 의 가운데 = 위(손잡이) 기준 s*SEG + rot → 손잡이 아래 칸 = -rot/SEG
 let rot = -segOf(sel.fam, sel.k) * SEG;
 const dialHex = () => FAMILIES[sel.fam].stops[sel.k];
@@ -340,34 +339,16 @@ function pick(fam, k) {
 // ---------- 시트·다크 모드 버튼 ----------
 const sheet = $('fc-sheet');
 const sbtn = $('fc-sbtn');
-const nfcTest = $('fc-nfc-test');
-const nfcTestStatus = $('fc-nfc-test-status');
-let nfcTestRequest = 0;
-function resetNfcTest() {
-  nfcTestRequest++;
-  nfcTest.disabled = false;
-  nfcTestStatus.textContent = '';
-}
 const GRID_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="currentColor">'
   + [5, 24, 43].flatMap((y) => [5, 24, 43].map((x) => `<circle cx="${x}" cy="${y}" r="4.9"/>`)).join('') + '</g></svg>';
 sbtn.innerHTML = `<span class="fc-sbtn-art" aria-hidden="true"></span><span class="fc-sbtn-logo">${markSvg()}</span><span class="fc-sbtn-grid">${GRID_SVG}</span>`;
-sbtn.addEventListener('click', () => { nudgeWant = false; clearTimeout(nudgeTimer); nudge(false); setMode(mode === 'arc' ? 'recs' : 'arc'); });
-// ---------- 로고 버튼 '눌러 주세요' 애니메이션 (2026-11-29 사용자 요청) ----------
-// 색을 만든 뒤(다이얼·질감·농도로 색이 바뀐 뒤) 손을 떼고 NUDGE_WAIT 동안 가만히 있으면, 동그라미가 톡 눌렸다가 흰 물결이 퍼진다 (took-ui.css .fc-sbtn.nudge). 로고 버튼을 누를 때까지 계속 돈다 (2026-11-29 사용자 요청).
-// 화면을 만지는 동안은 세지 않고, 다시 색을 바꾸면 처음부터 다시 센다. 색을 바꿀 때마다 나온다(로고 버튼을 누른 뒤에도, 2026-11-29 사용자 요청). 시트가 열려 있으면 안 나온다.
-// 처음 들어올 때 정해 둔 색은 '만든 색'이 아니라서 세지 않는다 (맨 아래 nudgeReady)
-const NUDGE_WAIT = 2000;
-let nudgeTimer = 0;
-function nudge(on) { sbtn.classList.toggle('nudge', on && !reduce && mode === 'arc'); }
-function nudgeLater() {
-  clearTimeout(nudgeTimer);
-  if (nudgeWant && !touching) nudgeTimer = setTimeout(() => nudge(true), NUDGE_WAIT); // nudgeWant 는 로고 버튼을 누를 때까지 그대로 (만졌다 떼면 다시 나온다)
+sbtn.addEventListener('click', () => setMode(mode === 'arc' ? 'recs' : 'arc'));
+
+function showTagConfirmation() {
+  sbtn.classList.remove('nfc-confirmed');
+  void sbtn.offsetWidth; // 직전 물결이 퍼지는 중에도 새 태그에 맞춰 다시 시작한다.
+  sbtn.classList.add('nfc-confirmed');
 }
-function nudgeArm() { if (!nudgeReady) return; nudgeWant = true; nudge(false); nudgeLater(); }
-stage.addEventListener('pointerdown', () => { touching = true; clearTimeout(nudgeTimer); nudge(false); }, true);
-const nudgeUp = () => { if (!touching) return; touching = false; nudgeLater(); };
-window.addEventListener('pointerup', nudgeUp, true);
-window.addEventListener('pointercancel', nudgeUp, true);
 // (오른쪽 위 다크/화이트 모드 동그라미는 2026-11-16 사용자 요청으로 뺐다)
 // (언어 버튼은 2026-11-17 사용자 요청으로 홈에만 — 여기서 바꾸지 않는다)
 // (왼쪽 세로 메뉴 = 스캔·NFC·9점·집 알약은 2026-11-26 사용자 요청으로 뺐다. 처음으로 = 위 로고, 추천 = 가운데 로고 버튼)
@@ -377,7 +358,6 @@ function setMode(m, { instant = false } = {}) {
   const wasOpen = mode === 'recs';
   mode = m === 'recs' || m === 'sheet' ? 'recs' : 'arc'; // 예전 주소 ?mode=sheet 도 추천 결과로
   stage.dataset.mode = mode;
-  if (mode !== 'arc') { nudgeWant = false; clearTimeout(nudgeTimer); nudge(false); } // 시트가 열리면(NFC 등 버튼 말고 열린 때도) '눌러 주세요' 끝
   // 시트를 내리는 동안에는 안의 목록(또는 호수 화면)을 그대로 둔 채 같이 내려간다 (took-ui.css .fc-closing). 다 내려가면(0.45초) 정리한다
   const sliding = wasOpen && mode === 'arc' && !instant && !reduce;
   clearTimeout(closeTimer);
@@ -398,7 +378,6 @@ function setMode(m, { instant = false } = {}) {
   sbtn.setAttribute('aria-expanded', String(open));
   sbtn.setAttribute('aria-label', tr(open ? 'fc.sheetClose' : 'fc.sheet'));
   sheet.inert = !open;
-  if (!open) resetNfcTest();
   if (!open && !sliding) window.dispatchEvent(new Event('took:shades-close')); // 시트를 내리면 호수 화면도 닫힌 채로 (내려가는 중이면 다 내려간 뒤, 위 closeTimer)
   wheel.setAttribute('aria-valuetext', chosen());
   if (open) queueRecs(0); // 로고 버튼을 누르면 바로 지금 색의 추천 제품
@@ -673,9 +652,11 @@ let want = recKey(); // 추천할 색·질감·농도: 바·동그라미·NFC �
 let shown = null; // 지금 목록이 보여 주는 색·질감·농도
 let recTimer = 0;
 let recSeq = 0; // 늦게 온 이전 응답은 버린다
+let taggedRec = null; // NFC로 연 제품은 현재 추천 목록 맨 앞에 보여 준다
 function colorChanged() {
-  nudgeArm(); // 색이 바뀌었다 → 잠깐 뒤 로고 버튼 '눌러 주세요'
-  want = recKey();
+  const key = recKey();
+  if (key !== want) taggedRec = null;
+  want = key;
   if (mode === 'recs') queueRecs(250);
 }
 function queueRecs(ms) {
@@ -709,29 +690,38 @@ async function loadRecs() {
   const seq = ++recSeq;
   shown = key;
   status(tr('fc.searching'));
-  recDots.replaceChildren();
-  recList.replaceChildren(...skeletonCards(4));
-  const { ok, body } = await api('api/recommend?' + new URLSearchParams({ hex, texture, limit: RECOMMEND_COUNT }));
+  const tagged = taggedRec;
+  const skeletons = skeletonCards(4);
+  const params = new URLSearchParams({ hex, texture, limit: RECOMMEND_COUNT });
+  if (tagged) {
+    params.set('exclude', tagged.product.line || tagged.product.id);
+    params.set('limit', RECOMMEND_COUNT - 1);
+  }
+  showDots(tagged ? [tagged.product] : []);
+  recList.replaceChildren(...(tagged ? [tagged.card] : []), ...skeletons);
+  recList.scrollTop = 0;
+  const result = await api('api/recommend?' + params).catch(() => null);
   if (seq !== recSeq) return; // 그새 색이 또 바뀌었다
-  if (!ok) {
+  skeletons.forEach((card) => card.remove());
+  if (!result?.ok) {
     shown = null; // 다음에 열면 다시 찾는다
-    status(body.error || tr('lip.recFail'));
-    recList.replaceChildren();
+    status(result?.body.error || tr('lip.recFail'));
     return;
   }
+  const { body } = result;
   // 고른 질감 제품이 먼저, 모자라면 비슷한 색의 다른 질감 제품으로 채운다 (recommend.js recommendByTexture)
   const n = body.matched ?? body.products.length;
   const m = body.products.length - n;
   const tex = tr('texture.' + texture);
   status(!body.products.length ? tr('fc.none') : !m ? tr('fc.guideTex', { n, tex }) : n ? tr('fc.guideMix', { n, m, tex }) : tr('fc.noTex', { m, tex }));
-  showDots(body.products);
+  showDots(tagged ? [tagged.product, ...body.products] : body.products);
   // 카드가 떠오르는 동안(아래에서 14px 올라옴)에는 스크롤 맞춤을 끈다 (2026-11-27 "처음 열면 카드가 살짝 가려짐"):
   // 맞춤이 떠오르기 전 자리(아래로 밀린 카드)를 기준으로 목록을 31px 내려 버려서, 카드가 제자리에 오면 윗부분이 잘렸다
   recList.style.scrollSnapType = 'none';
   clearTimeout(snapTimer);
   snapTimer = setTimeout(() => { recList.style.scrollSnapType = ''; }, 900);
   recList.scrollTop = 0;
-  recList.replaceChildren(...body.products.map((product) => tryOnCard(product, cardOpts())));
+  recList.append(...body.products.map((product) => tryOnCard(product, cardOpts())));
 }
 // ---------- 자세히 보기 = 검정 전체 화면 (2026-11-28 사용자 요청) ----------
 // 추천 카드를 누르거나 NFC 태그를 하면 열린다: 위 제품 정보, 호수 시트(누르면 바로 입술에), 재고 현황(고른 호수 기준, 품절이면 가까운 매장).
@@ -760,11 +750,9 @@ function openDetail(t) {
   detailOf = t;
   const icon = (name) => el('img', { src: `images/product-flow/detail-${name}.svg`, alt: '', draggable: 'false' });
   const close = el('button', { type: 'button', class: 'fd-close', 'aria-label': tr('tg.close'), onclick: () => closeDetail() }, icon('close'));
-  const shadeRowSize = 7;
   const grid = el('div', { class: 'fd-grid', role: 'listbox', 'aria-label': tr('tg.shades') },
-    ...Array.from({ length: shadeRowSize }, () => el('span', { class: 'fd-chip wait', 'aria-hidden': 'true' }, el('i'))));
-  const shadeScroll = el('div', { class: 'fd-shade-scroll', id: 'fd-shade-choices' }, grid);
-  const shadePanel = el('div', { class: 'fd-shades' }, shadeScroll);
+    ...Array.from({ length: 7 }, () => el('span', { class: 'fd-chip wait', 'aria-hidden': 'true' }, el('i'))));
+  const shadePanel = el('div', { class: 'fd-shades' }, grid);
   const stockBox = el('div', { class: 'fd-stock' });
   const showStock = !realOnly();
   const storeName = (s) => s[lang()] || s.en;
@@ -834,44 +822,9 @@ function openDetail(t) {
   };
   const fillGrid = (shades) => {
     if (!shades.length) { grid.replaceChildren(el('p', { class: 'fd-empty', text: tr('nw.noShades') })); return; }
-    if (shades.length <= shadeRowSize) {
-      grid.replaceChildren(...shades.map(shadeChip));
-    } else {
-      const toggle = el('button', { type: 'button', class: 'fd-shade-toggle',
-        'aria-label': tr('tg.shadesAll'), 'aria-controls': shadeScroll.id, 'aria-expanded': 'false',
-        onclick: () => showShades(toggle.getAttribute('aria-expanded') !== 'true') },
-      el('img', { src: 'images/figma-sleep/back.svg', alt: '', draggable: 'false' }));
-      const thumb = el('span', { class: 'fd-shade-thumb' });
-      const track = el('span', { class: 'fd-shade-track', 'aria-hidden': 'true', hidden: '' }, thumb);
-      function updateTrack() {
-        const scrollRange = shadeScroll.scrollHeight - shadeScroll.clientHeight;
-        track.hidden = toggle.getAttribute('aria-expanded') !== 'true' || scrollRange <= 1;
-        if (track.hidden) return;
-        const size = Math.max(10, 100 * shadeScroll.clientHeight / shadeScroll.scrollHeight);
-        thumb.style.height = `${size}%`;
-        thumb.style.top = `${(100 - size) * shadeScroll.scrollTop / scrollRange}%`;
-      }
-      function showShades(expanded) {
-        toggle.setAttribute('aria-expanded', String(expanded));
-        shadePanel.classList.toggle('fd-shades-expanded', expanded);
-        const selectedIndex = Math.max(0, shades.findIndex((s) => s.id === t.picked?.id));
-        const rowStart = Math.floor(selectedIndex / shadeRowSize) * shadeRowSize;
-        const start = Math.min(rowStart, shades.length - shadeRowSize);
-        const visible = expanded ? shades : shades.slice(start, start + shadeRowSize);
-        grid.replaceChildren(...visible.map(shadeChip));
-        shadeScroll.scrollTop = 0;
-        const selected = grid.querySelector('[aria-selected="true"]');
-        if (expanded && selected && selected.offsetTop + selected.offsetHeight > shadeScroll.clientHeight) {
-          shadeScroll.scrollTop = selected.offsetTop;
-        }
-        updateTrack();
-      }
-      shadePanel.classList.add('fd-shades-accordion');
-      shadePanel.prepend(toggle);
-      shadePanel.append(track);
-      shadeScroll.addEventListener('scroll', updateTrack);
-      showShades(false);
-    }
+    grid.replaceChildren(...shades.map(shadeChip));
+    const selected = grid.querySelector('[aria-selected="true"]');
+    if (selected) grid.scrollLeft = selected.offsetLeft + selected.offsetWidth - grid.clientWidth;
     renderNow();
   };
   const body = el('div', { class: 'fd-body' },
@@ -888,19 +841,19 @@ function openDetail(t) {
         el('span', { class: 'fd-stock-update' }, icon('refresh'), tr('tg.stockUpdated'))),
       stockBox) : null);
   detail.replaceChildren(el('div', { class: 'fd-top' }, el('strong', { text: tr('tg.detail') }), close), body);
+  detail.hidden = false;
   renderNow();
   if (t.shades) fillGrid(t.shades);
   else loadShades(p).then((shades) => { if (detailOf === t) { t.shades = shades; fillGrid(shades); } });
-  detail.hidden = false;
   stage.classList.add('fd-open');
   if (!reduce && opacity < 1) {
-    const duration = 520;
+    const duration = t.fromBooth ? 150 : 520;
     detailFade = detail.animate([{ opacity }, { opacity: 1 }], {
       duration: duration * (1 - opacity), easing: 'cubic-bezier(.25, .55, .3, 1)',
     });
     if (opacity === 0) {
       // 거울 화면이 어두워지기 시작한 뒤 제품 정보가 가볍게 떠오른다.
-      const delay = 50;
+      const delay = t.fromBooth ? 25 : 50;
       body.animate([{ transform: 'translateY(16px)' }, { transform: 'none' }], {
         delay, duration: duration - delay, fill: 'backwards', easing: 'cubic-bezier(.22, 1, .36, 1)',
       });
@@ -969,10 +922,14 @@ function wearTaggedProduct(p) {
   spinTo(-nearestSeg(segOf(near.fam, near.k)) * SEG, 0, false);
   tryProduct(p, { quiet: true });
 }
-function openTaggedDetail(p, source = null) {
+function openTaggedDetail(p) {
   colorChanged();
+  const card = tryOnCard(p, cardOpts());
+  taggedRec = { product: p, card };
+  shown = null;
+  recSeq++;
   setMode('recs');
-  openDetail({ p, picked: p.shade_no ? p : null, shades: null, card: source });
+  openDetail({ p, picked: p.shade_no ? p : null, shades: null, card });
 }
 
 const nfcWin = createNfcWindow({
@@ -987,26 +944,19 @@ const nfcWin = createNfcWindow({
   // 2026-11-28 다시: 카드를 거치지 않고 바로 검정 상세 화면(추천 카드의 자세히 보기와 같은 화면). 닫으면 뒤에 이 색과 비슷한 추천 립 목록
   onProduct: openTaggedDetail,
 });
-const tagToWindow = (code) => { resetNfcTest(); return nfcWin.show(code); };
-listenNfc(tagToWindow);
-nfcTest.addEventListener('click', async () => {
-  if (mode !== 'recs' || nfcTest.disabled || !detail.hidden) return;
-  const request = ++nfcTestRequest;
-  nfcTest.disabled = true;
-  nfcTestStatus.textContent = '';
-  const p = await findTagProduct(BOOTH_NFC_SHADE_ID, api).catch(() => null);
-  if (request !== nfcTestRequest) return;
-  nfcTest.disabled = false;
-  if (!detail.hidden) return;
-  if (!p?.color_hex) { nfcTestStatus.textContent = tr('fc.nfcTestFail'); return; }
-  wearTaggedProduct(p);
-  openTaggedDetail(p, nfcTest);
+listenNfc((code) => {
+  if (openAdminFromTag(code)) return;
+  if (isConfirmationTag(code)) {
+    showTagConfirmation();
+    return;
+  }
+  nfcWin.show(code);
 });
 // 홈에서 태그하고 넘어온 경우 (home.js 가 took.pendingTag 에 남긴 번호): 들어오자마자 NFC 창에서 그 제품을 보여 준다
 {
   let pending = null;
   try { pending = sessionStorage.getItem('took.pendingTag'); sessionStorage.removeItem('took.pendingTag'); } catch { /* 저장 불가 환경 */ }
-  if (pending) tagToWindow(pending);
+  if (pending) nfcWin.show(pending);
   // 홈 4번의 NFC 버튼으로 왔으면(home.js 가 took.nfcWait 를 남김) 태그 안내를 띄우고 리더기를 기다린다 (2026-11-21)
   let nfcWait = false;
   try { nfcWait = !!sessionStorage.getItem('took.nfcWait'); sessionStorage.removeItem('took.nfcWait'); } catch { /* 저장 불가 환경 */ }
@@ -1020,7 +970,24 @@ drawTex();
 setMode(new URLSearchParams(location.search).get('mode'), { instant: true }); // 화면 확인용 ?mode=recs
 if (bareStart) { lip.hex = null; applyLook(); } // 맨입술로 시작 (위 bareStart)
 else toLips();
-nudgeReady = true; // 여기부터 바뀌는 색 = 사람이 만든 색 (위 nudge)
+if (boothKey) {
+  receiveBooth({
+    api: new URL('api/booth', BOOTH_URL).href,
+    key: boothKey,
+    async onSelection(product, _revision, isCurrent) {
+      if (!product) {
+        if (detailOf?.fromBooth) closeDetail();
+        return;
+      }
+      const result = await api('api/products/' + encodeURIComponent(product.id));
+      if (!isCurrent()) return;
+      const localProduct = result.body?.product;
+      if (!localProduct?.color_hex) throw new Error('시연 제품을 찾을 수 없습니다.');
+      wearTaggedProduct(localProduct);
+      openDetail({ p: localProduct, picked: null, shades: null, card: null, fromBooth: true });
+    },
+  });
+}
 // 추천에 쓸 제품 데이터를 미리 읽어 둔다: 가운데 로고 버튼을 눌렀을 때 바로 목록이 뜨게 (api.js warmApi). 카메라가 먼저 켜지게 조금 뒤에
 setTimeout(warmApi, 600);
 // 자동 테스트·화면 확인용

@@ -6,6 +6,7 @@ const assert = (await import('node:assert/strict')).default;
 const { readFileSync } = await import('node:fs');
 const repo = await import('../src/lib/repository.js');
 const { recommendByColor, recommendByTexture } = await import('../src/lib/recommend.js');
+const { isDemo } = await import('../src/lib/catalog.js');
 const { loadAndBuild } = await import('../scripts/import-shades.js');
 
 const shades = repo.allShades().filter((s) => s.source === 'oliveyoung'); // 실제 호수만
@@ -25,14 +26,18 @@ test('호수 데이터: 고유 id·바코드, 올바른 EAN-13, 실제 제품에
     assert.equal(new Set(codes).size, codes.length, line);
   }
   const codes = shades.flatMap((s) => s.barcodes);
-  const bad = codes.filter((c) => !ean13(c));
+  const bad = codes.filter((c) => !ean13(c.length === 12 ? '0' + c : c));
   assert.ok(bad.length <= codes.length * 0.01, '바코드 형식이 이상한 것: ' + bad.join(','));
   for (const s of shades) {
     const p = repo.findById(s.line);
     assert.ok(p && p.source === 'oliveyoung', s.id);
     assert.equal(p.shade_count, s.shade_count);
     assert.match(s.color_hex, /^#[0-9A-F]{6}$/);
-    assert.equal(s.color_source, 'oliveyoung_color_chip');
+    if (s.color_source === 'published_swatch_reference' || s.color_source === 'estimated_from_retail_option_image') {
+      assert.match(s.color_reference_url, /^https:\/\//);
+    } else {
+      assert.ok(['oliveyoung_color_chip', 'provided_shade_chart'].includes(s.color_source), s.id);
+    }
     assert.equal(s.color_family_source, 'estimated_from_color');
     assert.ok(s.shade_color);
   }
@@ -224,7 +229,7 @@ test('질감 추천: 다이얼 28색 × 질감 5개 = 140 조합의 추천 목�
     const r = recommendByTexture(hex, t, { limit: 6 });
     assert.equal(r.matched, 6, hex + ' ' + t + ' 는 그 질감 제품 6개');
     // 2026-11-26: 가짜(사진 없는) 질감 제품은 모두 뺐다. 새틴·시어·쉬머는 질감이 애매한 실제 제품에 시연용 질감을 배정(finish-demo.json)
-    assert.ok(r.products.every((p) => p.source === 'oliveyoung' && p.image_url), hex + ' ' + t + ': 실제 제품·사진 있음');
+    assert.ok(r.products.every((p) => !isDemo(p) && p.image_url), hex + ' ' + t + ': 실제 제품·사진 있음');
     lists.add(t + ':' + r.products.map((p) => p.id).join(','));
   }
   assert.equal(lists.size, 140);

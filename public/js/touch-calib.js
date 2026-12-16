@@ -170,9 +170,6 @@
     try { history.replaceState(history.state, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash); } catch { /* 없음 */ }
     const go = () => engine.startCalib();
     if (ROOT.document.body) go(); else ROOT.addEventListener('DOMContentLoaded', go, { once: true });
-  } else if (params.get('calibtest') === '1') {
-    const go = () => engine.startTest();
-    if (ROOT.document.body) go(); else ROOT.addEventListener('DOMContentLoaded', go, { once: true });
   }
 
   function createEngine(root) {
@@ -196,7 +193,6 @@
     };
     let saved = load();
     let calib = null; // 보정 화면 상태
-    let test = null; // 정확도 테스트 화면 상태
     const syn = new WeakSet(); // 우리가 만든 이벤트 (다시 가로채지 않게)
     const wins = new Set();
     const gestures = new Map(); // pointerId → 진행 중인 터치
@@ -204,7 +200,7 @@
     const listeners = new Set(); // 상태가 바뀌면 알린다 (미리보기의 터치 보정 버튼 상자)
     const notify = () => { syncTouch(); listeners.forEach((f) => { try { f(); } catch { /* 닫힌 화면 */ } }); };
 
-    const isActive = () => !!(saved || sim || debug || calib || test);
+    const isActive = () => !!(saved || sim || debug || calib);
 
     // 시뮬레이션: 필름이 화면에 잘못 대응된 모습을 흉내 낸다 (90° 회전 + 가로 0.85·세로 0.77 + 이동)
     const simDistort = (x, y) => {
@@ -583,11 +579,8 @@
     const POINTER = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'];
     const BLOCK_TOUCH = ['touchstart', 'touchmove', 'touchend', 'touchcancel'];
     const BLOCK_MOUSE = ['mousedown', 'mousemove', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu'];
-    // 관리자 화면(admin.html)은 보정값을 걸지 않고 태블릿 터치 그대로 쓴다 (2026-11-15). 조정·정확도 테스트 화면을 연 동안만 가로챈다
-    const rawPage = /\/admin(\.html)?$/.test(root.location.pathname);
     function managed(e) {
       if (!isActive()) return false;
-      if (rawPage && !calib && !test) return false;
       if (e.type.startsWith('touch')) return true;
       if (typeof e.pointerType === 'string' && e.pointerType) return e.pointerType === 'touch' || (sim && e.pointerType === 'mouse');
       if (sim) return true; // 시뮬레이션: 마우스도 터치로 본다
@@ -617,7 +610,6 @@
       if (sim && e.type === 'pointermove' && e.buttons === 0 && !gestures.has(e.pointerId)) { if (debug) debugShow(rawRoot(e, win), correct(rawRoot(e, win)), true); return; }
       const P = rawRoot(e, win);
       if (calib) { calibInput(e.type, e.pointerId, P); return; }
-      if (test) { testInput(e.type, e.pointerId, P); return; }
       // 손가락마다 따로 처리한다 (키보드를 빨리 치면 앞 손가락을 떼기 전에 다음 손가락이 닿는다. 예전처럼 첫 손가락만 받으면 그 키가 빠진다)
       if (e.type === 'pointerdown') {
         if (gestures.has(e.pointerId)) up(e.pointerId, null, P, true); // 짝이 안 맞은 이전 터치는 정리
@@ -651,7 +643,7 @@
       const t = e.type;
       const startT = (sim ? t === 'mousedown' : t === 'touchstart' && e.touches?.length === 1);
       const endT = sim ? t === 'mouseup' : (t === 'touchend' || t === 'touchcancel' || (t === 'touchstart' && e.touches?.length > 1));
-      if (startT && !calib && !test && isHome(win)) {
+      if (startT && !calib && isHome(win)) {
         clearLongPress();
         const t0 = performance.now();
         lp = { tick: setInterval(() => {
@@ -742,7 +734,6 @@
         <div data-btns style="position:absolute;left:50%;top:62%;translate:-50% 0;width:92%;display:none;gap:14px">
           <button type="button" data-act="save" style="flex:1 1 0;min-width:0;padding:0 8px;min-height:96px;font-size:19px;font-weight:700;border-radius:14px;border:0;background:#111;color:#fff">저장</button>
           <button type="button" data-act="retry" style="flex:1 1 0;min-width:0;padding:0 8px;min-height:96px;font-size:19px;font-weight:700;border-radius:14px;border:2px solid #111;background:#fff;color:#111">다시 하기</button>
-          <button type="button" data-act="test" style="flex:1.4 1 0;min-width:0;padding:0 8px;min-height:96px;font-size:18px;font-weight:700;border-radius:14px;border:2px solid #111;background:#fff;color:#111">지금 보정값으로 테스트만</button>
         </div>
         <div data-finger style="position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;background:rgba(0,0,0,.25);border:2px solid #111;display:none;pointer-events:none"></div>
         <button type="button" data-act="cancel" data-calib-exempt style="position:absolute;right:12px;top:12px;min-height:40px;padding:4px 14px;border-radius:10px;border:1px solid #999;background:#fff;color:#555;font-size:14px">닫기 (마우스·Esc)</button>`;
@@ -797,7 +788,7 @@
     }
     function calibIntro() {
       calib.step = -1; calib.pts = []; calib.result = null;
-      showBtns(saved ? ['test'] : []); // 보정값이 있으면 그 값으로 테스트만 해 볼 수도 있다
+      showBtns([]);
       q$('[data-cross]').style.display = 'none';
       q$('[data-finger]').style.display = 'none';
       q$('[data-dots]').innerHTML = '';
@@ -876,21 +867,18 @@
           + `<div style="position:absolute;left:${q[0]}px;top:${q[1]}px;width:8px;height:8px;margin:-4px;border-radius:50%;background:#111"></div>`;
       }).join('');
       q$('[data-msg]').innerHTML = `<b style="font-size:22px">확인</b><br>화면 아무 곳이나 눌러 보세요. 손가락 자리에 점이 따라오면 맞은 거예요.<br>`
-        + `남은 오차: 평균 ${res.rms.toFixed(1)}px · 최대 ${res.max.toFixed(1)}px<br><small style="color:#666">저장하면 바로 정확도 테스트(표시 9개)로 넘어가요</small>`;
+        + `남은 오차: 평균 ${res.rms.toFixed(1)}px · 최대 ${res.max.toFixed(1)}px`;
       showBtns(['save', 'retry']);
     }
     function calibAction(act) {
       if (!calib) return;
       if (act === 'retry') { calibIntro(); showBtns([]); calib.step = 0; calibShowTarget(); return; }
-      if (act === 'test') { closeCalib(); startTest(); return; }
       if (act === 'save' && calib.result) {
         saved = { frame: 'screen', m: calib.result.m, rms: calib.result.rms, max: calib.result.max, size: calib.size, at: new Date().toISOString(), source: 'local' };
         const ok = ls.set(storeKey, JSON.stringify(saved));
-        setLast(null); // 새 보정값 → 예전 테스트 결과는 버린다 (바로 다시 테스트한다)
         closeCalib();
         wins.forEach(prepareWindow);
         if (!ok) toast('이 브라우저는 저장이 안 돼서 이번 화면에서만 적용돼요');
-        startTest(); // 저장하자마자 맞는지 눌러 본다
         return;
       }
       if (act === 'cancel') closeCalib();
@@ -899,99 +887,6 @@
       calib?.ov.remove();
       calib = null;
       root.removeEventListener('keydown', calibKey, true);
-      notify();
-    }
-
-    // ---------- 정확도 테스트: 표시 9개를 보정된 좌표로 눌러 맞았는지 본다 ----------
-    const TEST_TARGETS = [[0.15, 0.12], [0.5, 0.12], [0.85, 0.12], [0.15, 0.5], [0.5, 0.5], [0.85, 0.5], [0.15, 0.88], [0.5, 0.88], [0.85, 0.88]];
-    const HIT_R = 30; // 이 반지름(px) 안이면 맞음 (손가락 버튼 크기 정도)
-    function startTest() {
-      if (calib || test) return;
-      if (!rdoc.body) { root.addEventListener('DOMContentLoaded', startTest, { once: true }); return; }
-      clearLongPress();
-      gestures.clear();
-      primary = null;
-      const ov = rdoc.createElement('div');
-      ov.id = 'took-calib-test';
-      ov.style.cssText = `position:fixed;inset:0;z-index:${Z};background:#000;color:#111;font:500 ${stageFont()}px/1.45 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;`;
-      ov.innerHTML = `${STAGE_HTML}
-        <div data-msg style="position:absolute;left:50%;top:30%;translate:-50% -50%;width:84%;text-align:center;word-break:keep-all"></div>
-        <div data-dots style="position:absolute;inset:0;pointer-events:none"></div>
-        <div data-btns style="position:absolute;left:50%;top:62%;translate:-50% 0;width:92%;display:none;gap:14px">
-          <button type="button" data-act="done" style="flex:1 1 0;min-width:0;padding:0 8px;min-height:96px;font-size:19px;font-weight:700;border-radius:14px;border:0;background:#111;color:#fff">끝내기</button>
-          <button type="button" data-act="again" style="flex:1 1 0;min-width:0;padding:0 8px;min-height:96px;font-size:19px;font-weight:700;border-radius:14px;border:2px solid #111;background:#fff;color:#111">다시 테스트</button>
-          <button type="button" data-act="recal" style="flex:1 1 0;min-width:0;padding:0 8px;min-height:96px;font-size:19px;font-weight:700;border-radius:14px;border:2px solid #111;background:#fff;color:#111">다시 보정</button>
-        </div>
-        <button type="button" data-act="done" data-calib-exempt style="position:absolute;right:12px;top:12px;min-height:40px;padding:4px 14px;border-radius:10px;border:1px solid #999;background:#fff;color:#555;font-size:14px">닫기 (마우스·Esc)</button>`;
-      moveIntoStage(ov);
-      rdoc.body.append(ov);
-      test = { ov, i: 0, res: [], cur: null };
-      wins.forEach(prepareWindow);
-      ov.addEventListener('click', (e) => { // 마우스로 누른 버튼
-        const act = e.target.closest?.('[data-act]')?.dataset.act;
-        if (act) testAction(act);
-      });
-      root.addEventListener('keydown', testKey, true);
-      testShow();
-      notify();
-    }
-    function testKey(e) { if (e.key === 'Escape') { e.preventDefault(); testAction('done'); } }
-    const tq = (s) => test.ov.querySelector(s);
-    const ring = (x, y, r, style) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${r * 2}px;height:${r * 2}px;margin:-${r}px;border-radius:50%;${style}"></div>`;
-    function testShow() {
-      const t = test;
-      tq('[data-btns]').style.display = 'none';
-      if (t.i === 0) tq('[data-dots]').innerHTML = '';
-      const [u, v] = TEST_TARGETS[t.i];
-      const B = stageBox();
-      const x = B.x + u * B.w, y = B.y + v * B.h;
-      t.target = [x, y];
-      tq('[data-dots]').querySelector('[data-now]')?.remove();
-      tq('[data-dots]').insertAdjacentHTML('beforeend', `<div data-now>${ring(x, y, HIT_R, 'border:3px solid #111;background:rgba(0,0,0,.08)')}${ring(x, y, 3, 'background:#111')}</div>`);
-      tq('[data-msg]').innerHTML = `<b style="font-size:22px">정확도 테스트</b><br>${t.i + 1} / ${TEST_TARGETS.length} · 동그라미 가운데를 눌러 주세요`;
-    }
-    function testInput(type, id, P) {
-      const t = test;
-      if (type === 'pointerdown') { if (!t.cur) t.cur = id; return; }
-      if (t.cur !== id || type === 'pointermove') return;
-      t.cur = null;
-      if (type === 'pointercancel') return;
-      const q = correct(P);
-      if (t.i >= TEST_TARGETS.length) { // 결과 화면: 버튼도 보정된 좌표로 누른다
-        const b = btnAt(tq('[data-btns]'), q);
-        if (b) testAction(b.dataset.act); else missMark(t.ov, q);
-        return;
-      }
-      const d = Math.hypot(q[0] - t.target[0], q[1] - t.target[1]);
-      const hit = d <= HIT_R;
-      t.res.push(d);
-      tq('[data-now]')?.remove();
-      tq('[data-dots]').insertAdjacentHTML('beforeend',
-        ring(t.target[0], t.target[1], HIT_R, `border:2px ${hit ? 'solid' : 'dashed'} #111`)
-        + ring(q[0], q[1], 6, hit ? 'background:#111' : 'background:#fff;border:2px solid #111')
-        + `<div style="position:absolute;left:${t.target[0]}px;top:${t.target[1] + HIT_R + 4}px;translate:-50% 0;font-size:13px;font-weight:700">${hit ? '맞음' : '빗나감'} ${d.toFixed(0)}px</div>`);
-      t.i++;
-      if (t.i < TEST_TARGETS.length) { testShow(); return; }
-      const n = t.res.filter((v) => v <= HIT_R).length;
-      const avg = t.res.reduce((s, v) => s + v, 0) / t.res.length;
-      const max = Math.max(...t.res);
-      t.summary = { n, total: TEST_TARGETS.length, avg, max, at: new Date().toISOString() };
-      setLast(t.summary);
-      tq('[data-msg]').innerHTML = `<b style="font-size:22px">${n === TEST_TARGETS.length ? '모두 맞았어요' : `${TEST_TARGETS.length}개 중 ${n}개 맞음`}</b><br>`
-        + `손가락과 눌린 자리 차이: 평균 ${avg.toFixed(0)}px · 최대 ${max.toFixed(0)}px<br><small style="color:#666">검은 점 = 실제로 눌린 자리. 빗나간 곳이 많으면 다시 보정해 주세요</small>`;
-      tq('[data-btns]').style.display = 'flex';
-      notify();
-    }
-    function testAction(act) {
-      if (!test) return;
-      if (act === 'again') { test.i = 0; test.res = []; testShow(); return; }
-      closeTest();
-      if (act === 'recal') startCalib();
-    }
-    function closeTest() {
-      test?.ov.remove();
-      test = null;
-      root.removeEventListener('keydown', testKey, true);
       notify();
     }
 
@@ -1004,7 +899,6 @@
     function reset() {
       ls.del(storeKey);
       saved = builtIn; // 이 기기에 저장한 값만 지운다. 웹에 고정한 값이 있으면 그 값으로 돌아간다
-      setLast(null);
       toast(sim ? '시뮬레이션 보정값을 지웠어요' : builtIn ? '이 기기의 조정값을 지우고 웹에 고정한 값으로 돌아갔어요' : '터치 보정값을 지웠어요');
       notify();
     }
@@ -1013,7 +907,7 @@
         sim, debug, saved: saved ? { rms: saved.rms, max: saved.max, at: saved.at, source: saved.source || 'local' } : null,
         builtIn: builtIn ? { rms: builtIn.rms, max: builtIn.max, at: builtIn.at } : null,
         sameAsBuiltIn: !!(saved && builtIn && saved.m.every((v, i) => Math.abs(v - builtIn.m[i]) < 1e-6)),
-        lastTest: lastSummary, fullscreen: isFullscreen(),
+        fullscreen: isFullscreen(),
       };
     }
 
@@ -1040,7 +934,6 @@
         if (!o) return false;
         saved = { frame: 'screen', ...o, at: o.at || new Date().toISOString(), imported: true, source: 'local' };
         ls.set(storeKey, JSON.stringify(saved));
-        setLast(null);
         wins.forEach(prepareWindow);
         notify();
         return true;
@@ -1085,17 +978,6 @@
       ov.querySelector('[data-act=close]').addEventListener('click', () => ov.remove());
       rdoc.body.append(ov);
     }
-    // 마지막 정확도 테스트 결과 { n, total, avg, max, at } (2026-11-26: 관리자 화면에 날짜를 보여 주려고 기기에 저장한다.
-    // 키는 보정값 키 + 'Test'. 새로 보정하거나·초기화·코드로 바꾸면 지운다 — 그 테스트는 예전 보정값을 잰 것이라서)
-    const TEST_KEY = storeKey + 'Test';
-    const loadTest = () => {
-      try {
-        const v = JSON.parse(ls.get(TEST_KEY));
-        return v && Number.isFinite(v.n) && Number.isFinite(v.total) && Number.isFinite(v.avg) ? v : null;
-      } catch { return null; }
-    };
-    let lastSummary = loadTest();
-    const setLast = (v) => { lastSummary = v; if (v) ls.set(TEST_KEY, JSON.stringify(v)); else ls.del(TEST_KEY); };
     function toast(text) {
       const t = rdoc.createElement('div');
       t.textContent = text;
@@ -1108,7 +990,7 @@
     // 창 전체에 passive: false 인 touchstart·touchmove 가 하나라도 있으면, 브라우저는 손가락이 닿을 때마다 메인 스레드가 그 리스너를
     // 다 돌릴 때까지 스크롤을 시작하지 못한다. 거울은 웹캠 한 장에 90ms 넘게 메인 스레드를 쓰므로 시트 목록 밀기가 아예 안 먹혔다.
     // 보정값이 없으면(지금 매장 기기) 듣기만 하는(passive) 리스너로 걸어 스크롤이 메인 스레드를 기다리지 않게 한다.
-    // 보정·정확도 테스트를 열거나 조정값이 생기면(isActive) 그때 막는 리스너로 바꾼다 (syncTouch: notify·prepareWindow 에서 부른다)
+    // 보정 화면을 열거나 조정값이 생기면(isActive) 그때 막는 리스너로 바꾼다 (syncTouch: notify·prepareWindow 에서 부른다)
     let touchBlocking = false;
     function armTouch(win, block) {
       for (const t of BLOCK_TOUCH) {
@@ -1136,7 +1018,7 @@
     }
 
     return {
-      addWindow, startCalib, startTest, setFlag, reset, status, toast,
+      addWindow, startCalib, setFlag, reset, status, toast,
       toggleFullscreen, isFullscreen, exportCode, importCode, shareCode,
       onChange(f) { listeners.add(f); return () => listeners.delete(f); },
       get saved() { return saved; }, get sim() { return sim; },

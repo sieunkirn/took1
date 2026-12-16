@@ -8,6 +8,7 @@
 //       기기에 덮어 설치할 수 없다(앱을 지우고 새로 설치).
 // 음성 인식(Web Speech API)은 안드로이드 WebView 에 없어서 앱에서는 동작하지 않는다.
 import { execFileSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
@@ -65,6 +66,16 @@ const w = (...p) => join(work, ...p);
 
 // ---------- 2. 리소스(아이콘)·매니페스트·앱 안 파일 묶기 ----------
 cpSync(www, w('assets', 'www'), { recursive: true });
+// APK 전용 수신 키는 dist에 보관하고 웹 배포 파일에는 넣지 않는다.
+const boothKeyFile = join(root, 'dist', 'booth-receiver.key');
+if (!existsSync(boothKeyFile)) writeFileSync(boothKeyFile, randomBytes(32).toString('hex'), { flag: 'wx' });
+const boothKey = readFileSync(boothKeyFile, 'utf8').trim();
+if (!/^[a-f0-9]{64}$/.test(boothKey)) fail('dist/booth-receiver.key 값이 올바르지 않습니다.');
+for (const page of ['booth.html', 'palette.html']) {
+  const boothPage = w('assets', 'www', page);
+  const boothHtml = readFileSync(boothPage, 'utf8');
+  writeFileSync(boothPage, boothHtml.replace('</head>', `<meta name="took-booth-receiver" content="${boothKey}">\n</head>`));
+}
 // 앱은 일반 안드로이드 기기용: 거울 터치 필름 보정값(touch-calib.js BUILT_IN_CODE)을 빼서 터치를 그대로 쓴다 (2026-11-17 사용자 요청)
 // 웹(Vercel)에는 그대로 남는다. 앱에서도 관리자 화면에서 직접 보정해 저장하면 그 기기에서는 적용된다
 const calibFile = w('assets', 'www', 'js', 'touch-calib.js');

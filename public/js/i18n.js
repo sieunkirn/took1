@@ -173,8 +173,6 @@ Object.assign(STRINGS.ko, {
  'home.tapToStart': '화면을 눌러 시작하세요', 'home.tap': 'Tap The Screen',
   'fc.pageTitle': 'took(툭) - Find Your Color', 'fc.title': 'Find Your Color', 'fc.sub': '나만의 컬러를 찾아보세요',
   'fc.sheet': '추천 제품 보기', 'fc.sheetClose': '추천 제품 닫기', 'fc.dial': '컬러 다이얼 (돌려서 색 고르기, 손잡이 아래 칸이 고른 색)',
-  'fc.nfcTest': 'NFC 테스트',
-  'fc.nfcTestFail': '시연 제품을 불러오지 못했어요.',
   'fc.texture': '텍스처: {name} (누르면 바뀌어요)', 'fc.textures': '질감 (옆으로 밀어 바꾸기)',
   'fc.searching': '비슷한 제품을 찾고 있어요', 'fc.none': '비슷한 제품이 없어요', 
 });
@@ -182,8 +180,6 @@ Object.assign(STRINGS.en, {
  'home.tapToStart': 'Tap the screen to start', 'home.tap': 'Tap The Screen',
   'fc.pageTitle': 'took - Find Your Color', 'fc.title': 'Find Your Color', 'fc.sub': 'Find your own color',
   'fc.sheet': 'Show matching products', 'fc.sheetClose': 'Close matching products', 'fc.dial': 'Color dial (turn it; the segment under the handle is your color)',
-  'fc.nfcTest': 'NFC Test',
-  'fc.nfcTestFail': 'Could not load the demo product.',
   'fc.texture': 'Texture: {name} (tap to change)', 'fc.textures': 'Textures (swipe to change)',
   'fc.searching': 'Looking for similar products', 'fc.none': 'No similar products', 
 });
@@ -214,7 +210,7 @@ Object.assign(STRINGS.ko, {
   'nm.title': '제품을 리더기에 대 주세요', 'nm.sub': '들고 계신 립 제품의 색을 입술에 바로 발라 드려요',
   'nm.step1': '제품을 손에 들어요', 'nm.step2': '리더기에 톡 대요', 'nm.step3': '거울 속 입술에 바로 발라져요',
   'nm.dial': '테스트',
-  'nm.hit': '인식했어요', 'nm.applied': '입술에 바로 발라드릴게요', 'nm.toCard': '입술에 발라보기',
+  'nm.hit': '인식했어요', 'nm.applied': '입술에 바로 발라드릴게요', 'nm.toCard': '제품 정보 보기',
   // 카드 담기 (2026-11-23): 휴대폰 담기 화면(basket.html) · 거울에서 카드를 댔을 때
   'bk.title': '카드에 담기', 'bk.sub': '내 카드를 먼저 대고, 마음에 드는 립 제품 태그를 휴대폰 뒷면에 대 주세요.\n거울 리더기에 카드를 대면 담은 립이 입술에 발라져요.',
   'bk.start': 'NFC 켜고 시작', 'bk.listening': '휴대폰 뒷면에 태그를 대 주세요',
@@ -243,7 +239,7 @@ Object.assign(STRINGS.en, {
   'nm.title': 'Hold the product to the reader', 'nm.sub': 'We will put its color on your lips right away',
   'nm.step1': 'Pick up the product', 'nm.step2': 'Tap it on the reader', 'nm.step3': 'See it on your lips in the mirror',
   'nm.dial': 'Test',
-  'nm.hit': 'Got it', 'nm.applied': 'Putting it on your lips now', 'nm.toCard': 'Try it on',
+  'nm.hit': 'Got it', 'nm.applied': 'Putting it on your lips now', 'nm.toCard': 'View product details',
   'bk.title': 'Save to card', 'bk.sub': 'Tap your card first, then tap the lip product tags you like on the back of the phone.\nTap the card on the mirror reader to try them on.',
   'bk.start': 'Turn on NFC', 'bk.listening': 'Hold a tag to the back of the phone',
   'bk.noNfc': "This phone or browser can't read NFC. Please open it in Chrome on an Android phone.",

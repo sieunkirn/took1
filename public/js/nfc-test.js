@@ -1,7 +1,7 @@
 // NFC 테스트 화면 (nfc-test.html, 2026-11-18 · 직원용)
 // 리더기 입력은 손님 화면과 같은 listenNfc 로 듣고, 표 찾기(matchTag)·제품 찾기(findTagProduct)도 같은 함수를 쓴다
 import { $, api, el, shortName } from './common.js';
-import { listenNfc, matchTag, normalizeTag, findTagProduct, NFC_LABELS, NFC_TAGS } from './nfc.js';
+import { listenNfc, matchTag, normalizeTag, findTagProduct, isConfirmationTag, CONFIRMATION_TAG_UID, NFC_LABELS, NFC_TAGS } from './nfc.js';
 
 const result = $('nt-result');
 const rows = $('nt-rows');
@@ -9,16 +9,18 @@ let count = 0;
 let hitTimer = 0;
 
 // 등록된 카드 목록 (이름이 붙은 표 줄만)
-$('nt-cards').replaceChildren(...Object.entries(NFC_LABELS).map(([key, name]) =>
+const confirmationName = '3분 연장용 카드';
+$('nt-cards').replaceChildren(...Object.entries({ [CONFIRMATION_TAG_UID]: confirmationName, ...NFC_LABELS }).map(([key, name]) =>
   el('li', {}, [el('strong', { text: name + ' ' }), el('code', { text: key.length % 2 ? key : key.replace(/(..)(?=.)/g, '$1 ') }), // 글자가 빠진 번호(홀수)는 두 글자씩 끊으면 틀린 자리로 보여서 그대로
-    el('span', { class: 'muted', text: ` (${key.length}글자${key.length % 2 ? ', 일부 빠짐' : ''}) · ${NFC_TAGS[key] || ''}` })])));
+    el('span', { class: 'muted', text: ` (${key.length}글자${key.length % 2 ? ', 일부 빠짐' : ''}) · ${NFC_TAGS[key] || '거울 로고 물결'}` })])));
 
 async function onTag(raw) {
   const code = normalizeTag(raw);
-  const key = matchTag(code);
-  const name = key ? (NFC_LABELS[key] || '표에 있는 태그') : '등록되지 않은 태그';
+  const confirmation = isConfirmationTag(code);
+  const key = confirmation ? CONFIRMATION_TAG_UID : matchTag(code);
+  const name = confirmation ? confirmationName : key ? (NFC_LABELS[key] || '표에 있는 태그') : '등록되지 않은 태그';
   const how = !key ? '표에 없어요' : key === code ? '표의 번호와 똑같아요' : `표의 ${key} 와 같은 카드로 봤어요 (글자 빠짐 감안)`;
-  const p = await findTagProduct(code, api).catch(() => null);
+  const p = confirmation ? null : await findTagProduct(code, api).catch(() => null);
 
   result.replaceChildren(
     el('div', { class: 'nt-card', text: name }),
@@ -27,7 +29,7 @@ async function onTag(raw) {
     p ? el('div', { class: 'nt-prod' }, [
       p.color_hex ? el('span', { class: 'nt-dot', style: `background:${p.color_hex}`, title: p.color_hex }) : null,
       el('div', {}, [el('strong', { text: shortName(p) }), el('span', { class: 'muted', text: p.id })]),
-    ].filter(Boolean)) : el('div', { class: 'nt-meta', text: '찾은 제품 없음' }),
+    ].filter(Boolean)) : el('div', { class: 'nt-meta', text: confirmation ? '거울 화면에서 로고 물결이 한 번 퍼져요' : '찾은 제품 없음' }),
   );
   result.classList.add('hit');
   clearTimeout(hitTimer);

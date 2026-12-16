@@ -14,12 +14,12 @@
   /* 관리자 대시보드 (2026-11-15, 홈 5초 길게 → 여기)
      - 터치 범위 조정: 정전식 터치 필름을 꽂은 뒤 십자 5개를 눌러 터치 좌표를 화면에 맞춘다 (js/touch-calib.js)
      - 조정값은 이 기기 브라우저에 저장된다 (조정값 복사·초기화 버튼은 2026-11-26 사용자 요청으로 뺐다. touch-calib.js 의 BUILT_IN_CODE·exportCode 는 그대로)
-     - 카메라 색 보정(2026-11-20, 11-26 컬러체커 흰색 칸) · 웹캠 연결 설정(11-22) · NFC 테스트(11-18) · 호수 검수(11-18)
+     - 카메라 색 보정(2026-11-20, 11-26 컬러체커 흰색 칸) · 웹캠 연결 설정(11-22) · NFC 테스트(11-18)
      - 화면 고정(2026-11-26): 안드로이드 앱(APK)에서만 제목 줄에 '화면 고정 켜기/끄기' 버튼이 보인다. 웹에서는 할 수 있는 일이 없어 그리지 않는다
      디자인 (2026-11-26 사용자 지정): 왼쪽 메뉴 + 대시보드.
-       제목·날짜시간 알약 → 검은 큰 칸(터치 범위 조정) → 기능 점검 카드 2×2(색 보정·웹캠 카드 태그 = 지금 상태) → 터치 조정 정보
+       제목·날짜시간 알약 → 검은 큰 칸(터치 범위 조정) → 기능 점검 카드 2×2(색 보정·웹캠 카드 태그 = 지금 상태)
        - 왼쪽 메뉴와 기능 점검 카드는 이름·순서가 같다
-       - 설명 문구는 뺐다. 거울로 가는 길은 터치 조정 정보 맨 아래 '스마트 미러로 돌아가기' 회색 줄 하나 (사용자 요청)
+       - 왼쪽 바 맨 아래의 '스마트미러로 가기' 버튼으로 시작 화면을 연다.
      무채색만 쓴다. 색은 wireframe.css 변수라 다크 모드(html[data-theme="dark"])에서는 저절로 뒤집힌다 (큰 칸이 흰색)
      calib.html 처럼 맨 위 창에서 바로 열리고, 키오스크와 같은 5:8 상자를 직접 그린다.
      조정 전에는 터치가 어긋나 있으므로 큰 칸과 상자 밖 검은 여백 어디를 눌러도 조정이 시작된다 */
@@ -43,6 +43,11 @@
   .ad .nav svg.i { width: 20px; height: 20px; }
   .ad .nav.on { --b: var(--paper); color: var(--ink); font-weight: 700; box-shadow: 0 0 0 1px var(--line); cursor: default; }
   .ad .nav:not(.on):active { --b: var(--soft-2); }
+  .ad .ad-back { margin-top: auto; width: 100%; min-height: 90px; flex: none; padding: 12px 6px; border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    --b: var(--ink); --c: var(--paper); text-align: center; font-size: 16px; font-weight: 800; line-height: 1.3; }
+  .ad .ad-back svg.i { width: 26px; height: 26px; }
+  .ad .ad-back:active { opacity: .75; }
 
   /* margin 0: wireframe.css 의 main { margin: 0 auto } 가 칸을 가운데로 줄여 오른쪽 전체가 Figma(668px)보다 16px 좁았다 (2026-11-26) */
   .ad-main { padding: 34px 28px 28px; margin: 0; max-width: none; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
@@ -61,7 +66,7 @@
   .ad .ad-lock svg.i { width: 18px; height: 18px; }
   .ad .ad-lock:active { opacity: 0.7; }
 
-  /* 검은 큰 칸: 조정 전에는 칸 전체가 버튼, 조정 뒤에는 '다시 조정'·'정확도 테스트' 두 버튼 */
+  /* 검은 큰 칸: 조정 전에는 칸 전체가 버튼, 조정 뒤에는 '다시 조정' 버튼 */
   .ad .ad-hero { height: 600px; flex: none; width: 100%; border-radius: 28px; background: var(--ink); color: var(--paper); --b: var(--ink); --c: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; }
   .ad-hero > svg.i { width: 76px; height: 76px; stroke-width: 1.6; }
   .ad-hero h2 { margin: 0; font-size: 40px; line-height: 1.22; font-weight: 800; letter-spacing: -0.04em; color: inherit; }
@@ -88,26 +93,6 @@
   .ad .card .go { width: 40px; height: 40px; border-radius: 50%; background: var(--chip); display: grid; place-items: center; }
   .ad .card .go svg.i { width: 18px; height: 18px; }
 
-  .ad-bottom { display: grid; grid-template-columns: 1fr; flex: 1; min-height: 0; }
-  /* 터치 조정 정보 (Figma 2365:285, 2026-11-26 맞춤): 제목 24+8 · 정보 줄 39(위아래 9 + 글 15×1.35) · 아래 회색 줄 82 · 글은 Bold(700), 줄 높이 1.35 */
-  .ad-box { background: var(--paper); border-radius: 22px; box-shadow: 0 0 0 1px var(--line); padding: 22px 22px 18px; display: flex; flex-direction: column; min-height: 0; }
-  .ad-box h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
-  /* 터치 조정 정보 맨 아래 '스마트 미러로 돌아가기' 회색 줄 (기능 카드와 같은 말투) */
-  .ad .ad-back { margin-top: auto; width: 100%; border-radius: 18px; --b: var(--soft); display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 14px; padding: 18px; box-sizing: border-box; }
-  .ad .ad-back:active { --b: var(--soft-2); }
-  .ad-back .ic, .ad-back .go { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
-  .ad-back .ic { background: var(--paper); }
-  .ad-back .go { background: var(--ink); color: var(--paper); }
-  .ad-back svg.i { width: 20px; height: 20px; stroke-width: 2.16; } /* 20px 로 줄여 그려도 선이 Figma 처럼 1.8px (24칸 기준 1.8 × 24/20) */
-  .ad-back b { display: block; font-size: 18px; font-weight: 700; line-height: 1.35; }
-  .ad-back small { display: block; font-size: 14px; color: var(--mute); margin-top: 3px; line-height: 1.35; }
-  .ad-box-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-  /* 조정 뒤에는 정보 줄이 4~6개라 큰 칸을 줄이고 줄 간격을 좁혀 한 화면에 담는다 */
-  .ad.cal .ad-hero { height: 500px; }
-  .ad.cal .kv { padding: 9px 4px; }
-  .ad .kv { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 4px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.35; }
-  .ad .kv span { color: var(--mute); white-space: nowrap; }
-  .ad .kv b { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body data-idle-reset="off">
@@ -126,11 +111,9 @@
     cam: '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     webcam: '<circle cx="12" cy="10" r="6.5"/><circle cx="12" cy="10" r="2.5"/><path d="M8 20h8M12 16.5V20"/>',
     nfc: '<path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M5.5 5.5a9 9 0 0 0 0 13"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/><circle cx="12" cy="12" r="1.5"/>',
-    swatch: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.4-1.3-1.6-1.3-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 20v-4h-4"/>',
     check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 10"/>',
-    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
     mirror: '<rect x="6" y="2.5" width="12" height="16" rx="3"/><path d="M12 18.5v3M8.5 21.5h7"/>',
     lips: '<path d="M3 12c2.5-3 5-4.5 6.5-4.5 1 0 1.7.6 2.5.6s1.5-.6 2.5-.6C16 7.5 18.500 9 21 12c-2.500 3.500-5.500 5.500-9 5.500S5.500 15.500 3 12Z"/><path d="M3 12c3 .8 6 1.200 9 1.200s6-.4 9-1.200"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
@@ -145,42 +128,13 @@
     if (onclick) n.addEventListener('click', onclick);
     return n;
   };
-  const short = (iso) => {
-    if (!iso) return '—';
-    const d = new Date(iso);
-    const p = (n) => String(n).padStart(2, '0');
-    return `${d.getMonth() + 1}.${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
-  };
-  // 터치 성공 기준: 정확도 테스트에서 '맞음'으로 치는 반지름(js/touch-calib.js HIT_R)과 같은 30px
   const OK_PX = 30;
 
   // ── 각 기능으로 가기 ──
-  // 호수 전체 검수 (2026-11-18): 로컬 수집·검수 서버(npm run shades:server, scripts/shades-server.js)의 /all 화면.
-  // 그 서버가 켜진 컴퓨터에서만 열린다. 키오스크 화면은 두고 새 탭으로 연다
-  const SHADES_REVIEW = 'http://localhost:8766/all';
-  // 이 화면을 노트북 로컬 서버(localhost)로 열었을 때만 호수 서버를 찾는다.
-  // 배포 주소(Vercel·Render)나 태블릿에서 localhost 를 찾으면 Chrome 이 '로컬 네트워크 접근' 허용 창을 띄울 수 있고, 어차피 그 기기에는 서버가 없다
-  const LOCAL_PAGE = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const go = {
-    // 2026-11-26: 서버가 꺼져 있으면 새 탭이 흰 화면(연결 실패)만 보여서, 먼저 서버가 켜져 있는지 1.5초 안에 확인한다.
-    // 꺼져 있으면 열지 않고 켜는 방법을 알려 준다
-    async shades() {
-      if (!LOCAL_PAGE) { calib?.toast('호수 검수는 노트북에서 npm run shades:server 와 npm start 를 켜고 localhost 관리자 화면에서 열어요'); return; }
-      let up = false;
-      try {
-        const ac = new AbortController();
-        const timer = setTimeout(() => ac.abort(), 1500);
-        await fetch(SHADES_REVIEW, { mode: 'no-cors', cache: 'no-store', signal: ac.signal });
-        clearTimeout(timer);
-        up = true;
-      } catch { up = false; }
-      if (!up) { calib?.toast('호수 검수 서버가 꺼져 있어요. 이 컴퓨터 터미널에서 npm run shades:server 를 켠 뒤 다시 눌러 주세요'); return; }
-      const w = window.open(SHADES_REVIEW, '_blank');
-      if (!w) location.href = SHADES_REVIEW;
-    },
     nfc() { location.href = 'nfc-test.html'; },
-    // 스마트 미러로 돌아가기 (2026-11-26, 터치 조정 정보 맨 아래 회색 줄): 홈을 거치지 않고 거울(palette.html)을 처음부터 연다 (지난 위치 navCurrent 지움, home.js 와 같게)
-    mirror() { try { sessionStorage.removeItem('took.navCurrent.palette.html'); } catch { /* 저장 불가 환경 */ } location.href = 'palette.html'; },
+    booth() { location.href = 'booth.html?screen=tablet'; },
+    home() { location.href = 'index.html'; },
     color() { location.href = 'color-calib.html'; }, // 카메라 색 보정 (2026-11-20, color-calib.html)
     camera() { location.href = 'camera-setup.html'; }, // 웹캠 연결 설정 (2026-11-22, camera-setup.html)
   };
@@ -231,9 +185,8 @@
     const s = calib.status();
     const saved = s.saved;
     box.replaceChildren();
-    box.classList.toggle('cal', !!saved);
 
-    // 왼쪽 메뉴: 이름·순서는 오른쪽 '기능 점검' 카드와 같게. (홈으로·스마트 미러로는 2026-11-26 사용자 요청으로 뺐다)
+    // 왼쪽 메뉴: 점검 항목 순서는 오른쪽 '기능 점검' 카드와 같게 한다.
     const side = el('aside', 'ad-side');
     side.append(el('div', 'ad-logo', logoFull('', 'TOOK')));
     const nav = (k, t, f, on) => { const b = el('button', 'nav' + (on ? ' on' : ''), ic(k) + t, f); if (on) b.setAttribute('aria-current', 'page'); return b; };
@@ -242,8 +195,9 @@
       nav('cam', '카메라 색 보정', go.color),
       nav('webcam', '웹캠 연결 설정', go.camera),
       nav('nfc', 'NFC 테스트', go.nfc),
-      nav('swatch', '호수 검수', go.shades),
     );
+    if (kiosk()) side.append(nav('mirror', '휴대폰 시연', go.booth));
+    side.append(el('button', 'ad-back', `${ic('mirror')}<span>스마트미러로 가기</span>`, go.home));
 
     const main = el('main', 'ad-main');
     // 제목 줄: 오른쪽 위 알약에는 날짜·시간과 새로고침만
@@ -268,13 +222,10 @@
       const row = el('div', 'row');
       row.append(
         el('button', 'w', `${ic('target')}다시 조정`, () => calib.startCalib()),
-        el('button', '', `${ic('hand')}정확도 테스트`, () => calib.startTest()),
       );
       hero.append(row);
     }
 
-    // 상태 칸은 2026-11-26 사용자 요청으로 뺐다: 마지막 테스트는 아래 '터치 조정 정보'에 보여 준다
-    const t = s.lastTest;
 
     // 기능 점검 카드 (왼쪽 메뉴와 같은 이름·순서)
     const card = (k, title, sub, f) => el('button', 'card',
@@ -284,30 +235,12 @@
       card('cam', '카메라 색 보정', '컬러체커로 색 틀어짐 맞추기', go.color),
       card('webcam', '웹캠 연결 설정', '카메라 · 해상도 · 좌우 반전', go.camera),
       card('nfc', 'NFC 테스트', '카드 번호와 찾은 제품을 크게', go.nfc),
-      card('swatch', '호수 검수', '제품·호수 넣기/빼기/색 고치기', go.shades),
     );
+    if (kiosk()) cards.append(card('mirror', '휴대폰 시연', '휴대폰에서 보낸 시연 제품 표시', go.booth));
 
-    // 아래: 터치 조정 정보 (2026-11-26: '빠른 동작' 칸·조정값 복사·초기화·NFC 태그 확인 줄은 사용자 요청으로 뺐다. 다시 맞출 때는 위 '다시 조정')
-    const info = el('div', 'ad-box');
-    const infoHead = el('div', 'ad-box-head', `<h3>${ic('info')}터치 조정 정보</h3>`);
-    info.append(infoHead);
-    const fixed = !s.builtIn ? '없음' : s.sameAsBuiltIn || saved?.source === 'builtin' ? '있음 (지금 값과 같음)' : '있음 (지금 값과 다름)';
-    const rows = [
-      ['값 출처', !saved ? '조정값 없음' : saved.source === 'builtin' ? '웹에 고정한 값' : '이 기기에 저장'],
-      ['웹 고정값', fixed],
-    ];
-    if (saved) rows.push(['조정 오차', `${saved.rms.toFixed(1)}px`]); // '조정한 때' 줄은 2026-11-26 사용자 요청으로 뺐다
-    if (t) rows.push(['마지막 테스트', `${t.at ? short(t.at) + ' · ' : ''}${t.n}/${t.total} 맞음`], ['테스트 평균 오차', `${t.avg.toFixed(0)}px`]);
-    if (s.sim) rows.push(['모드', '시뮬레이션']);
-    rows.forEach(([a, b]) => info.append(el('div', 'kv', `<span>${a}</span><b>${b}</b>`)));
-    // 칸 맨 아래: 스마트 미러로 돌아가기 (2026-11-26 사용자 지정 시안 C 회색 줄. 왼쪽 메뉴의 '스마트 미러로'는 이걸로 옮기며 뺐다)
-    info.append(el('button', 'ad-back', `<span class="ic">${ic('mirror')}</span><span><b>스마트 미러로 돌아가기</b><small>점검을 마쳤으면 거울을 처음부터 열어요</small></span><span class="go">${ic('arrow')}</span>`, go.mirror));
-
-    const bottom = el('div', 'ad-bottom');
-    bottom.append(info);
     const sec = el('div', 'ad-sec', `${ic('check')}기능 점검`);
     sec.append(perfButton());
-    main.append(head, hero, sec, cards, bottom);
+    main.append(head, hero, sec, cards);
     box.append(side, main);
     tick();
   };

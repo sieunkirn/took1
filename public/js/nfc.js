@@ -29,6 +29,9 @@ export const NFC_TAGS = {
   '0408A322491': 'OY-A000000241210', // 테스트 카드 1번 (메모: 04 08 A 32 24 91, 일부 빠짐) · 롬앤 더 쥬시 래스팅 틴트
   '04379D1A322490': 'OY-A000001001860', // 테스트 카드 2번 (04 37 9D 1A 32 24 90) · 시튜에아 에어리 무스 벨벳
   '04BCE512490': 'OY-A000000205485', // 테스트 카드 3번 (메모: 04 BC E5 124 90, 일부 빠짐) · 토니모리 퍼펙트 립스 쇼킹 립
+  '0427BADACA2191': 'OY-A000000257079', // 페리페라 무드 블러 밤 스틱
+  '0427B9DACA2191': 'OY-A000000225046', // 삐아 오버 글레이즈
+  '0427B0DACA2191': 'OY-A000000208358', // 토코보 쥬시 베리 플럼핑 립 오일
 };
 
 // 글자 사이 최대 간격(ms). 리더기는 보통 10~30ms 지만 블루투스(ACR1555U)는 가끔 늦게 몰려와 60ms 로는 앞부분이 잘렸다 (2026-11-18).
@@ -37,13 +40,29 @@ export const NFC_LABELS = {
   '0408A322491': '1번 카드',
   '04379D1A322490': '2번 카드',
   '04BCE512490': '3번 카드',
+  '0427BADACA2191': '페리페라 무드 블러 밤 스틱',
+  '0427B9DACA2191': '삐아 오버 글레이즈',
+  '0427B0DACA2191': '토코보 쥬시 베리 플럼핑 립 오일',
 };
 
 const NFC_GAP = 150;
+const ADMIN_TAG_UID = '9C118FE9';
+export const CONFIRMATION_TAG_UID = '4CA514E9'; // 3분 연장용 카드
 
 // 태그 번호 표기를 하나로 맞춘다: 대문자, 콜론·공백 제거 (리더기마다 04:A1:B2… 처럼 나오기도 한다)
 export function normalizeTag(raw) {
   return String(raw || '').trim().toUpperCase().replace(/[:\s]/g, '');
+}
+
+export function isConfirmationTag(raw) {
+  return normalizeTag(raw) === CONFIRMATION_TAG_UID;
+}
+
+export function openAdminFromTag(raw) {
+  if (normalizeTag(raw) !== ADMIN_TAG_UID) return false;
+  try { window.top.location.href = new URL('admin.html', window.top.location.href).href; }
+  catch { window.location.href = 'admin.html'; }
+  return true;
 }
 
 // a 가 b 의 부분 수열인가 (b 에서 몇 글자를 빼면 a 가 되는가)
@@ -115,6 +134,7 @@ export function listenNfc(onTag) {
   let buf = '';
   let raw = '';
   let last = 0;
+  let uidTimer;
   const keyChar = (e) => {
     if (e.key.length === 1 && /[0-9A-Za-z:\-]/.test(e.key)) return e.key;
     // 한글 입력 상태에서는 key 가 'Process' 나 한글로 올 수 있어 code 로 영문·숫자를 알아본다
@@ -126,10 +146,11 @@ export function listenNfc(onTag) {
     return null;
   };
   const onKey = (e) => {
+    clearTimeout(uidTimer);
     const now = keyTime(e);
     if (now - last > NFC_GAP) { buf = ''; raw = ''; }
     last = now;
-    if (e.key === 'Enter' && buf.length >= 6) {
+    if ((e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter') && buf.length >= 6) {
       const code = buf;
       const typed = raw.trimEnd();
       buf = '';
@@ -147,7 +168,7 @@ export function listenNfc(onTag) {
     }
     const ch = keyChar(e);
     if (ch) { buf += ch; raw += ch; }
-    else if (e.key === ' ' && buf) {
+    else if ((e.key === ' ' || e.code === 'Space') && buf) {
       raw += ' ';
       // 리더기가 바이트 사이에 치는 띄어쓰기가 포커스가 남은 버튼을 누르지 않게 막는다 (2026-11-18, 실제 키 입력으로 확인한 문제).
       // 입력칸은 막지 않는다: 사람이 치는 띄어쓰기일 수 있고, 태그면 아래 Enter 처리에서 찍힌 글자를 지운다
@@ -155,9 +176,21 @@ export function listenNfc(onTag) {
       if (!(tg instanceof HTMLInputElement || tg instanceof HTMLTextAreaElement || tg?.isContentEditable)) e.preventDefault();
     }
     else if (e.key !== 'Shift') { buf = ''; raw = ''; }
+    // 일부 HID 설정은 UID 뒤에 Enter를 보내지 않는다.
+    if (isConfirmationTag(buf) || normalizeTag(buf) === ADMIN_TAG_UID) {
+      uidTimer = setTimeout(() => {
+        const code = buf;
+        buf = '';
+        raw = '';
+        onTag(code);
+      }, NFC_GAP * 2);
+    }
   };
   window.addEventListener('keydown', onKey, true);
   // 리더기 없이 시험할 때: 개발자 도구에서 tookNfc('TEST0001') (리더기와 같은 길을 지난다)
   window.tookNfc = (code) => onTag(String(code));
-  return () => window.removeEventListener('keydown', onKey, true);
+  return () => {
+    clearTimeout(uidTimer);
+    window.removeEventListener('keydown', onKey, true);
+  };
 }

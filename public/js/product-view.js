@@ -15,6 +15,7 @@ const FIGMA_CARD_LINES = new Set([
   'A000000230581', 'A000000185265', 'A000000225046', 'A000000232145', 'A000001001712',
   'A000000181619', 'A000000249454', 'A000000185183', 'A000000164124', 'A000000178944',
   'A000000207056', 'A000000197104', 'A000000209309', 'A000000208254', 'A000000242874',
+  'A000000228370',
 ]);
 
 // 거울 추천 카드 (2026-11-28 사용자 요청: 카드 아무 곳이나 누르면 자세히 보기).
@@ -30,16 +31,26 @@ export function tryOnCard(product, { onDetail }) {
   const more = el('div', { class: 'more-shades more-detail' },
     el('span', { text: t('tg.more') }),
     el('img', { src: 'images/product-flow/card-chevron.svg', alt: '', draggable: 'false' }));
+  function fitShadeLabel() {
+    const label = shadeLabelOf(current);
+    nowName.textContent = label;
+    const prefix = current.shade_no ? `${current.shade_no} ` : '';
+    if (prefix && label.startsWith(prefix) && nowName.clientWidth > 0 && nowName.scrollWidth > nowName.clientWidth) {
+      nowName.textContent = label.slice(prefix.length);
+    }
+  }
   function renderNow() {
     const label = shadeLabelOf(current);
     nowLine.hidden = !label;
     nowDot.style.background = current.color_hex; // 호수 색은 실제 색 (CLAUDE.md 예외)
     nowName.textContent = label;
+    requestAnimationFrame(fitShadeLabel);
   }
   const setShade = (s) => { current = s; renderNow(); };
   renderNow();
   const card = productCard(product);
   card.append(el('div', { class: 'cur-shade' }, nowLine, more));
+  document.fonts?.ready.then(fitShadeLabel);
   card.classList.add('card-tap');
   card.setAttribute('role', 'button');
   card.tabIndex = 0;

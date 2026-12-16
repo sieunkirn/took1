@@ -1,9 +1,9 @@
-// 900×1440 시작 화면. 제품 영상 → 입술 → 시작 안내(터치하면 거울), ?step=4 는 버튼 화면.
+// 900×1440 시작 화면. 무음 영상이 반복되고 터치하면 거울이 열린다.
 import { store } from './common.js';
 import { t, htmlLang, langSwitch } from './i18n.js';
 import { REDUCE_MOTION as reduce } from './motion.js';
-import { fitStage } from './ui-stage.js';
-import { listenNfc } from './nfc.js';
+import { fitStage, toStage } from './ui-stage.js';
+import { isConfirmationTag, listenNfc, openAdminFromTag } from './nfc.js';
 
 document.documentElement.lang = htmlLang(); // 홈은 applyI18n 을 부르지 않아 <html lang> 을 직접 맞춘다
 try { sessionStorage.removeItem('took.homeSkipIntro'); } catch { /* 저장 불가 환경 */ }
@@ -11,27 +11,19 @@ try { sessionStorage.removeItem('took.homeSkipIntro'); } catch { /* 저장 불�
 const stage = document.getElementById('stage');
 fitStage(stage);
 stage.innerHTML = `<div class="hs-product" aria-hidden="true">
-    <img class="hs-product-still" src="images/home-intro/product.png" alt="">
-    <video class="hs-video hs-product-video" src="videos/home-intro.mp4" muted playsinline preload="none" tabindex="-1"></video>
+    <img class="hs-product-still" src="images/home-intro/poster.jpg" alt="">
+    <video class="hs-video hs-product-video" src="videos/home-intro.mp4" muted playsinline loop preload="none" tabindex="-1"></video>
   </div>
-  <div class="hs-lips" aria-hidden="true">
-    <div class="hs-lips-shot">
-      <img class="hs-lips-red" src="images/home-intro/lips-red.png" alt="">
-      <img class="hs-lips-dark" src="images/home-intro/lips-dark.png" alt="">
-      <video class="hs-video hs-lips-video" src="videos/home-lips.mp4" muted playsinline loop preload="none" tabindex="-1"></video>
-    </div>
-  </div>
-  <div class="hs-dim" aria-hidden="true"></div>
   <div class="hs-logo" role="img" aria-label="TOOK">
     <img src="images/figma-home/took-logo.svg" alt="">
     <img class="hs-logo-glow" src="images/figma-home/took-logo-glow.svg" alt="">
   </div>
-  <p class="hs-tap" aria-hidden="true">${t('home.tap')}</p>
-  <div class="hs-touch-art" aria-hidden="true">
-    <img class="hs-touch-dot" src="images/figma-home/touch-dot.svg" alt="">
-    <img class="hs-touch-ring" src="images/figma-home/touch-ring.svg" alt="">
-    <img class="hs-touch-dot-glow" src="images/figma-home/touch-dot-glow.svg" alt="">
-    <img class="hs-touch-ring-glow" src="images/figma-home/touch-ring-glow.svg" alt="">
+  <p class="hs-tap" aria-hidden="true"><span>${t('home.tap')}</span></p>
+  <div class="hs-pointer-ripple" aria-hidden="true">
+    <img class="hs-pointer-dot" src="images/figma-home/touch-dot.svg" alt="">
+    <img class="hs-pointer-ring" src="images/figma-home/touch-ring.svg" alt="">
+    <img class="hs-pointer-dot-glow" src="images/figma-home/touch-dot-glow.svg" alt="">
+    <img class="hs-pointer-ring-glow" src="images/figma-home/touch-ring-glow.svg" alt="">
   </div>
   <nav class="hs-menu">
     <button type="button" class="hs-mb hs-mb-mirror" data-go="scan"><i class="hs-mb-glow" aria-hidden="true"></i><i class="hs-mb-track" aria-hidden="true"></i><i class="hs-mb-knob" aria-hidden="true"></i><img src="images/home-menu/ico-scan.svg" width="36.0482" height="34.8636" alt="" draggable="false"></button>
@@ -44,14 +36,11 @@ const langs = langSwitch('hs-langs', { onChange: () => applyLang(true) });
 for (const ev of ['pointerdown', 'pointerup']) langs.addEventListener(ev, (e) => e.stopPropagation());
 stage.append(langs);
 const productVideo = stage.querySelector('.hs-product-video');
-const lipsVideo = stage.querySelector('.hs-lips-video');
-for (const video of [productVideo, lipsVideo]) {
-  video.addEventListener('playing', () => video.classList.add('is-playing'));
-  video.addEventListener('error', () => video.classList.remove('is-playing'));
-}
+productVideo.addEventListener('playing', () => productVideo.classList.add('is-playing'));
+productVideo.addEventListener('error', () => productVideo.classList.remove('is-playing'));
 const menu = stage.querySelector('.hs-menu');
 // 지금 언어로 글자 맞추기. fade = 언어를 바꿨을 때: 'Tap The Screen' 문구가 살짝 사라졌다가 새 글자로 나타난다
-const tapText = stage.querySelector('.hs-tap');
+const tapText = stage.querySelector('.hs-tap span');
 function applyLang(fade = false) {
   document.documentElement.lang = htmlLang();
   menu.setAttribute('aria-label', t('home.choose'));
@@ -60,56 +49,66 @@ function applyLang(fade = false) {
   stage.querySelector('#hs-help').textContent = t('home.tapToStart');
   const next = t('home.tap');
   if (!fade || reduce || !tapText.animate) { tapText.textContent = next; return; }
+  const opacity = Number(getComputedStyle(tapText).opacity);
   tapText.getAnimations().forEach((a) => a.cancel());
-  tapText.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' }).finished.then((a) => {
+  tapText.animate([{ opacity }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' }).finished.then((a) => {
     tapText.textContent = next;
     a.cancel();
-    tapText.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
-  }).catch(() => { tapText.textContent = t('home.tap'); });
+    tapText.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+  }).catch(() => {}); // 새 언어 선택으로 취소된 전환은 문구를 덮어쓰지 않는다.
 }
 applyLang();
 
-// 영상 로딩과 무관하게 첫 3초 안에 시작 안내를 보여 준다.
-const PRODUCT_MS = 1500;
-const LIPS_MS = 1500;
+const HANDOFF_MS = 480;
+const pointerRipple = stage.querySelector('.hs-pointer-ripple');
 let step = 0;
 let menuAt = 0; // 4번이 열린 시각: 3번을 누른 그 손가락이 바로 버튼을 누르지 않게
-let autoTimer = null;
+let pointerRippleTimer = null;
 function go(n, { instant = false } = {}) {
-  clearTimeout(autoTimer);
-  step = n;
+  step = n === 4 ? 4 : 3;
   stage.classList.toggle('hs-instant', instant || reduce);
-  stage.dataset.step = String(n);
+  stage.dataset.step = String(step);
   if (instant || reduce) requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('hs-instant')));
-  if (!reduce) {
-    if (n === 1) {
-      lipsVideo.pause();
-      lipsVideo.preload = 'auto';
-      productVideo.currentTime = 0;
-      productVideo.play().catch(() => {}); // 재생이 막혀도 같은 구도의 원본 이미지가 보인다
-    } else if (n === 2 || n === 3) {
-      lipsVideo.play().catch(() => {});
-    } else {
-      productVideo.pause();
-      lipsVideo.pause();
-    }
+  if (step === 3 && !reduce) {
+    if (productVideo.paused) productVideo.play().catch(() => {}); // 재생할 수 없으면 영상의 정지 화면을 표시한다.
+  } else {
+    productVideo.pause();
   }
-  if (n === 1) {
-    autoTimer = setTimeout(() => go(2), PRODUCT_MS);
-  }
-  if (n === 2) autoTimer = setTimeout(() => go(3), LIPS_MS);
-  if (n === 4) menuAt = performance.now();
+  if (step === 4) menuAt = performance.now();
 }
-// 1·2번 화면은 아무 곳이나 누르면 다음으로, 3번("Tap The Screen")은 누르면 바로 거울로 (2026-11-24 사용자 요청. 손을 뗄 때 한 번만).
-// 예전(2026-11-21)엔 4번 버튼 화면(거울·NFC)으로 갔다. 4번 화면 코드는 남겨 둠 (?step=4 로만 보인다)
-function next() {
+// 터치하거나 Enter·Space를 누르면 원형 애니메이션 뒤 거울로 넘어간다.
+function showTapRipple(x, y) {
+  stage.style.setProperty('--touch-x', `${x}px`);
+  stage.style.setProperty('--touch-y', `${y}px`);
+  pointerRipple.classList.remove('is-active');
+  void pointerRipple.offsetWidth;
+  pointerRipple.classList.add('is-active');
+  clearTimeout(pointerRippleTimer);
+  pointerRippleTimer = setTimeout(() => pointerRipple.classList.remove('is-active'), reduce ? 160 : 560);
+}
+function beginTapTransition({ x = 450, y = 720 } = {}) {
   if (leaving) return;
-  if (step === 1 || step === 2) go(step + 1);
-  else if (step === 3) { leaving = true; clearTimeout(autoTimer); start('scan'); }
+  if (!pointerRipple.classList.contains('is-active')) showTapRipple(x, y);
+  leaving = true;
+  start('scan');
 }
-stage.addEventListener('pointerup', next);
+stage.addEventListener('pointerup', (e) => {
+  if (step === 3) beginTapTransition(toStage(stage, e));
+});
+stage.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.hs-menu, .hs-langs')) return;
+  if (step !== 3 || leaving) return;
+  const { x, y } = toStage(stage, e);
+  showTapRipple(x, y);
+});
+stage.addEventListener('pointercancel', () => {
+  if (step === 3 && !leaving) pointerRipple.classList.remove('is-active');
+});
 document.addEventListener('keydown', (e) => {
-  if ((e.key === 'Enter' || e.key === ' ') && step < 4) { e.preventDefault(); next(); }
+  if ((e.key === 'Enter' || e.key === ' ') && step === 3 && !e.target.closest?.('.hs-langs')) {
+    e.preventDefault();
+    beginTapTransition();
+  }
 });
 
 // ---------- 4번 버튼 (?step=4 로만 보인다): 1 거울 · 2 NFC ----------
@@ -163,10 +162,9 @@ menu.addEventListener('click', (e) => {
 // ---------- NFC 태그 (2026-11-18): 홈 어느 단계에서든 립 제품을 리더기에 대면 팔레트로 넘어가 그 제품 색을 바로 바른다 ----------
 // 찾기·안내(등록되지 않은 태그 포함)는 팔레트가 한다: 읽은 번호를 took.pendingTag 에 넘긴다 (palette.js)
 listenNfc((code) => {
-  if (leaving) return;
+  if (openAdminFromTag(code) || leaving || isConfirmationTag(code)) return;
   try { sessionStorage.setItem('took.pendingTag', code); } catch { /* 저장 불가 환경: 팔레트만 열린다 */ }
   leaving = true;
-  clearTimeout(autoTimer);
   store.remove('navCurrent.palette.html');
   location.href = 'palette.html';
 });
@@ -179,32 +177,25 @@ function start(where) {
   if (where === 'nfc') { try { sessionStorage.setItem('took.nfcWait', '1'); } catch { /* 저장 불가 환경 */ } }
   store.remove('navCurrent.palette.html');
   try { sessionStorage.setItem('took.enterFx', '1'); } catch { /* 저장 불가 환경: 팔레트는 그냥 열린다 */ }
-  if (reduce) { location.href = 'palette.html'; return; }
-  stage.classList.add('hs-leaving');
   const logo = stage.querySelector('.hs-logo');
+  if (reduce || !logo.animate) { location.href = 'palette.html'; return; }
   // 현재 보이는 자리에서 출발해 팔레트 로고에 맞춘다 (transform-origin 0 0).
   const cs = getComputedStyle(logo);
   const dx = SMALL_LOGO.left - parseFloat(cs.left);
   const dy = SMALL_LOGO.top - parseFloat(cs.top);
-  const from = cs.transform; // 지금 보이는 자리 그대로
-  logo.style.transition = 'none';
-  logo.animate([
-    { transform: from === 'none' ? 'translate(0px, 0px)' : from },
-    { transform: `translate(${dx}px, ${dy}px) scale(${SMALL_LOGO.k})` },
-  ], { duration: 650, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
-  setTimeout(() => {
+  const motion = logo.animate([
+    { transform: cs.transform, opacity: cs.opacity },
+    { transform: `translate(${dx}px, ${dy}px) scale(${SMALL_LOGO.k})`, opacity: 1 },
+  ], { duration: HANDOFF_MS, easing: 'cubic-bezier(.3, .15, .2, 1)', fill: 'forwards' });
+  stage.style.setProperty('--hs-exit-duration', `${HANDOFF_MS}ms`);
+  stage.classList.add('hs-leaving');
+  motion.finished.catch(() => {}).then(() => {
     // 키오스크 틀(kiosk.html) 안이면 페이지가 바뀌는 동안 틀이 같은 자리에 로고를 붙잡아 둔다 (팔레트가 그려지기 전 검은 깜빡임 막기)
     try { if (window.parent !== window) window.parent.tookHold?.(true); } catch { /* 틀 밖 */ }
     location.href = 'palette.html';
-  }, 700);
+  });
 }
 
-// 언어를 바꿔 다시 열렸으면(took.homeFx) 바로 3번(Tap The Screen) 화면, 그 밖에(처음·초기화·로고) 1번부터
-let arrive = false;
-try {
-  arrive = !!sessionStorage.getItem('took.homeFx');
-  sessionStorage.removeItem('took.homeFx');
-} catch { /* 저장 불가 환경 */ }
-const want = Number(new URLSearchParams(location.search).get('step')); // 화면 확인용 ?step=1|2|3|4
-go(want >= 1 && want <= 4 ? want : arrive ? 3 : 1, { instant: true });
+try { sessionStorage.removeItem('took.homeFx'); } catch { /* 저장 불가 환경 */ }
+go(Number(new URLSearchParams(location.search).get('step')));
 window.tookHome = { go };

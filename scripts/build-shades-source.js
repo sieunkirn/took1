@@ -129,7 +129,7 @@ export function buildSource({ raws = loadRaw(), review = loadReview(), products,
     if (raw.error) continue;
     const productId = 'OY-' + raw.goodsNo;
     const p = products.find((x) => x.id === productId);
-    if (!p) continue;
+    if (!p || p.source === 'manual') continue;
     const r = buildProduct(raw, review);
     pending.push(...r.pending);
     if (!r.shades.length) continue;
@@ -139,6 +139,9 @@ export function buildSource({ raws = loadRaw(), review = loadReview(), products,
     }
     out.push({ product_id: productId, label: `${p.brand} ${p.name}`, checked_at: String(raw.collected_at).slice(0, 10), skipped: r.skipped.join(', ') || null,
       shades: r.shades.map(({ no, name, name_en, hex, barcode, barcodes_more, chip }) => ({ no, name, name_en, hex, barcode, ...(barcodes_more ? { barcodes_more } : {}), chip })) });
+  }
+  for (const entry of previous?.products || []) {
+    if (products.some((p) => p.id === entry.product_id && p.source === 'manual')) out.push(entry);
   }
   return { products: out, pending };
 }

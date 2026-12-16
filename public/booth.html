@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOOK 부스 시연</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100dvh; background: #f8f3f0; color: #2d1922; font: 16px/1.5 system-ui, sans-serif; }
+    main { width: min(100% - 36px, 520px); margin: auto; padding: 42px 0; }
+    body[data-mode="tablet"] main { width: min(100% - 48px, 720px); }
+    nav { display: flex; gap: 20px; }
+    nav a { color: #682541; text-underline-offset: 5px; }
+    nav a[aria-current] { font-weight: 750; }
+    h1 { margin: 28px 0 14px; font-size: clamp(30px, 7vw, 48px); letter-spacing: -.055em; }
+    button { border: 1px solid #d9bcc8; border-radius: 12px; padding: 12px; font: inherit; background: #722746; color: white; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: default; }
+    #status { min-height: 24px; color: #67384d; }
+    body[data-mode="operator"] { background: #000; color: #fff; }
+    body[data-mode="operator"] main { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; height: 100dvh; padding: clamp(8px, 2dvh, 16px) 0; }
+    body[data-mode="operator"] #connection-panel { display: flex; flex-wrap: wrap; gap: 4px 8px; justify-content: space-between; align-items: center; }
+    body[data-mode="operator"] #status { margin: 0; min-height: 0; color: #fff; font-size: .875rem; font-weight: 700; }
+    #connection-help { flex-basis: 100%; margin: 0; font-size: .75rem; }
+    #retry-connection { padding: 4px 9px; border-color: #fff; background: #000; color: #fff; font-size: .8125rem; }
+    #options { display: grid; height: 100%; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1.5dvh, 12px); }
+    .product { position: relative; min-height: 0; padding: 4px; border-color: #555; background: #141414; color: inherit; box-shadow: 0 3px 0 #444; touch-action: manipulation; transition: transform 80ms ease, box-shadow 80ms ease; }
+    .product img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+    .product-number { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: 8px; background: #fff; color: #000; font-weight: 750; }
+    .product[aria-pressed="true"] { border-color: #fff; background: #252525; }
+    .product:active { transform: translateY(3px); box-shadow: inset 0 2px 5px #0009; }
+    @media (prefers-reduced-motion: reduce) { .product { transition: none; } }
+    @media (orientation: landscape) {
+      #options { grid-template: minmax(0, 1fr) / repeat(3, minmax(0, 1fr)); }
+    }
+    #operator-link { color: #682541; text-underline-offset: 5px; }
+    #card { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(12px, 3dvh, 38px); background: #000; color: #fff; padding: clamp(20px, 5vw, 64px); }
+    .detail-header, .detail-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .detail-header { font-size: clamp(16px, 2.6vw, 27px); font-weight: 750; }
+    #close-detail { display: grid; place-items: center; flex: 0 0 auto; width: 52px; height: 52px; padding: 0; border: 3px double white; border-radius: 50%; background: transparent; font-size: 28px; line-height: 1; }
+    #photo { display: block; width: min(73vw, 640px); height: 100%; min-height: 0; margin: auto; object-fit: contain; }
+    #card h2 { margin: 0; font-size: clamp(24px, 4vw, 45px); line-height: 1.2; letter-spacing: -.045em; }
+    #brand { margin: 0 0 4px; color: #ddd; }
+    #details { margin: 0; align-self: end; white-space: nowrap; font-size: clamp(17px, 3vw, 34px); font-weight: 750; }
+    #waiting { padding: 32px 0; font-size: 1.25rem; }
+  </style>
+  <script type="module" src="js/booth.js"></script>
+</head>
+<body data-idle-reset="off">
+  <main>
+    <nav aria-label="부스 화면">
+      <a id="phone-link" href="booth.html">휴대폰 조작</a>
+      <a id="tablet-link" href="booth.html?screen=tablet">태블릿 표시</a>
+      <a id="admin-link" href="admin.html" hidden>관리자 화면으로</a>
+    </nav>
+    <h1 id="title">부스 시연</h1>
+    <a id="operator-link" hidden>휴대폰용 운영 링크</a>
+    <div id="connection-panel">
+      <p id="status" role="status"></p>
+      <button id="retry-connection" type="button" hidden>연결 다시 확인</button>
+      <p id="connection-help" hidden></p>
+    </div>
+    <div id="options" hidden></div>
+    <p id="waiting" hidden>운영자가 제품을 선택하면 여기에 표시됩니다.</p>
+    <article id="card" aria-labelledby="name" hidden>
+      <header class="detail-header">
+        <span>제품 정보</span>
+        <button type="button" id="close-detail" aria-label="제품 정보 닫기">×</button>
+      </header>
+      <img id="photo" alt="">
+      <footer class="detail-footer">
+        <div><p id="brand"></p><h2 id="name"></h2></div>
+        <p id="details"></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

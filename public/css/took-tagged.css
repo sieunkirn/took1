@@ -24,20 +24,10 @@
 .fd-price { flex: none; font-size: 34px; line-height: 41px; font-weight: 700; white-space: nowrap; }
 .fd-shades, .fd-stock-panel { border: 2px solid #d9d9d9; border-radius: 16px; box-sizing: border-box; }
 .fd-shades { margin-top: 35.58px; min-height: 176.42px; padding: 15.42px 17px 14px 21px; }
-.fd-grid { display: grid; grid-template-columns: repeat(7, 96px); justify-content: space-between; row-gap: 20px; }
-.fd-shades-accordion { position: relative; }
-.tui .tui-stage .fd-shade-toggle, .tui .tui-stage .fd-shade-toggle:hover:not(:disabled) {
-  position: absolute; z-index: 1; top: -36px; right: 17px; display: grid; place-items: center;
-  width: 44px; height: 44px; padding: 0; border-radius: 50%; background: transparent; color: #fff;
-}
-.tui .tui-stage .fd-shade-toggle:focus-visible { outline-offset: -2px; }
-.fd-shade-toggle img { transform: rotate(-90deg); }
-.fd-shade-toggle[aria-expanded="true"] img { transform: rotate(90deg); }
-.fd-shades-accordion .fd-shade-scroll { position: relative; }
-.fd-shades-expanded .fd-shade-scroll { max-height: 306px; overflow-y: auto; }
-.fd-shade-track { position: absolute; inset: 16px 7px 14px auto; width: 4px; border-radius: 4px;
-  background: #ffffff26; pointer-events: none; }
-.fd-shade-thumb { position: absolute; inset-inline: 0; border-radius: inherit; background: #ffffff80; }
+.fd-grid { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 96px; column-gap: 17px;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.fd-grid::-webkit-scrollbar { display: none; }
+.fd-grid:has(.fd-empty) { grid-auto-columns: 1fr; }
 .tui .tui-stage .fd-chip, .tui .tui-stage .fd-chip:hover:not(:disabled) { all: unset; box-sizing: border-box; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: 10px; color: #fff;
   font-family: "Noto Sans KR", sans-serif; letter-spacing: 0; }
@@ -45,13 +35,12 @@
   border-radius: 50%; background-clip: content-box;
   transition: box-shadow .2s ease, transform .2s ease; }
 .fd-chip:active i { transform: scale(.94); }
-.fd-shade-label { max-width: 96px; min-width: 0; text-align: center; white-space: nowrap; }
+.fd-shade-label { max-width: 96px; min-width: 0; text-align: center; overflow-wrap: anywhere; word-break: keep-all; }
 .fd-shade-label > strong { display: block; color: #ffffffcc; font-size: 17px; line-height: 20px; font-weight: 700; }
-.fd-shade-label > span { display: block; color: #ffffff99; font-size: 14px; line-height: 17px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.fd-shade-label > span { display: block; color: #ffffff99; font-size: 14px; line-height: 17px; font-weight: 500; }
 .fd-chip[aria-selected="true"] i { box-shadow: inset 0 0 0 2.5px #fff; }
 .fd-chip[aria-selected="true"] .fd-shade-label > * { color: #fff; }
-.tui .tui-stage .fd-chip:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 8px; }
-.tui .tui-stage .fd-shades-expanded .fd-chip:focus-visible { outline-offset: -2px; }
+.tui .tui-stage .fd-chip:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 8px; }
 .fd-chip.wait i { background-color: #ffffff26; animation: fc-sh-wait 1.1s ease-in-out infinite; }
 .fd-empty { grid-column: 1 / -1; align-self: center; margin: 42px 0; font: 400 18px/24px "Noto Sans KR", sans-serif; color: #ffffff99; }
 
@@ -77,14 +66,6 @@
 /* Figma의 추천 시트와 385×228 제품 카드 */
 html .fc:is([data-mode="recs"], .fc-closing) .fc-sheet { background: #ffffff7d; box-shadow: none; }
 .fc[data-mode="recs"] .fc-sheet { touch-action: none; }
-.tui .tui-stage .fc-nfc-test { position: absolute; z-index: 1; top: 20px; right: 44px; min-width: 120px; height: 52px;
-  padding: 0 18px; border: 1px solid #ffffff40; border-radius: 999px; background: #161616; color: #fff;
-  font: 600 17px/22px "Noto Sans KR", sans-serif; white-space: nowrap; }
-.tui .tui-stage .fc-nfc-test:hover:not(:disabled) { background: #2a2a2a; color: #fff; }
-.tui .tui-stage .fc-nfc-test:active:not(:disabled) { background: #000; }
-.tui .tui-stage .fc-nfc-test:disabled { opacity: .55; cursor: default; }
-.fc-nfc-test-status { position: absolute; top: 74px; right: 44px; z-index: 1; max-width: 280px; margin: 0;
-  color: #fff; font: 500 14px/18px "Noto Sans KR", sans-serif; text-align: right; pointer-events: none; }
 .fc[data-mode="recs"] .fc-guide-front { visibility: hidden; }
 .fc[data-mode="recs"] .fc-guide-img::after { position: absolute; content: ""; left: 9px; top: 23.28px; width: 414px; height: 493px;
   background: url("../images/product-flow/rec-guide.svg") no-repeat; }
