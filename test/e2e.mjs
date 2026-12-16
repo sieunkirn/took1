@@ -479,14 +479,14 @@ if (STATIC) {
     }
   });
 
-  await step('제품 상세: 라카 호수 20개를 아코디언에서 고르고 접은 뒤에도 선택을 유지', async () => {
+  await step('제품 상세: 라카 호수 20개를 가로로 밀어 고르고 닫은 뒤에도 선택을 유지', async () => {
     const pg = await freshTab('detail-many', { lang: 'ko' });
     try {
       await pg.addInitScript(() => sessionStorage.setItem('took.fcSel', JSON.stringify({ exact: '#D17082', texture: 'glossy' })));
       await pg.goto(BASE + '/palette.html?mode=recs');
       const card = pg.locator('#rec-list [data-product-id="OY-A000000232483-313"]');
       const detail = pg.locator('section.fd');
-      const toggle = detail.getByRole('button', { name: /전체 호수/ });
+      const grid = detail.getByRole('listbox', { name: '호수' });
       const chips = detail.locator('.fd-chip');
       const lastShade = detail.locator('[data-id="OY-A000000232483-320"]');
       await card.click();
@@ -515,21 +515,13 @@ if (STATIC) {
       });
       const fits = { scroll: 0, photoVisible: true, stockVisible: true };
       assert.deepEqual(await layout(), fits);
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
-      assert.equal((await toggle.textContent()).trim(), '');
-      assert.equal(await chips.count(), 7);
-      await toggle.press('Enter');
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      assert.equal(await detail.getByRole('button', { name: /전체 호수/ }).count(), 0);
       assert.equal(await chips.count(), 20);
-      assert.equal(await detail.locator('.fd-shade-track').isVisible(), true);
-      const viewport = await detail.locator('.fd-shade-scroll').evaluate((node) => {
-        const selection = node.querySelector('[aria-selected="true"]').getBoundingClientRect();
-        const bounds = node.getBoundingClientRect();
-        return { height: node.clientHeight, total: node.scrollHeight, scroll: node.scrollTop,
-          selectedVisible: selection.top >= bounds.top && selection.bottom <= bounds.bottom };
-      });
-      assert.ok(viewport.height === 306 && viewport.total > viewport.height && viewport.selectedVisible);
-      assert.equal(viewport.scroll, 0, '선택된 호수가 두 번째 줄이면 첫 줄의 원도 온전히 보인다');
+      assert.deepEqual(await grid.evaluate((node) => ({
+        overflow: node.scrollWidth > node.clientWidth,
+        scrollbar: getComputedStyle(node).scrollbarWidth,
+        webkitScrollbar: getComputedStyle(node, '::-webkit-scrollbar').display,
+      })), { overflow: true, scrollbar: 'none', webkitScrollbar: 'none' });
       await pg.evaluate(() => document.fonts.ready);
       const stockLayout = () => detail.locator('.fd-stock-panel').evaluate(async (panel) => {
         await panel.querySelector('.fd-here > span img').decode();
@@ -548,14 +540,18 @@ if (STATIC) {
       assert.equal(await detail.locator('.fd-available').textContent(), '구매 가능');
       assert.match(await detail.locator('.fd-available img').getAttribute('src'), /detail-selected\.svg$/);
       assert.deepEqual(await stockLayout(), soldOutLayout);
+      const beforeDrag = await grid.evaluate((node) => node.scrollLeft);
+      const bounds = await grid.boundingBox();
+      await pg.mouse.move(bounds.x + bounds.width * 0.85, bounds.y + bounds.height / 2);
+      await pg.mouse.down();
+      await pg.mouse.move(bounds.x + bounds.width * 0.15, bounds.y + bounds.height / 2, { steps: 12 });
+      assert.ok(await grid.evaluate((node) => node.scrollLeft) > beforeDrag);
+      await pg.mouse.up();
+      assert.equal(await nextShade.getAttribute('aria-selected'), 'true');
+      await pg.waitForFunction(() => !document.querySelector('.fd-grid.drag-scrolling'));
       await lastShade.click();
       assert.equal(await lastShade.getAttribute('aria-selected'), 'true');
       assert.equal(await detail.locator('.fd-here[data-sold-out] > strong').textContent(), '0개');
-      await toggle.click();
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
-      assert.equal(await detail.locator('.fd-shade-track').isVisible(), false);
-      assert.equal(await chips.count(), 7);
-      assert.equal(await lastShade.getAttribute('aria-selected'), 'true');
       assert.deepEqual(await layout(), fits);
       if (SHOTS) await pg.screenshot({ path: `${SHOTS}/05-detail-many-shades.png` });
       await detail.locator('.fd-close').click();
@@ -564,9 +560,12 @@ if (STATIC) {
       await card.click();
       await lastShade.waitFor();
       assert.equal(await lastShade.getAttribute('aria-selected'), 'true');
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
-      await toggle.press('Enter');
-      assert.equal(await detail.locator('.fd-shade-scroll').evaluate((node) => node.scrollTop), 163);
+      const selectedVisible = await lastShade.evaluate((node) => {
+        const chip = node.getBoundingClientRect();
+        const scroll = node.closest('.fd-grid').getBoundingClientRect();
+        return chip.left >= scroll.left && chip.right <= scroll.right + 1;
+      });
+      assert.equal(selectedVisible, true);
     } finally { await pg.close(); }
   });
 

@@ -6,11 +6,11 @@
 //  - 손을 빨리 떼면 관성으로 조금 더 미끄러진다
 //  - 끄는 동안은 scroll-snap 을 꺼 둔다 (scrollTop 을 바꿀 때마다 칸에 달라붙어 덜컥거리지 않게), 끝나면 원래대로
 // 브라우저 기본 밀기와 겹치지 않게 이 목록들은 CSS 에서 touch-action: none (took-tagged.css)
-const DETAIL_SHADE_SCROLL = '.fd-shade-scroll';
+const DETAIL_SHADE_SCROLL = '.fd-grid';
 const LISTS = [
   ['.fc-sheet', 'y'],    // 추천 제품 시트 (빈 공간 포함)
   ['.fc-sh-grid', 'y'],  // 호수 시트
-  [DETAIL_SHADE_SCROLL, 'y'], // 상세의 펼친 호수 목록
+  [DETAIL_SHADE_SCROLL, 'x'], // 상세의 가로 호수 목록
   ['.fd-body', 'y'],     // 자세히 보기
   ['.nt-chips', 'x'],    // NFC 창 호수 줄
   ['.nt-recent', 'x'],   // NFC 창 최근 태그
@@ -45,11 +45,6 @@ function dragTarget(el, axis) {
   return { el, start: pos(el, axis), k: (size && screenSize / size) || 1 };
 }
 
-function canMove(el, axis, delta) {
-  const start = pos(el, axis);
-  return delta > 0 ? start < maxPos(el, axis) - 1 : start > 1;
-}
-
 function onDown(e) {
   if (g || (e.pointerType === 'mouse' && e.button !== 0)) return;
   for (const [sel, axis] of LISTS) {
@@ -59,7 +54,7 @@ function onDown(e) {
     const el = isSheet ? region.querySelector('.fc-rec-list') : region;
     const wasFlinging = stopFling(el);
     if (maxPos(el, axis) <= 1) {
-      if (sel === DETAIL_SHADE_SCROLL) continue; // 접힌 호수 목록에서는 상세 본문을 민다
+      if (sel === DETAIL_SHADE_SCROLL) continue; // 호수 줄이 넘치지 않으면 상세 본문을 민다
       return;
     }
     const outer = sel === DETAIL_SHADE_SCROLL ? el.closest('.fd-body') : null;
@@ -74,12 +69,14 @@ function onDown(e) {
 
 function onMove(e) {
   if (!g || e.pointerId !== g.id) return;
-  const d = g.axis === 'y' ? g.y0 - e.clientY : g.x0 - e.clientX; // 화면 px (위로 밀면 +)
+  const dx = g.x0 - e.clientX;
+  const dy = g.y0 - e.clientY;
   if (!g.moved) {
-    if (Math.abs(d) < SLOP) return;
-    // 호수 목록의 끝에서 바깥쪽으로 밀기 시작하면 상세 본문을 민다.
-    if (g.outer && !canMove(g.el, g.axis, d) && canMove(g.outer, g.axis, d)) {
-      Object.assign(g, dragTarget(g.outer, g.axis));
+    const vertical = g.outer && Math.abs(dy) > Math.abs(dx);
+    if (Math.abs(vertical || g.axis === 'y' ? dy : dx) < SLOP) return;
+    // 호수 위에서 위아래로 밀면 상세 본문을 스크롤한다.
+    if (vertical) {
+      Object.assign(g, dragTarget(g.outer, 'y'), { axis: 'y' });
       g.track[0][1] = g.start;
     }
     g.moved = true;
@@ -88,6 +85,7 @@ function onMove(e) {
     try { (g.capture || g.el).setPointerCapture(e.pointerId); } catch { /* 보정 터치(가짜 포인터) */ }
   }
   if (e.cancelable) e.preventDefault();
+  const d = g.axis === 'y' ? dy : dx;
   const v = Math.max(0, Math.min(maxPos(g.el, g.axis), g.start + d / g.k));
   setPos(g.el, g.axis, v);
   g.track.push([e.timeStamp, v]);

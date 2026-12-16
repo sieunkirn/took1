@@ -751,9 +751,8 @@ function openDetail(t) {
   detailOf = t;
   const icon = (name) => el('img', { src: `images/product-flow/detail-${name}.svg`, alt: '', draggable: 'false' });
   const close = el('button', { type: 'button', class: 'fd-close', 'aria-label': tr('tg.close'), onclick: () => closeDetail() }, icon('close'));
-  const shadeRowSize = 7;
   const grid = el('div', { class: 'fd-grid', role: 'listbox', 'aria-label': tr('tg.shades') },
-    ...Array.from({ length: shadeRowSize }, () => el('span', { class: 'fd-chip wait', 'aria-hidden': 'true' }, el('i'))));
+    ...Array.from({ length: 7 }, () => el('span', { class: 'fd-chip wait', 'aria-hidden': 'true' }, el('i'))));
   const shadePanel = el('div', { class: 'fd-shades' }, grid);
   const stockBox = el('div', { class: 'fd-stock' });
   const showStock = !realOnly();
@@ -824,52 +823,9 @@ function openDetail(t) {
   };
   const fillGrid = (shades) => {
     if (!shades.length) { grid.replaceChildren(el('p', { class: 'fd-empty', text: tr('nw.noShades') })); return; }
-    if (shades.length <= shadeRowSize) {
-      grid.replaceChildren(...shades.map(shadeChip));
-    } else {
-      const toggle = el('button', { type: 'button', class: 'fd-shade-toggle',
-        'aria-label': tr('tg.shadesAll'), 'aria-controls': 'fd-shade-choices', 'aria-expanded': 'false',
-        onclick: () => showShades(true) },
-      el('img', { src: 'images/figma-sleep/back.svg', alt: '', draggable: 'false' }));
-      const dismiss = el('button', { type: 'button', class: 'fd-shade-dismiss',
-        'aria-label': tr('tg.close'), onclick: () => showShades(false) }, icon('close'));
-      const scroll = el('div', { class: 'fd-shade-scroll' });
-      const overlay = el('div', { class: 'fd-shade-overlay', hidden: '',
-        onclick: (event) => { if (event.target === overlay) showShades(false); },
-        onkeydown: (event) => {
-          if (event.key !== 'Escape') return;
-          event.stopPropagation();
-          showShades(false);
-        } },
-      el('aside', { class: 'fd-shade-sidebar', id: 'fd-shade-choices', role: 'dialog',
-        'aria-modal': 'true', 'aria-label': tr('tg.shadesAll') },
-        el('header', {}, el('strong', { text: tr('tg.shadesAll') }), dismiss), scroll));
-      function renderPreview() {
-        const selectedIndex = Math.max(0, shades.findIndex((s) => s.id === t.picked?.id));
-        const rowStart = Math.floor(selectedIndex / shadeRowSize) * shadeRowSize;
-        const start = Math.min(rowStart, shades.length - shadeRowSize);
-        grid.replaceChildren(...shades.slice(start, start + shadeRowSize).map(shadeChip));
-      }
-      function showShades(expanded) {
-        overlay.hidden = !expanded;
-        toggle.setAttribute('aria-expanded', String(expanded));
-        body.inert = expanded;
-        close.inert = expanded;
-        if (expanded) {
-          scroll.append(grid);
-          grid.replaceChildren(...shades.map(shadeChip));
-          const selected = grid.querySelector('[aria-selected="true"]');
-          scroll.scrollTop = selected ? Math.max(0, selected.offsetTop + selected.offsetHeight + 12 - scroll.clientHeight) : 0;
-        } else {
-          shadePanel.append(grid);
-          renderPreview();
-        }
-        (expanded ? dismiss : toggle).focus({ preventScroll: true });
-      }
-      shadePanel.prepend(toggle);
-      detail.append(overlay);
-      renderPreview();
-    }
+    grid.replaceChildren(...shades.map(shadeChip));
+    const selected = grid.querySelector('[aria-selected="true"]');
+    if (selected) grid.scrollLeft = selected.offsetLeft + selected.offsetWidth - grid.clientWidth;
     renderNow();
   };
   const body = el('div', { class: 'fd-body' },
@@ -886,19 +842,19 @@ function openDetail(t) {
         el('span', { class: 'fd-stock-update' }, icon('refresh'), tr('tg.stockUpdated'))),
       stockBox) : null);
   detail.replaceChildren(el('div', { class: 'fd-top' }, el('strong', { text: tr('tg.detail') }), close), body);
+  detail.hidden = false;
   renderNow();
   if (t.shades) fillGrid(t.shades);
   else loadShades(p).then((shades) => { if (detailOf === t) { t.shades = shades; fillGrid(shades); } });
-  detail.hidden = false;
   stage.classList.add('fd-open');
   if (!reduce && opacity < 1) {
-    const duration = 520;
+    const duration = t.fromBooth ? 150 : 520;
     detailFade = detail.animate([{ opacity }, { opacity: 1 }], {
       duration: duration * (1 - opacity), easing: 'cubic-bezier(.25, .55, .3, 1)',
     });
     if (opacity === 0) {
       // 거울 화면이 어두워지기 시작한 뒤 제품 정보가 가볍게 떠오른다.
-      const delay = 50;
+      const delay = t.fromBooth ? 25 : 50;
       body.animate([{ transform: 'translateY(16px)' }, { transform: 'none' }], {
         delay, duration: duration - delay, fill: 'backwards', easing: 'cubic-bezier(.22, 1, .36, 1)',
       });
