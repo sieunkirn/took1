@@ -35,9 +35,9 @@
   border-radius: 50%; background-clip: content-box;
   transition: box-shadow .2s ease, transform .2s ease; }
 .fd-chip:active i { transform: scale(.94); }
-.fd-shade-label { max-width: 96px; min-width: 0; text-align: center; white-space: nowrap; }
+.fd-shade-label { max-width: 96px; min-width: 0; text-align: center; overflow-wrap: anywhere; word-break: keep-all; }
 .fd-shade-label > strong { display: block; color: #ffffffcc; font-size: 17px; line-height: 20px; font-weight: 700; }
-.fd-shade-label > span { display: block; color: #ffffff99; font-size: 14px; line-height: 17px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.fd-shade-label > span { display: block; color: #ffffff99; font-size: 14px; line-height: 17px; font-weight: 500; }
 .fd-chip[aria-selected="true"] i { box-shadow: inset 0 0 0 2.5px #fff; }
 .fd-chip[aria-selected="true"] .fd-shade-label > * { color: #fff; }
 .tui .tui-stage .fd-chip:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 8px; }
