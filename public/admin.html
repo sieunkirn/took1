@@ -19,7 +19,7 @@
      디자인 (2026-11-26 사용자 지정): 왼쪽 메뉴 + 대시보드.
        제목·날짜시간 알약 → 검은 큰 칸(터치 범위 조정) → 기능 점검 카드 2×2(색 보정·웹캠 카드 태그 = 지금 상태) → 터치 조정 정보
        - 왼쪽 메뉴와 기능 점검 카드는 이름·순서가 같다
-       - 설명 문구는 뺐다. 거울로 가는 길은 터치 조정 정보 맨 아래 '스마트 미러로 돌아가기' 회색 줄 하나 (사용자 요청)
+       - 왼쪽 바 맨 아래의 '스마트미러로 가기' 버튼으로 거울을 연다.
      무채색만 쓴다. 색은 wireframe.css 변수라 다크 모드(html[data-theme="dark"])에서는 저절로 뒤집힌다 (큰 칸이 흰색)
      calib.html 처럼 맨 위 창에서 바로 열리고, 키오스크와 같은 5:8 상자를 직접 그린다.
      조정 전에는 터치가 어긋나 있으므로 큰 칸과 상자 밖 검은 여백 어디를 눌러도 조정이 시작된다 */
@@ -43,6 +43,11 @@
   .ad .nav svg.i { width: 20px; height: 20px; }
   .ad .nav.on { --b: var(--paper); color: var(--ink); font-weight: 700; box-shadow: 0 0 0 1px var(--line); cursor: default; }
   .ad .nav:not(.on):active { --b: var(--soft-2); }
+  .ad .ad-back { margin-top: auto; width: 100%; min-height: 90px; flex: none; padding: 12px 6px; border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    --b: var(--ink); --c: var(--paper); text-align: center; font-size: 16px; font-weight: 800; line-height: 1.3; }
+  .ad .ad-back svg.i { width: 26px; height: 26px; }
+  .ad .ad-back:active { opacity: .75; }
 
   /* margin 0: wireframe.css 의 main { margin: 0 auto } 가 칸을 가운데로 줄여 오른쪽 전체가 Figma(668px)보다 16px 좁았다 (2026-11-26) */
   .ad-main { padding: 34px 28px 28px; margin: 0; max-width: none; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
@@ -92,15 +97,6 @@
   /* 터치 조정 정보 (Figma 2365:285, 2026-11-26 맞춤): 제목 24+8 · 정보 줄 39(위아래 9 + 글 15×1.35) · 아래 회색 줄 82 · 글은 Bold(700), 줄 높이 1.35 */
   .ad-box { background: var(--paper); border-radius: 22px; box-shadow: 0 0 0 1px var(--line); padding: 22px 22px 18px; display: flex; flex-direction: column; min-height: 0; }
   .ad-box h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
-  /* 터치 조정 정보 맨 아래 '스마트 미러로 돌아가기' 회색 줄 (기능 카드와 같은 말투) */
-  .ad .ad-back { margin-top: auto; width: 100%; border-radius: 18px; --b: var(--soft); display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 14px; padding: 18px; box-sizing: border-box; }
-  .ad .ad-back:active { --b: var(--soft-2); }
-  .ad-back .ic, .ad-back .go { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
-  .ad-back .ic { background: var(--paper); }
-  .ad-back .go { background: var(--ink); color: var(--paper); }
-  .ad-back svg.i { width: 20px; height: 20px; stroke-width: 2.16; } /* 20px 로 줄여 그려도 선이 Figma 처럼 1.8px (24칸 기준 1.8 × 24/20) */
-  .ad-back b { display: block; font-size: 18px; font-weight: 700; line-height: 1.35; }
-  .ad-back small { display: block; font-size: 14px; color: var(--mute); margin-top: 3px; line-height: 1.35; }
   .ad-box-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
   /* 조정 뒤에는 정보 줄이 4~6개라 큰 칸을 줄이고 줄 간격을 좁혀 한 화면에 담는다 */
   .ad.cal .ad-hero { height: 500px; }
@@ -179,7 +175,7 @@
       if (!w) location.href = SHADES_REVIEW;
     },
     nfc() { location.href = 'nfc-test.html'; },
-    // 스마트 미러로 돌아가기 (2026-11-26, 터치 조정 정보 맨 아래 회색 줄): 홈을 거치지 않고 거울(palette.html)을 처음부터 연다 (지난 위치 navCurrent 지움, home.js 와 같게)
+    // 지난 위치를 지우고 거울(palette.html)을 처음부터 연다.
     mirror() { try { sessionStorage.removeItem('took.navCurrent.palette.html'); } catch { /* 저장 불가 환경 */ } location.href = 'palette.html'; },
     color() { location.href = 'color-calib.html'; }, // 카메라 색 보정 (2026-11-20, color-calib.html)
     camera() { location.href = 'camera-setup.html'; }, // 웹캠 연결 설정 (2026-11-22, camera-setup.html)
@@ -233,7 +229,7 @@
     box.replaceChildren();
     box.classList.toggle('cal', !!saved);
 
-    // 왼쪽 메뉴: 이름·순서는 오른쪽 '기능 점검' 카드와 같게. (홈으로·스마트 미러로는 2026-11-26 사용자 요청으로 뺐다)
+    // 왼쪽 메뉴: 점검 항목 순서는 오른쪽 '기능 점검' 카드와 같게 한다.
     const side = el('aside', 'ad-side');
     side.append(el('div', 'ad-logo', logoFull('', 'TOOK')));
     const nav = (k, t, f, on) => { const b = el('button', 'nav' + (on ? ' on' : ''), ic(k) + t, f); if (on) b.setAttribute('aria-current', 'page'); return b; };
@@ -244,6 +240,7 @@
       nav('nfc', 'NFC 테스트', go.nfc),
       nav('swatch', '호수 검수', go.shades),
     );
+    side.append(el('button', 'ad-back', `${ic('mirror')}<span>스마트미러로 가기</span>`, go.mirror));
 
     const main = el('main', 'ad-main');
     // 제목 줄: 오른쪽 위 알약에는 날짜·시간과 새로고침만
@@ -300,8 +297,6 @@
     if (t) rows.push(['마지막 테스트', `${t.at ? short(t.at) + ' · ' : ''}${t.n}/${t.total} 맞음`], ['테스트 평균 오차', `${t.avg.toFixed(0)}px`]);
     if (s.sim) rows.push(['모드', '시뮬레이션']);
     rows.forEach(([a, b]) => info.append(el('div', 'kv', `<span>${a}</span><b>${b}</b>`)));
-    // 칸 맨 아래: 스마트 미러로 돌아가기 (2026-11-26 사용자 지정 시안 C 회색 줄. 왼쪽 메뉴의 '스마트 미러로'는 이걸로 옮기며 뺐다)
-    info.append(el('button', 'ad-back', `<span class="ic">${ic('mirror')}</span><span><b>스마트 미러로 돌아가기</b><small>점검을 마쳤으면 거울을 처음부터 열어요</small></span><span class="go">${ic('arrow')}</span>`, go.mirror));
 
     const bottom = el('div', 'ad-bottom');
     bottom.append(info);
