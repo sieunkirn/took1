@@ -11,10 +11,8 @@
 <script src="js/touch-calib.js"></script>
 <script src="js/fullscreen-keep.js"></script><!-- 전체화면 고정: 빠져도 다음 터치에서 다시 -->
 <style>
-  /* 세로 화면을 무대로 채우고 가로에서는 5:8 무대를 가운데 둔다. */
-  html, body { height: 100%; margin: 0; overflow: hidden; background: var(--paper); }
-  /* 900×1440 앱 화면 바깥 여백: 앱 바탕(검정)과 구분되는 밝은 회색 (2026-11-16 요청). 앱 화면 자체는 검정 */
-  html:has(body.tab-lock), body.tab-lock { background: #d4d4d4; }
+  /* 5:8 무대를 가운데 두고 남는 영역은 시연 화면의 검은 배경으로 채운다. */
+  html, body, html:has(body.tab-lock), body.tab-lock { height: 100%; margin: 0; overflow: hidden; background: #000; }
   body.tab-lock { max-width: none; width: 100%; }
   #kiosk-frame { position: fixed; display: block; border: 0; transform-origin: 50% 50%; background: #000; }
   /* 홈 → 팔레트 깜빡임 막기 (2026-11-17): iframe 안에서 페이지를 옮기면 홈이 사라진 뒤 팔레트가 처음 그려지기 전까지
@@ -33,8 +31,7 @@
   const BASE = [900, 1440]; // 기준 세로 화면: 5:8
   const fit = () => {
     const W = innerWidth, H = innerHeight;
-    const scaleY = W <= H ? H / BASE[1] : Math.min(W / BASE[0], H / BASE[1]);
-    const scaleX = W <= H ? W / BASE[0] : scaleY;
+    const scale = Math.min(W / BASE[0], H / BASE[1]);
     // 화면 속은 늘 900×1440 으로 그리고 통째로 줄이거나 키운다 (2026-11-15 QA: 기기마다 레이아웃 폭이 달라져
     // 작은 화면에서 메뉴가 두 줄이 되던 문제). 가운데를 축으로 scale 한다
     // 로고 붙잡기 층(kiosk-hold)도 iframe 과 똑같은 자리·크기·배율로 둔다
@@ -43,7 +40,7 @@
       el.style.height = BASE[1] + 'px';
       el.style.left = (W - BASE[0]) / 2 + 'px';
       el.style.top = (H - BASE[1]) / 2 + 'px';
-      el.style.transform = `scale(${scaleX}, ${scaleY})`;
+      el.style.transform = `scale(${scale})`;
     }
     document.body.classList.add('tab-lock');
   };
