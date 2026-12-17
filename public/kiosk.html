@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="color-scheme" content="light dark">
 <title>took(툭)</title>
 <link rel="stylesheet" href="css/wireframe.css">
@@ -10,7 +11,7 @@
 <script src="js/touch-calib.js"></script>
 <script src="js/fullscreen-keep.js"></script><!-- 전체화면 고정: 빠져도 다음 터치에서 다시 -->
 <style>
-  /* 900×1440 무대를 화면 가운데에 5:8 비율로 맞춘다. */
+  /* 세로 화면을 무대로 채우고 가로에서는 5:8 무대를 가운데 둔다. */
   html, body { height: 100%; margin: 0; overflow: hidden; background: var(--paper); }
   /* 900×1440 앱 화면 바깥 여백: 앱 바탕(검정)과 구분되는 밝은 회색 (2026-11-16 요청). 앱 화면 자체는 검정 */
   html:has(body.tab-lock), body.tab-lock { background: #d4d4d4; }
@@ -32,7 +33,8 @@
   const BASE = [900, 1440]; // 기준 세로 화면: 5:8
   const fit = () => {
     const W = innerWidth, H = innerHeight;
-    const scale = Math.min(W / BASE[0], H / BASE[1]);
+    const scaleY = W <= H ? H / BASE[1] : Math.min(W / BASE[0], H / BASE[1]);
+    const scaleX = W <= H ? W / BASE[0] : scaleY;
     // 화면 속은 늘 900×1440 으로 그리고 통째로 줄이거나 키운다 (2026-11-15 QA: 기기마다 레이아웃 폭이 달라져
     // 작은 화면에서 메뉴가 두 줄이 되던 문제). 가운데를 축으로 scale 한다
     // 로고 붙잡기 층(kiosk-hold)도 iframe 과 똑같은 자리·크기·배율로 둔다
@@ -41,7 +43,7 @@
       el.style.height = BASE[1] + 'px';
       el.style.left = (W - BASE[0]) / 2 + 'px';
       el.style.top = (H - BASE[1]) / 2 + 'px';
-      el.style.transform = `scale(${scale})`;
+      el.style.transform = `scale(${scaleX}, ${scaleY})`;
     }
     document.body.classList.add('tab-lock');
   };
