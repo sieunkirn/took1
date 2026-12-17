@@ -18,11 +18,18 @@
 
   const paused = () => { try { return top.sessionStorage.getItem(KEY) === 'off'; } catch { return false; } };
   const off = () => navigator.webdriver || paused();
-  const isFull = () => !!doc.fullscreenElement || top.matchMedia('(display-mode: fullscreen)').matches;
+  const isFull = () => !!(doc.fullscreenElement || doc.webkitFullscreenElement)
+    || top.matchMedia('(display-mode: fullscreen)').matches;
+  const isStandalone = () => top.navigator.standalone === true
+    || top.matchMedia('(display-mode: standalone)').matches;
 
   function requestFull(force = false) {
-    if (navigator.webdriver || (!force && paused()) || isFull() || !doc.documentElement.requestFullscreen) return;
-    try { return doc.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch { return undefined; }
+    if (navigator.webdriver || (!force && paused()) || isFull() || isStandalone()) return;
+    const el = doc.documentElement;
+    try {
+      if (el.requestFullscreen) return el.requestFullscreen({ navigationUI: 'hide' });
+      return el.webkitRequestFullscreen?.();
+    } catch { return undefined; }
   }
   function enter() {
     try { top.sessionStorage.removeItem(KEY); } catch { /* 저장 불가 환경 */ }
@@ -30,7 +37,10 @@
   }
   function exit() {
     try { top.sessionStorage.setItem(KEY, 'off'); } catch { /* 저장 불가 환경 */ }
-    try { return doc.exitFullscreen?.(); } catch { return undefined; }
+    try {
+      if (doc.exitFullscreen) return doc.exitFullscreen();
+      return doc.webkitExitFullscreen?.();
+    } catch { return undefined; }
   }
   const api = { isFull, isOff: paused, request: () => requestFull(), enter, exit };
   try { top.tookFullscreen = api; } catch { /* 다른 출처 프레임 */ }
@@ -45,9 +55,11 @@
 
   // 맨 위 창에서 한 번만: 전체화면이 되면 Esc 를 잠근다 (Esc 한 번에 풀리지 않게)
   if (top === window) {
-    doc.addEventListener('fullscreenchange', () => {
-      if (doc.fullscreenElement && !off()) navigator.keyboard?.lock?.(['Escape']).catch?.(() => {});
+    const fullscreenChanged = () => {
+      if (isFull() && !off()) navigator.keyboard?.lock?.(['Escape']).catch?.(() => {});
       top.dispatchEvent(new top.Event('took:fullscreenchange'));
-    });
+    };
+    doc.addEventListener('fullscreenchange', fullscreenChanged);
+    doc.addEventListener('webkitfullscreenchange', fullscreenChanged);
   }
 })();
