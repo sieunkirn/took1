@@ -3,7 +3,7 @@ import { store } from './common.js';
 import { t, htmlLang, langSwitch } from './i18n.js';
 import { REDUCE_MOTION as reduce } from './motion.js';
 import { fitStage, toStage } from './ui-stage.js';
-import { isConfirmationTag, listenNfc, openAdminFromTag } from './nfc.js';
+import { isExtensionTag, listenNfc } from './nfc.js';
 
 document.documentElement.lang = htmlLang(); // 홈은 applyI18n 을 부르지 않아 <html lang> 을 직접 맞춘다
 try { sessionStorage.removeItem('took.homeSkipIntro'); } catch { /* 저장 불가 환경 */ }
@@ -105,6 +105,7 @@ stage.addEventListener('pointercancel', () => {
   if (step === 3 && !leaving) pointerRipple.classList.remove('is-active');
 });
 document.addEventListener('keydown', (e) => {
+  if (e.defaultPrevented) return; // NFC 리더기가 보낸 카드 번호 사이 공백은 거울을 열지 않는다.
   if ((e.key === 'Enter' || e.key === ' ') && step === 3 && !e.target.closest?.('.hs-langs')) {
     e.preventDefault();
     beginTapTransition();
@@ -162,7 +163,7 @@ menu.addEventListener('click', (e) => {
 // ---------- NFC 태그 (2026-11-18): 홈 어느 단계에서든 립 제품을 리더기에 대면 팔레트로 넘어가 그 제품 색을 바로 바른다 ----------
 // 찾기·안내(등록되지 않은 태그 포함)는 팔레트가 한다: 읽은 번호를 took.pendingTag 에 넘긴다 (palette.js)
 listenNfc((code) => {
-  if (openAdminFromTag(code) || leaving || isConfirmationTag(code)) return;
+  if (leaving || isExtensionTag(code)) return;
   try { sessionStorage.setItem('took.pendingTag', code); } catch { /* 저장 불가 환경: 팔레트만 열린다 */ }
   leaving = true;
   store.remove('navCurrent.palette.html');

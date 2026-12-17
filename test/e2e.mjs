@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
 
 const STATIC = process.env.MODE === 'static';
 
-// 정적 모드: dist/static 을 API 없이 제공. index.html 은 Artifact 호스트처럼 문서 골격으로 감싼다.
+// 정적 모드: dist/static 을 API 없이 제공. 문서 골격이 없는 Artifact용 index.html만 감싼다.
 function staticServer() {
   const dir = fileURLToPath(new URL('../dist/static/', import.meta.url));
   const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
@@ -28,7 +28,7 @@ function staticServer() {
     if (path === '/') path = '/index.html';
     try {
       let body = await readFile(join(dir, path));
-      if (path === '/index.html') {
+      if (path === '/index.html' && !/^\s*<!doctype html\b/i.test(body.toString('utf8'))) {
         body = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>' + body + '</body></html>';
       }
       res.writeHead(200, { 'Content-Type': types[extname(path)] || 'application/octet-stream' });
@@ -117,12 +117,14 @@ const browser = await chromium.launch({
 // 키오스크는 세로로 세운 화면(800×1280)이 기준이다
 const KIOSK = { width: 800, height: 1280 };
 const ctx = await browser.newContext({ viewport: KIOSK });
-if (STATIC) {
+async function stubStaticBasket(context) {
+  if (!STATIC) return;
   // 정적 키오스크 흐름을 검증할 때 실제 카드 서버를 깨우거나 네트워크를 기다리지 않는다.
-  await ctx.route('https://took-y6rn.onrender.com/api/basket**', (route) => route.fulfill({
+  await context.route('https://took-y6rn.onrender.com/api/basket**', (route) => route.fulfill({
     json: { items: [], sent: null }, headers: { 'Access-Control-Allow-Origin': '*' },
   }));
 }
+await stubStaticBasket(ctx);
 await ctx.grantPermissions(['camera'], { origin: BASE });
 const page = await ctx.newPage();
 watch(page, 'main');
@@ -237,6 +239,34 @@ await step('홈: 무음 영상 반복 재생과 터치 효과, ?step=4 버튼 2�
   await page.waitForFunction(() => { const m = document.getElementById('nfc-modal'); return m && !m.hidden && m.dataset.state === 'wait'; }, null, { timeout: 3000 });
 });
 
+const extensionCardInputs = ['4C A5 14 E9', '9C 11 8F E9'];
+
+async function sendReaderKeys(pg, input, withEnter) {
+  await pg.evaluate(({ input, withEnter }) => {
+    const keys = [...input];
+    if (withEnter) keys.push('Enter');
+    for (const key of keys) {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    }
+  }, { input, withEnter });
+}
+
+await step('홈 NFC: 두 3분 연장 카드의 공백 입력에도 홈 유지', async () => {
+  for (const input of extensionCardInputs) {
+    for (const withEnter of [true, false]) {
+      await page.goto(BASE + '/index.html?step=3');
+      await page.waitForFunction(() => typeof window.tookNfc === 'function');
+      await sendReaderKeys(page, input, withEnter);
+      assert.equal(await page.locator('#stage.hs-leaving').count(), 0, input);
+      if (!withEnter) await page.waitForTimeout(350); // Enter 없는 리더기 입력을 확정할 때까지 기다린다.
+      assert.match(page.url(), at('index.html'));
+    }
+  }
+
+  await page.keyboard.press('Space');
+  await page.waitForURL(at('palette.html'));
+});
+
 // ---------- 팔레트 = Find Your Color (홈에서 바로 들어오는 주 화면) ----------
 await step('팔레트: 원형 다이얼 돌리기 → 칸 톡 누르기 → 질감 동그라미 밀기·톡 → matte 알약 → 로고 버튼 → 바로 추천 제품 → 입술에 발라보기', async () => {
   await page.goto(BASE + '/palette.html');
@@ -244,8 +274,10 @@ await step('팔레트: 원형 다이얼 돌리기 → 칸 톡 누르기 → 질�
   await assertTypeface(page, '.fc-title', 'Inter', '600', '28px');
   await assertTypeface(page, '.fc-sub', 'Pretendard', '300', '20px');
   assert.equal(await page.locator('.fc-sw').count(), 5, '질감 동그라미 5개 (matte·glossy·satin·sheer·shimmer)');
-  // 팔레트 색은 모두 립 DB(올리브영 립 제품)에 실제로 있는 색
-  const dbHex = new Set(JSON.parse(await readFile(new URL('../src/data/products.oliveyoung.json', import.meta.url), 'utf8')).map((p) => p.color_hex.toUpperCase()));
+  // 팔레트 색은 모두 실제 제품 또는 호수 데이터에 있는 색
+  const catalogs = await Promise.all(['products.oliveyoung.json', 'products.shades.json'].map(async (file) =>
+    JSON.parse(await readFile(new URL(`../src/data/${file}`, import.meta.url), 'utf8'))));
+  const dbHex = new Set(catalogs.flat().map((p) => p.color_hex.toUpperCase()));
   const famStops = await page.evaluate(() => window.tookFind.FAMILIES.flatMap((f) => f.stops));
   assert.deepEqual(famStops.filter((h) => !dbHex.has(h)), [], '립 DB 에 없는 팔레트 색');
   // 무대(900×1440) 좌표 → 화면 좌표 (창 크기에 맞게 줄어 있다)
@@ -405,8 +437,8 @@ await step('그 밖의 화면 크기(가로 태블릿·PC): 가로 스크롤 없
 
 // ---------- 손님 흐름 (2026-11-29 QA 추가) ----------
 // 각 단계는 새 탭(새 sessionStorage = 새 손님)에서 연다
-async function freshTab(label, { lang, idleSeconds } = {}) {
-  const pg = await ctx.newPage();
+async function freshTab(label, { lang, idleSeconds } = {}, context = ctx) {
+  const pg = await context.newPage();
   watch(pg, label);
   await pg.addInitScript(({ lang, idleSeconds }) => {
     try {
@@ -417,16 +449,50 @@ async function freshTab(label, { lang, idleSeconds } = {}) {
   return pg;
 }
 
-await step('거울 첫 화면: 맨입술로 시작하고, 다이얼을 돌려야 색이 입혀진다 (README 거울 첫 화면)', async () => {
-  const pg = await freshTab('bare');
+await step('거울 NFC: 두 3분 연장 카드가 자동 종료 안내를 미룸', async () => {
+  for (const [index, input] of extensionCardInputs.entries()) {
+    // Playwright 시계는 컨텍스트 전체에 적용된다. 다른 화면의 타이머와 카메라 추적에 영향을 주지 않게 한다.
+    const clockContext = await browser.newContext({ viewport: KIOSK });
+    try {
+      await stubStaticBasket(clockContext);
+      await clockContext.addInitScript(() => {
+        navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('이 테스트는 카메라를 쓰지 않습니다.', 'NotAllowedError'); };
+      });
+      const pg = await freshTab('extend-idle', { idleSeconds: 10 }, clockContext);
+      const start = new Date('2026-12-17T00:00:00Z');
+      await pg.clock.install({ time: start });
+      await pg.clock.pauseAt(new Date(start.getTime() + 1000));
+      await pg.goto(BASE + '/palette.html');
+      await pg.waitForFunction(() => typeof window.tookNfc === 'function', null, { polling: 50 });
+      await sendReaderKeys(pg, input, index === 0);
+      if (index === 1) await pg.clock.fastForward(300);
+      assert.equal(await pg.locator('#fc-sbtn.nfc-confirmed').count(), 1, input);
+
+      await pg.clock.fastForward(30_000);
+      await pg.evaluate(() => document.body.dispatchEvent(new Event('wheel', { bubbles: true })));
+      await pg.clock.fastForward(149_999);
+      assert.equal(await pg.locator('.idle-overlay').count(), 0, input);
+      await pg.clock.fastForward(1);
+      assert.equal(await pg.locator('.idle-overlay').count(), 1, input);
+    } finally { await clockContext.close(); }
+  }
+});
+
+await step('거울 첫 화면: 맨입술 시작, 다이얼로 색 적용, 이전 시간 표시 설정 무시', async () => {
+  const bareContext = await browser.newContext({ viewport: KIOSK });
   try {
+    await stubStaticBasket(bareContext);
+    await bareContext.grantPermissions(['camera'], { origin: BASE });
+    const pg = await freshTab('bare', {}, bareContext);
+    await pg.addInitScript(() => localStorage.setItem('took.perf', '1'));
     await pg.goto(BASE + '/palette.html');
     await pg.waitForFunction(() => window.tookFind && 'tookLipHex' in window);
     await pg.waitForTimeout(800);
+    assert.equal(await pg.locator('.perf-meter').count(), 0, '이전 설정이 남아 있어도 시간 표시가 나타나지 않는다');
     assert.equal(await pg.evaluate(() => window.tookLipHex), null, '처음에는 아무 색도 입히지 않는다');
     await pg.evaluate(() => window.tookFind.spinTo(window.tookFind.rot() - 2 * window.tookFind.SEG, 0));
     await pg.waitForFunction(() => /^#[0-9A-F]{6}$/i.test(window.tookLipHex || ''), null, { timeout: 3000 });
-  } finally { await pg.close(); }
+  } finally { await bareContext.close(); }
 });
 
 // NFC 시험 태그(TEST0001~)는 실제 올리브영 제품에 붙어 있어 실데이터를 쓰는 정적 모드(= 부스 앱과 같은 방식)에서만 돈다
@@ -710,6 +776,7 @@ await step('네 언어(한·영·중·일): 거울 화면 문구가 그 언어�
 await step('관리자: 시작 화면을 5초 길게 누르면 관리자 화면, 짧게 누르면 안 열림', async () => {
   // 길게 누르기는 진짜 손가락 터치(touchstart)로만 잰다 (touch-calib.js longPress). 그래서 터치 화면 탭에서 CDP 로 손가락을 댄다
   const tctx = await browser.newContext({ viewport: KIOSK, hasTouch: true });
+  await stubStaticBasket(tctx);
   const pg = await tctx.newPage();
   watch(pg, 'admin');
   const cdp = await tctx.newCDPSession(pg);

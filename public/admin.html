@@ -79,11 +79,6 @@
 
 
   .ad-sec { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; margin: 6px 4px -4px; }
-  /* 시간 표시 스위치 (2026-11-28): '기능 점검' 줄 오른쪽. 꺼짐 = 흰 알약, 켜짐 = 검은 알약 (화면 고정 버튼과 같은 말투). 입술만 보기 스위치는 11-28 삭제 */
-  .ad .ad-perf { margin-left: auto; height: 40px; padding: 0 16px; border-radius: 20px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; white-space: nowrap; --b: var(--paper); --c: var(--ink); box-shadow: 0 0 0 1px var(--line); }
-  .ad .ad-perf.on { --b: var(--ink); --c: var(--paper); box-shadow: none; }
-  .ad .ad-perf svg.i { width: 18px; height: 18px; }
-  .ad .ad-perf:active { opacity: 0.7; }
   .ad-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .ad .card { --b: var(--paper); border-radius: 20px; box-shadow: 0 0 0 1px var(--line); display: grid; grid-template-columns: 52px 1fr 40px; align-items: center; gap: 14px; padding: 22px 20px; min-height: 150px; width: 100%; }
   .ad .card:active { --b: var(--soft); }
@@ -165,22 +160,6 @@
   };
 
 
-  // ── 시간 표시 (2026-11-28) ──
-  // 켜면 거울 왼쪽 위에 웹캠 한 장마다 입술 찾기·색 칠하기에 걸린 시간이 보인다 (js/perf-meter.js). 기본은 꺼짐 (11-29 사용자 요청): 켠 기기만 '1' 을 저장한다.
-  // 키는 js/perf-meter.js 의 PERF_KEY 와 같아야 한다
-  const PERF_KEY = 'took.perf';
-  const perfOn = () => { try { return localStorage.getItem(PERF_KEY) === '1'; } catch { return false; } };
-  const perfButton = () => {
-    const on = perfOn();
-    const b = el('button', 'ad-perf' + (on ? ' on' : ''), ic('check') + (on ? '시간 표시 켜짐' : '시간 표시 꺼짐'), () => {
-      try { if (on) localStorage.removeItem(PERF_KEY); else localStorage.setItem(PERF_KEY, '1'); }
-      catch { calib?.toast('이 브라우저에는 저장할 수 없어요'); return; }
-      render();
-    });
-    b.setAttribute('aria-pressed', String(on));
-    return b;
-  };
-
   const render = () => {
     const s = calib.status();
     const saved = s.saved;
@@ -226,6 +205,8 @@
       hero.append(row);
     }
 
+    // 기존 보정값이 틀어져도 조정 버튼은 실제로 닿은 위치에서 누를 수 있다.
+    (saved ? hero.querySelector('button') : hero).setAttribute('data-calib-start', '');
 
     // 기능 점검 카드 (왼쪽 메뉴와 같은 이름·순서)
     const card = (k, title, sub, f) => el('button', 'card',
@@ -239,7 +220,6 @@
     if (kiosk()) cards.append(card('mirror', '휴대폰 시연', '휴대폰에서 보낸 시연 제품 표시', go.booth));
 
     const sec = el('div', 'ad-sec', `${ic('check')}기능 점검`);
-    sec.append(perfButton());
     main.append(head, hero, sec, cards);
     box.append(side, main);
     tick();

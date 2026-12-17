@@ -88,10 +88,7 @@ async function startWorker() {
   }
 }
 
-// 입술 찾기가 GPU 로 도는지 CPU 로 도는지, 워커인지 (관리자 '시간 표시'에 보여 준다, 2026-11-28)
-let delegate = '';
 export const trackerInWorker = () => !!worker;
-export const trackerDelegate = () => (worker ? `${worker.delegate}·워커` : landmarker ? delegate : '');
 
 async function loadMain() {
   const { FilesetResolver, FaceLandmarker } = await import(VENDOR + 'vision_bundle.js');
@@ -103,10 +100,8 @@ async function loadMain() {
     numFaces: 1,
   });
   // GPU 가 빠르지만 지원하지 않는 환경이 있어 실패하면 CPU 로 재시도한다
-  delegate = 'GPU';
   landmarker = await create('GPU').catch((e) => {
     console.warn('[took] GPU 추적 실패, CPU 로 전환:', e);
-    delegate = 'CPU';
     return create('CPU');
   });
   return landmarker;

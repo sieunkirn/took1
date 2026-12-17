@@ -223,7 +223,7 @@ test('질감 추천: 같은 색이라도 질감마다 다른 제품, 고른 질�
 
 test('질감 추천: 다이얼 28색 × 질감 5개 = 140 조합의 추천 목록이 모두 다르고, 모두 사진 있는 실제 제품이다', () => {
   const DIAL = ['#EB8283', '#E47270', '#E65157', '#DA3B52', '#BA2D3E', '#A52837', '#8A2D37', '#EBA1B4', '#DFA3A7', '#E77492', '#D56287', '#CA3D71', '#AA3D55', '#95314B',
-    '#EBA798', '#E2825C', '#E07667', '#E56A3B', '#D94D3A', '#B8483F', '#9A4F38', '#E9B1AE', '#DA9E95', '#DF918D', '#D6867E', '#C67867', '#B66A55', '#A0554A'];
+    '#EBA798', '#E47B54', '#E07667', '#E56A3B', '#D94D3A', '#B8483F', '#9A4F38', '#E9B1AE', '#DA9E95', '#DF918D', '#D6867E', '#C67867', '#B66A55', '#A0554A'];
   const lists = new Set();
   for (const hex of DIAL) for (const t of ['matte', 'glossy', 'satin', 'sheer', 'shimmer']) {
     const r = recommendByTexture(hex, t, { limit: 6 });
@@ -240,7 +240,7 @@ test('질감 추천: 다이얼 28색 × 질감 5개 = 140 조합의 추천 목�
 
 test('질감 추천 + 농도 (2026-11-26): 같은 색·같은 질감이어도 농도가 바뀌면 추천 목록이 바뀐다', async () => {
   const { lookHex } = await import('../src/lib/color.js');
-  for (const [hex, t] of [['#DA3B52', 'matte'], ['#EBA1B4', 'glossy'], ['#A0554A', 'sheer'], ['#CA3D71', 'shimmer'], ['#E2825C', 'satin']]) {
+  for (const [hex, t] of [['#DA3B52', 'matte'], ['#EBA1B4', 'glossy'], ['#A0554A', 'sheer'], ['#CA3D71', 'shimmer'], ['#E47B54', 'satin']]) {
     const lists = [20, 50, 80, 100].map((i) => recommendByTexture(lookHex(hex, i), t, { limit: 6 }).products.map((p) => p.id).join(','));
     // 새틴·시어·쉬머는 제품이 12~17개뿐이라 이웃한 농도(80·100)끼리 같은 목록이 나올 때가 있다 → 4단계 중 3개 이상 다르면 된다
     assert.ok(new Set(lists).size >= 3, hex + ' ' + t + ': 농도 20·50·80·100 목록이 3가지 이상');
@@ -251,7 +251,7 @@ test('질감 추천 + 농도 (2026-11-26): 같은 색·같은 질감이어도 �
 test('질감 추천 빈칸 없음 (2026-11-26 "가짜여도 좋으니까 빈칸이 있어선 안돼"): 다이얼 28색 × 질감 5 × 농도 11단계 = 1,540칸 모두 질감 맞는 비슷한 색(색차 5 이하) 제품이 있다', async () => {
   const { lookHex } = await import('../src/lib/color.js');
   const DIAL = ['#EB8283', '#E47270', '#E65157', '#DA3B52', '#BA2D3E', '#A52837', '#8A2D37', '#EBA1B4', '#DFA3A7', '#E77492', '#D56287', '#CA3D71', '#AA3D55', '#95314B',
-    '#EBA798', '#E2825C', '#E07667', '#E56A3B', '#D94D3A', '#B8483F', '#9A4F38', '#E9B1AE', '#DA9E95', '#DF918D', '#D6867E', '#C67867', '#B66A55', '#A0554A'];
+    '#EBA798', '#E47B54', '#E07667', '#E56A3B', '#D94D3A', '#B8483F', '#9A4F38', '#E9B1AE', '#DA9E95', '#DF918D', '#D6867E', '#C67867', '#B66A55', '#A0554A'];
   const empty = [];
   for (const hex of DIAL) for (const t of ['matte', 'glossy', 'satin', 'sheer', 'shimmer']) for (let d = 0; d <= 100; d += 10) {
     const best = recommendByTexture(lookHex(hex, d), t, { limit: 6 }).products.find((p) => p.texture_match);

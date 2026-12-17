@@ -598,6 +598,7 @@
     let primary = null; // 한 손가락만 (첫 손가락)
     function onRaw(e) {
       if (syn.has(e)) return;
+      if (!calib && e.target?.closest?.('[data-calib-start]')) return;
       const win = e.view || e.target?.ownerDocument?.defaultView || W;
       // 시뮬레이션에서도 테스트용 버튼(미리보기의 터치 보정 상자, 보정 화면의 닫기)은 마우스가 있는 자리 그대로 눌린다
       if (sim && !e.type.startsWith('touch') && e.pointerType !== 'touch' && e.target?.closest?.('[data-calib-exempt]')) return;

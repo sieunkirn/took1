@@ -26,14 +26,32 @@ export const uvcInApp = () => !!B;
 
 const err = (name, message) => Object.assign(new Error(message), { name });
 
-let users = 0;        // 지금 이 웹캠 스트림을 쓰는 곳 수
+let opening = 0;
 let releaseTimer = null;
 const live = new Set(); // 살아 있는 { track, stop }
 
+function scheduleRelease() {
+  clearTimeout(releaseTimer);
+  if (opening || live.size) return;
+  // 화면을 옮길 때 바로 다시 여는 경우가 많아 조금 기다렸다 끈다.
+  // 문서가 바뀌면 이 타이머도 사라져 거울에 다시 들어올 때 웹캠을 바로 쓸 수 있다.
+  releaseTimer = setTimeout(() => B.stop(), 3000);
+}
+
 async function openUvc(v) {
+  clearTimeout(releaseTimer);
+  opening++;
+  try {
+    return await createUvcStream(v);
+  } finally {
+    opening--;
+    scheduleRelease();
+  }
+}
+
+async function createUvcStream(v) {
   const num = (x, d) => Number(typeof x === 'object' && x ? (x.exact ?? x.ideal ?? x.max) : x) || d;
   const w = num(v?.width, 1280), h = num(v?.height, 960), fps = num(v?.frameRate, 30);
-  clearTimeout(releaseTimer);
   B.start(w, h, fps);
   // 켜질 때까지 기다린다. USB 권한 창이 뜨면 사람이 누를 때까지 (최대 60초)
   const t0 = Date.now();
@@ -111,7 +129,7 @@ async function openUvc(v) {
   })();
 
   const ok = await Promise.race([first, sleep(8000).then(() => false)]);
-  if (!ok) { active = false; release(); throw err('NotReadableError', 'USB 웹캠이 영상을 보내지 않아요'); }
+  if (!ok) { active = false; throw err('NotReadableError', 'USB 웹캠이 영상을 보내지 않아요'); }
 
   const stream = canvas.captureStream();
   // 거울은 이 캔버스에서 바로 그리고 입술을 찾는다 (2026-11-28): captureStream → video 를 거쳐 그리면 갤탭에서 한 장에 50ms 넘게 걸렸다.
@@ -135,19 +153,21 @@ async function openUvc(v) {
   track.getSettings = () => ({ ...(origSettings ? origSettings() : {}), deviceId: UVC_ID, groupId: UVC_ID, width: canvas.width, height: canvas.height, frameRate: fpsNow || st.fps || 30 });
   track.getCapabilities = () => ({ deviceId: UVC_ID, width: { max: canvas.width }, height: { max: canvas.height } });
   track.applyConstraints = async () => {}; // 자동 노출·색 고정(카메라 색 보정)은 USB 직접 연결에서는 지원 안 함
-  const entry = { track, stop: () => { if (!active) return; active = false; dropReady(); wake?.(); origStop(); release(); } };
+  const entry = {
+    track,
+    stop() {
+      if (!active) return;
+      active = false;
+      dropReady();
+      wake?.();
+      origStop();
+      live.delete(entry);
+      scheduleRelease();
+    },
+  };
   track.stop = entry.stop;
   live.add(entry);
-  users++;
   return stream;
-
-  function release() {
-    if (live.has(entry)) { live.delete(entry); users = Math.max(0, users - 1); }
-    // 화면을 옮길 때 바로 다시 여는 경우가 많아 조금 기다렸다 끈다.
-    // 화면(문서)이 아예 바뀌면 이 타이머는 사라져서 웹캠은 켜진 채로 남는다 (2026-11-27 사용자 요청으로 그대로 둔다: 거울에 다시 들어오면 바로 보인다)
-    clearTimeout(releaseTimer);
-    releaseTimer = setTimeout(() => { if (users === 0) B.stop(); }, 3000);
-  }
 }
 
 if (B && md && !md.__tookUvc) {

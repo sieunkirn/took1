@@ -23,7 +23,8 @@ import { realOnly } from './demo.js';
 import { warmApi } from './api.js';
 import { t as tr } from './i18n.js';
 import { createNfcWindow } from './nfc-window.js'; // NFC 태그 시트 (세 번째 창, 2026-11-19)
-import { BOOTH_NFC_SHADE_ID, isConfirmationTag, listenNfc, openAdminFromTag } from './nfc.js';
+import { BOOTH_NFC_SHADE_ID, isExtensionTag, listenNfc } from './nfc.js';
+import { extendIdleReset } from './idle-reset.js';
 import { PRODUCT_DETAIL_LINES } from './product-detail-images.js';
 import { BOOTH_URL, boothKey, receiveBooth } from './booth-receiver.js';
 import { hexToRgb, lookHex } from '../lib/color.js';
@@ -42,13 +43,13 @@ const stage = $('stage');
 fitStage(stage);
 
 // ---------- 색 계열 ----------
-// 계열별 7칸 (연함 → 진함). 모두 src/data/products.oliveyoung.json 의 실제 제품 color_hex 중 맑고 예쁜 색만 골랐다 (2026-11-16).
+// 계열별 7칸 (연함 → 진함). 실제 제품·호수의 color_hex 에서 골랐다.
 // 가운데 칸(4번째) = 처음 자리 = 계열 대표 색
 const FAMILIES = [
   { key: 'red', stops: ['#EB8283', '#E47270', '#E65157', '#DA3B52', '#BA2D3E', '#A52837', '#8A2D37'] },
   // 핑크 1·2칸 (2026-11-20): 예전 1칸 #ECACBA 는 11-18 중복 제품 정리 때 DB 에서 빠졌다 → 남은 가장 밝은 핑크 #EBA1B4 · #DFA3A7 로
   { key: 'pink', stops: ['#EBA1B4', '#DFA3A7', '#E77492', '#D56287', '#CA3D71', '#AA3D55', '#95314B'] },
-  { key: 'orange', stops: ['#EBA798', '#E2825C', '#E07667', '#E56A3B', '#D94D3A', '#B8483F', '#9A4F38'] },
+  { key: 'orange', stops: ['#EBA798', '#E47B54', '#E07667', '#E56A3B', '#D94D3A', '#B8483F', '#9A4F38'] }, // 두 번째 칸: 305 귤링
   { key: 'nude', stops: ['#E9B1AE', '#DA9E95', '#DF918D', '#D6867E', '#C67867', '#B66A55', '#A0554A'] },
 ].map((f) => ({ ...f, rgb: f.stops.map(hexToRgb) }));
 const STOPS = 7;
@@ -945,8 +946,8 @@ const nfcWin = createNfcWindow({
   onProduct: openTaggedDetail,
 });
 listenNfc((code) => {
-  if (openAdminFromTag(code)) return;
-  if (isConfirmationTag(code)) {
+  if (isExtensionTag(code)) {
+    extendIdleReset();
     showTagConfirmation();
     return;
   }

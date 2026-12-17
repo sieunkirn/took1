@@ -1,9 +1,8 @@
 // 립 매핑 화면: 입술을 비추는 쪽. 카메라 켜고 끄기·멈춤 감시·입술 추적 루프, 화면 그리기.
 import { $, el } from './common.js';
 import { sleep } from './dom.js';
-import { loadTracker, resetTracker, trackerDelegate, detectFrame, trackSize, trackerInWorker } from './lip-tracker.js';
+import { loadTracker, resetTracker, detectFrame, trackSize, trackerInWorker } from './lip-tracker.js';
 import { smoothLips } from './lip-engine.js';
-import { perfOn, createPerfMeter } from './perf-meter.js';
 import { drawLipFrame, stopStream, cameraErrorMessage, filmMode } from './lip-view.js';
 import { getCamSettings, videoConstraints, isExternalCamera, widestZoom } from './camera-settings.js';
 import { applyCameraLock } from './color-calib.js';
@@ -50,15 +49,6 @@ for (const t of ['touchstart', 'touchend', 'touchcancel']) addEventListener(t, t
 addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') { touching++; touchAt = performance.now(); } }, OPTS);
 addEventListener('pointerup', (e) => { if (e.pointerType !== 'touch') { touching = Math.max(0, touching - 1); touchEnd = performance.now(); } }, OPTS);
 addEventListener('scroll', () => { touchEnd = performance.now(); }, OPTS);
-// 시간 표시(관리자 스위치, 2026-11-28): 켜 둔 기기에서만 거울 왼쪽 위에 프레임마다 걸린 시간을 보여 준다
-const perf = perfOn() ? createPerfMeter({
-  // 크기: 툭 앱 USB 웹캠을 바로 받는 중이면 그 장(실제로 그리는 크기), 아니면 영상
-  info: () => {
-    const c = state.cur?.full;
-    const w = c ? c.width : video.videoWidth, h = c ? c.height : video.videoHeight;
-    return { delegate: trackerDelegate(), size: w ? `${w}×${h}${c ? ' (USB 바로 받기)' : ''}` : '' };
-  },
-}) : null;
 
 function render() {
   const f = sourceFrame();
@@ -215,8 +205,9 @@ async function startCamera({ auto = false } = {}) {
   // 권한 창이 안 보이는 환경(앱 안 브라우저, 기기 설정에서 Chrome 카메라 권한 꺼짐 등)에서는
   // getUserMedia 가 끝나지 않고 계속 기다린다 → 잠시 뒤 확인할 곳을 안내한다 (요청은 계속 기다린다)
   const noAnswer = setTimeout(() => { if (gen === state.gen) showError(tr(film ? 'lip.camPromptFilm' : 'lip.camNoAnswer')); }, 8000);
+  let stream;
   try {
-    state.stream = await openStream(gen);
+    stream = await openStream(gen);
   } catch (e) {
     clearTimeout(noAnswer);
     if (gen !== state.gen) return; // 기다리는 동안 다른 카메라로 바뀌었다
@@ -226,9 +217,9 @@ async function startCamera({ auto = false } = {}) {
     return;
   }
   clearTimeout(noAnswer);
-  if (gen === state.gen) showError('');
-  const stream = state.stream;
   if (gen !== state.gen || state.source !== 'camera') { stopStream(stream); return; } // 권한을 기다리는 동안 껐거나 다시 켰다
+  state.stream = stream;
+  showError('');
   // 카메라가 도중에 끊기면(USB 분리 등) 연결 대기로: 다시 꽂히면 저절로 켠다
   stream.getVideoTracks()[0]?.addEventListener('ended', () => {
     if (state.stream !== stream) return; // 우리가 끈 예전 스트림
@@ -347,7 +338,6 @@ async function loop(gen = state.gen) {
       handleStall();
       return;
     }
-    let trackMs = null; // 시간 표시용: 새 장에서 입술 찾기에 걸린 시간
     if (isNew) {
       // 워커가 아니면(이 화면에서 찾기) 누르는 동안은 건너뛴다
       if (state.tracker && (trackerInWorker() || !touchBusy())) {
@@ -357,7 +347,6 @@ async function loop(gen = state.gen) {
           if (fresh) fresh.small = null; // detectFrame 이 가져가서 닫는다
           const r = await detectFrame(fresh ? fresh.full : video, performance.now(), small);
           state.lips = smoothLips(state.lips, r.lips);
-          trackMs = r.ms;
           state.trackErrors = 0;
         } catch (e) {
           if (gen !== state.gen) return;
@@ -375,9 +364,7 @@ async function loop(gen = state.gen) {
     const canDraw = tf ? !!state.cur : video.readyState >= 2;
     if (canDraw && (isNew || look !== state.drawnLook)) {
       state.drawnLook = look;
-      const t1 = performance.now();
       render();
-      if (perf && isNew) perf.frame(trackMs ?? 0, performance.now() - t1);
       state.lastBusy = performance.now() - loopStart;
       setGuide(guideText());
     }

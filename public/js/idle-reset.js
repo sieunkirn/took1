@@ -11,6 +11,8 @@ import { store } from './store.js';
 // - 직원용 화면은 <body data-idle-reset="off"> 로 끈다
 const IDLE_DEFAULT_S = 90;
 const IDLE_WARN_S = 10; // 2026-11-19 디자인('10 초 후 화면 꺼짐')에 맞춰 15→10초
+const IDLE_EXTENSION_MS = 180_000;
+const EXTEND_IDLE_EVENT = 'took:extend-idle';
 
 function idleSeconds() {
   try {
@@ -26,6 +28,10 @@ export function resetToHome() {
   location.href = 'index.html';
 }
 
+export function extendIdleReset() {
+  window.dispatchEvent(new Event(EXTEND_IDLE_EVENT));
+}
+
 function hasSessionState() {
   try {
     return Object.keys(sessionStorage).some((k) => k.startsWith('took.') && k !== 'took.homeSkipIntro');
@@ -38,6 +44,7 @@ export function setupIdleReset(custom = {}) {
   let timer = null;
   let dialog = null;
   let countdown = null;
+  let extendedUntil = 0;
 
   const seconds = () => {
     const v = Number(custom.seconds?.());
@@ -50,12 +57,13 @@ export function setupIdleReset(custom = {}) {
     dialog?.dispatchEvent(new Event('took:closed'));
     dialog?.remove();
     dialog = null;
+    extendedUntil = 0;
     custom.onReset();
     schedule();
   };
   const schedule = () => {
     clearTimeout(timer);
-    timer = setTimeout(onIdle, seconds() * 1000);
+    timer = setTimeout(onIdle, Math.max(seconds() * 1000, extendedUntil - Date.now()));
   };
   const onIdle = () => {
     if (custom.active && !custom.active()) return schedule(); // 지울 것이 없는 상태(예: 거울 대기 화면)
@@ -129,6 +137,11 @@ export function setupIdleReset(custom = {}) {
   for (const type of ['pointerdown', 'keydown', 'touchstart', 'wheel', 'input']) {
     window.addEventListener(type, () => { if (!dialog) schedule(); }, { capture: true, passive: true });
   }
+  window.addEventListener(EXTEND_IDLE_EVENT, () => {
+    extendedUntil = Date.now() + IDLE_EXTENSION_MS;
+    if (dialog) dismiss();
+    else schedule();
+  });
   schedule();
   // 테스트 버튼: 기다리지 않고 안내를 바로 띄운다 (지울 것이 없어도 띄운다)
   return { warnNow: () => { if (!dialog) { clearTimeout(timer); showWarning(); } } };

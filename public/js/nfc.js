@@ -46,23 +46,15 @@ export const NFC_LABELS = {
 };
 
 const NFC_GAP = 150;
-const ADMIN_TAG_UID = '9C118FE9';
-export const CONFIRMATION_TAG_UID = '4CA514E9'; // 3분 연장용 카드
+export const EXTENSION_TAG_UIDS = ['4CA514E9', '9C118FE9']; // 3분 연장용 카드 두 장
 
 // 태그 번호 표기를 하나로 맞춘다: 대문자, 콜론·공백 제거 (리더기마다 04:A1:B2… 처럼 나오기도 한다)
 export function normalizeTag(raw) {
   return String(raw || '').trim().toUpperCase().replace(/[:\s]/g, '');
 }
 
-export function isConfirmationTag(raw) {
-  return normalizeTag(raw) === CONFIRMATION_TAG_UID;
-}
-
-export function openAdminFromTag(raw) {
-  if (normalizeTag(raw) !== ADMIN_TAG_UID) return false;
-  try { window.top.location.href = new URL('admin.html', window.top.location.href).href; }
-  catch { window.location.href = 'admin.html'; }
-  return true;
+export function isExtensionTag(raw) {
+  return EXTENSION_TAG_UIDS.includes(normalizeTag(raw));
 }
 
 // a 가 b 의 부분 수열인가 (b 에서 몇 글자를 빼면 a 가 되는가)
@@ -177,7 +169,7 @@ export function listenNfc(onTag) {
     }
     else if (e.key !== 'Shift') { buf = ''; raw = ''; }
     // 일부 HID 설정은 UID 뒤에 Enter를 보내지 않는다.
-    if (isConfirmationTag(buf) || normalizeTag(buf) === ADMIN_TAG_UID) {
+    if (isExtensionTag(buf)) {
       uidTimer = setTimeout(() => {
         const code = buf;
         buf = '';
